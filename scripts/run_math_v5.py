@@ -38,9 +38,25 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import math_v5_audit as audit  # noqa: E402  (same directory: workspace root, Lean project)
+
+# HERE is the directory holding scripts/: the repo root in Wittgenstein, or the
+# math-verifier-v5 pack in paperena-agent. In a pack the skills and role agents
+# live in plugin/ and are loaded with --plugin-dir; in a repo they live in
+# .claude/ and are picked up from the working directory.
+HERE = Path(__file__).resolve().parent.parent
+PLUGIN_DIR = HERE / "plugin"
+PACK_MODE = (PLUGIN_DIR / "agents").is_dir()
+AGENTS_DIR = PLUGIN_DIR / "agents" if PACK_MODE else HERE / ".claude" / "agents"
+SKILL = "math-verifier-v5:orchestrate-math-v5" if PACK_MODE else "orchestrate-math-v5"
+SKILL_FALLBACK = ("; if no skill of that name is listed, use `orchestrate-math-v5`, or read "
+                  f"{PLUGIN_DIR / 'skills' / 'orchestrate-math-v5' / 'SKILL.md'} and follow it") if PACK_MODE else ""
+RUNNER = HERE / "runner"
+AUDIT_SCRIPT = Path(__file__).resolve().parent / "math_v5_audit.py"
+PY = "python3" if PACK_MODE else "python"   # the pack targets macOS/Linux, where `python` may not exist
 ROLES = ("statement-auditor", "adversary", "prover", "cleanup")
-PROFILES = REPO / "configs" / "math-v5-profiles.json"
+PROFILES = HERE / "configs" / "math-v5-profiles.json"
 # Relative price of a token class against an uncached input token. Used only to
 # split a model's billed cost between the roles that used that model.
 WEIGHTS = {"input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 5.0}
@@ -82,7 +98,7 @@ def build_prompt(paper: Path, report: Path, a: argparse.Namespace, profile: Dict
                  "audit_status UNSETTLED with reasoning 'not in scope of this run'.\n")
     return f"""You are the orchestrator for a Lean-based mathematical audit of a paper.
 
-Run the orchestrate-math-v5 skill (Skill tool, skill="orchestrate-math-v5") with:
+Run the orchestrate-math-v5 skill (Skill tool, skill="{SKILL}"{SKILL_FALLBACK}) with:
 
   orchestrate-math-v5 "{paper}" {' '.join(flags)}
 
@@ -105,6 +121,11 @@ Goal: verify the mathematical claims in that paper, not formalize the entire pap
    proof search on it. That audit replaces human approval of the translations: this
    run is unattended, do not stop to ask for approval.
 {first}
+MATH_V5_HOME = {HERE}
+Wherever the skill or an agent definition writes $MATH_V5_HOME, it means that directory
+(it is also set in the environment). Every mechanical step is
+`{PY} "{AUDIT_SCRIPT}" <subcommand> ...`.
+
 The role agents are configured for this run as:
 {roles}
 Spawn them by subagent_type and do not override their model.
@@ -116,7 +137,7 @@ THE RUN IS NOT COMPLETE UNTIL THIS FILE EXISTS:
 
   {report}
 
-It is written by `python scripts/math_v5_audit.py report`, never by hand. A claim that
+It is written by `{PY} "{AUDIT_SCRIPT}" report`, never by hand. A claim that
 could not be settled is a normal, reportable outcome and never a reason to stop. If a
 subagent gives up, that is its verdict for those claims: record it and continue. End
 with a five-line summary: claims by status, findings, verdict, anything that went
@@ -253,7 +274,8 @@ def main() -> None:
     ap.add_argument("--skip-cleanup", action="store_true")
     ap.add_argument("--extra", default=None, help="extra instruction appended to the prompt (e.g. how to extend a finished run)")
     ap.add_argument("--effort", default=None)
-    ap.add_argument("--permission-mode", default="auto")
+    ap.add_argument("--permission-mode", default=None,
+                    help="default: acceptEdits with runner/runner-settings.json's allowlist in a pack, else auto")
     ap.add_argument("--max-budget-usd", type=float, default=None)
     ap.add_argument("--timeout-min", type=int, default=480)
     ap.add_argument("--force", action="store_true", help="run even if the report already exists")
@@ -302,8 +324,11 @@ def main() -> None:
 
     agents = {}
     for role in ROLES:
-        meta = parse_agent(REPO / ".claude" / "agents" / f"math-v5-{role}.md")
-        agents[f"math-v5-{role}"] = {"description": meta["description"], "prompt": meta["prompt"], "model": profile[role]}
+        meta = parse_agent(AGENTS_DIR / f"math-v5-{role}.md")
+        # Agents read other skill files with the Read tool, which does not expand
+        # variables: give them the absolute path.
+        body = meta["prompt"].replace("$MATH_V5_HOME", str(HERE))
+        agents[f"math-v5-{role}"] = {"description": meta["description"], "prompt": body, "model": profile[role]}
     prompt = build_prompt(paper, report, a, profile)
     if a.extra:
         prompt += "\n\nAdditional instruction for this run:\n" + a.extra
@@ -317,12 +342,23 @@ def main() -> None:
     # The CLI is launched through a .cmd shim on Windows, where cmd.exe eats `^`
     # (and mangles other metacharacters) in arguments. SPOT directory names carry
     # LaTeX, so the path on the command line must be a plain one.
-    agents_cli = REPO / "MATH_VERIFICATION" / ".v5_agents" / f"agents-{os.getpid()}.json"
+    agents_cli = audit.LEAN_PROJECT.parent / ".v5_agents" / f"agents-{os.getpid()}.json"
     agents_cli.parent.mkdir(parents=True, exist_ok=True)
     agents_cli.write_text(json.dumps(agents, indent=2), encoding="utf-8")
     (logs / f"prompt{suffix}.txt").write_text(prompt, encoding="utf-8")
-    cmd = [claude, "-p", "--model", profile["orchestrator"], "--permission-mode", a.permission_mode,
+    settings = RUNNER / "runner-settings.json"
+    mcp = RUNNER / "mcp-lean.json"
+    perm = a.permission_mode or ("acceptEdits" if settings.exists() else "auto")
+    cmd = [claude, "-p", "--model", profile["orchestrator"], "--permission-mode", perm,
            "--output-format", "stream-json", "--verbose", "--agents", str(agents_cli)]
+    if PACK_MODE:
+        cmd += ["--plugin-dir", str(PLUGIN_DIR)]
+    if settings.exists():
+        # -p denies every tool not allowed up front; acceptEdits alone leaves Bash
+        # and the Lean MCP denied and the run silently degrades to informal review.
+        cmd += ["--settings", str(settings)]
+    if mcp.exists():
+        cmd += ["--mcp-config", str(mcp)]
     if a.effort:
         cmd += ["--effort", a.effort]
     if a.max_budget_usd is not None:
@@ -334,12 +370,16 @@ def main() -> None:
         return
 
     stream = logs / f"stream{suffix}.jsonl"
-    env = dict(os.environ, PYTHONUTF8="1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0")
+    env = dict(os.environ, PYTHONUTF8="1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0", MATH_V5_HOME=str(HERE))
+    elan = Path.home() / ".elan" / "bin"
+    if elan.is_dir():
+        env["PATH"] = str(elan) + os.pathsep + env.get("PATH", "")
+    env.setdefault("UV_HTTP_TIMEOUT", "900")   # lean-lsp-mcp's 30 s default is too short
     t0 = time.time()
     result_event: Optional[Dict[str, Any]] = None
     session_id = None
     with stream.open("ab") as log:
-        proc = subprocess.Popen(cmd, cwd=str(REPO), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        proc = subprocess.Popen(cmd, cwd=str(audit.workspace_root()), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT)
         assert proc.stdin and proc.stdout
         proc.stdin.write(prompt.encode("utf-8"))

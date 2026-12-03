@@ -4,6 +4,13 @@
 2026-12-03, superseding v1–v4). Recommended configuration: the `balanced`
 profile with `--skip-cleanup`, full Lean scope.
 
+A portable copy lives in the paperena-agent repository as
+`math-verifier-v5/` (branch `version5`), next to v1's `math-verifier/` pack,
+with a runner for the ai-scientist-papers cohort v1 verified. The scripts are
+identical in both places: they find the Lean project from `$MATH_VERIFIER_ROOT`
+or the nearest `MATH_VERIFICATION/`, and run from `.claude/` here or from the
+pack's `plugin/` there.
+
 v5 audits the mathematics of one paper **claim by claim**. It does not try to
 formalise the paper. For every mathematical claim it decides whether the claim
 is right, by which evidence, and what was left unchecked, and it writes a

@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = Path(__file__).resolve().parent
 RESUME = ("This run was interrupted and is being resumed; do not redo finished work. Run "
           "`math_v5_audit.py status` on the audit directory and inspect audit/ first, then continue "
           "from the first unfinished step of the skill through Step 7. Keep existing claims.json, "
@@ -36,9 +36,9 @@ def main() -> None:
     ap.add_argument("--skip-cleanup", action="store_true")
     ap.add_argument("--retries", type=int, default=6)
     ap.add_argument("--retry-wait-min", type=float, default=30)
-    ap.add_argument("--timeout-min", type=float, default=None)
+    ap.add_argument("--timeout-min", type=int, default=None)
     a = ap.parse_args()
-    ws = (REPO / a.workspace_dir).resolve()
+    ws = Path(a.workspace_dir).resolve()
     full_tag = f"orchestrate-math-v5-{a.tag}"
     for prefix in a.papers:
         dirs = sorted(d for d in ws.glob(f"{prefix}*") if (d / "paper.md").exists())
@@ -50,7 +50,7 @@ def main() -> None:
         audit = d / f"math-audit-v5-{a.tag}"
         attempt = 0
         while not report.exists() and attempt <= a.retries:
-            cmd = [sys.executable, str(REPO / "scripts" / "run_math_v5.py"), str(d / "paper.md"),
+            cmd = [sys.executable, str(SCRIPTS / "run_math_v5.py"), str(d / "paper.md"),
                    "--tag", a.tag, "--profile", a.profile]
             if a.skip_cleanup:
                 cmd.append("--skip-cleanup")
@@ -61,7 +61,7 @@ def main() -> None:
             t0 = time.time()
             print(f"[batch] {time.strftime('%H:%M:%S')} {prefix} attempt {attempt + 1}"
                   f"{' (resume)' if audit.exists() else ''}", flush=True)
-            rc = subprocess.run(cmd, cwd=str(REPO)).returncode
+            rc = subprocess.run(cmd).returncode
             print(f"[batch] {prefix} exit {rc} after {(time.time() - t0) / 60:.1f} min; "
                   f"report {'written' if report.exists() else 'MISSING'}", flush=True)
             attempt += 1

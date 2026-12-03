@@ -46,8 +46,40 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-REPO = Path(__file__).resolve().parent.parent
-LEAN_PROJECT = REPO / "MATH_VERIFICATION" / "Paper"
+HERE = Path(__file__).resolve().parent          # the scripts directory
+
+
+def workspace_root() -> Path:
+    """The directory holding MATH_VERIFICATION/ (the shared Lean project).
+
+    $MATH_VERIFIER_ROOT, else the nearest ancestor of this script that already
+    contains MATH_VERIFICATION/, else the parent of the directory holding
+    scripts/ (the repo root, or the checkout around a math-verifier-v5 pack).
+    Same rule as the v1 pack's runner/paths.py."""
+    env = os.environ.get("MATH_VERIFIER_ROOT")
+    if env:
+        return Path(env).resolve()
+    for d in HERE.parents:
+        if (d / "MATH_VERIFICATION").is_dir():
+            return d
+    pack = HERE.parent
+    return pack.parent if (pack / "plugin").is_dir() else pack
+
+
+def lean_project() -> Path:
+    """$LEAN_PROJECT names the project; else the first that exists of Paper
+    (this repo's) and SmokeTest (the v1 pack's)."""
+    base = workspace_root() / "MATH_VERIFICATION"
+    name = os.environ.get("LEAN_PROJECT")
+    if name:
+        return base / name
+    for cand in ("Paper", "SmokeTest"):
+        if (base / cand).is_dir():
+            return base / cand
+    return base / "Paper"
+
+
+LEAN_PROJECT = lean_project()
 SEPARATOR = "-- ==== FROZEN STATEMENT ABOVE (byte-identical to Claims/{cid}.lean): DO NOT EDIT ===="
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -298,8 +330,15 @@ def cmd_init(a: argparse.Namespace) -> None:
     # Windows caps a path at 260. Must match run_math_v5.py.
     audit_dir = paper.parent / ("math-audit-" + tag.replace("orchestrate-math-", "", 1) if tag else "math-audit")
     report = paper.parent / (f"{name}_verified_math-{tag}.json" if tag else f"{name}_verified_math.json")
-    key = "P" + slug(paper.parent.name.split("-")[0] or paper.parent.name, 16) + (slug(tag, 48) if tag else "")
-    work = LEAN_PROJECT / "Paper" / "Audit" / key
+    existing = audit_dir / "audit" / "run.json"
+    old = load_json(existing) if existing.exists() else {}
+    # The Lean work directory of a run that already exists is kept as recorded.
+    # A new one is keyed on the paper's directory name plus a hash of its path:
+    # SPOT ids ("0040-…") are unique on their own, dated slugs ("2026-08-24-…")
+    # are not.
+    key = old.get("run_key") or ("P" + slug(paper.parent.name, 12) + (slug(tag, 40) if tag else "")
+                                 + "H" + sha(str(paper.parent).encode("utf-8"))[:8])
+    work = Path(old["lean_work_dir"]) if old.get("lean_work_dir") else LEAN_PROJECT / LEAN_PROJECT.name / "Audit" / key
     for d in ("audit", "checks", "reports", "lean"):
         (audit_dir / d).mkdir(parents=True, exist_ok=True)
     for d in ("Claims", "Proofs"):
@@ -311,11 +350,9 @@ def cmd_init(a: argparse.Namespace) -> None:
         "paper_lines": text.count("\n") + 1, "audit_dir": str(audit_dir),
         "report_path": str(report), "lean_project": str(LEAN_PROJECT),
         "lean_work_dir": str(work), "run_key": key,
-        "lean_project_ready": (LEAN_PROJECT / "lakefile.toml").exists(),
+        "lean_project_ready": any((LEAN_PROJECT / f).exists() for f in ("lakefile.toml", "lakefile.lean")),
     }
-    existing = audit_dir / "audit" / "run.json"
-    if existing.exists():
-        old = load_json(existing)
+    if old:
         if old.get("paper_sha256") != run["paper_sha256"]:
             die("audit dir belongs to a different revision of the paper; use another --tag")
         run["resumed"] = True
@@ -412,7 +449,7 @@ def cmd_claims_check(a: argparse.Namespace) -> None:
 
     # Coverage of labelled results / proofs, via the v4 deterministic checker.
     coverage: Dict[str, Any] = {}
-    cov_script = REPO / "scripts" / "math_coverage_check.py"
+    cov_script = HERE / "math_coverage_check.py"
     if cov_script.exists() and not errors:
         snippets = []
         for c in claims:
