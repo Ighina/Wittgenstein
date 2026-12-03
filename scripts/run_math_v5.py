@@ -347,7 +347,9 @@ def main() -> None:
     agents_cli.write_text(json.dumps(agents, indent=2), encoding="utf-8")
     (logs / f"prompt{suffix}.txt").write_text(prompt, encoding="utf-8")
     settings = RUNNER / "runner-settings.json"
-    mcp = RUNNER / "mcp-lean.json"
+    # $MATH_V5_MCP_CONFIG overrides the pack's MCP config for a machine where
+    # lean-lsp-mcp is not on PATH (e.g. one that runs it through uvx).
+    mcp = Path(os.environ["MATH_V5_MCP_CONFIG"]) if os.environ.get("MATH_V5_MCP_CONFIG") else RUNNER / "mcp-lean.json"
     perm = a.permission_mode or ("acceptEdits" if settings.exists() else "auto")
     cmd = [claude, "-p", "--model", profile["orchestrator"], "--permission-mode", perm,
            "--output-format", "stream-json", "--verbose", "--agents", str(agents_cli)]
