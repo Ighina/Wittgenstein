@@ -1,0 +1,346 @@
+{
+ "reviews": [
+  {
+   "claim_id": "C01",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Standard result; no computation needed.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "Capacity of the complex AWGN channel with SNR = P/N0 is log2(1+SNR) bits per complex channel use.",
+    "attack": "Real-vs-complex factor 1/2: real AWGN gives (1/2)log2(1+SNR); paper explicitly says complex-valued, so log2(1+SNR) is correct.",
+    "proof_steps": "No proof; quoted standard result: OK.",
+    "hypothesis_ledger": "Hypothesis: complex AWGN (stated l.27). Used.",
+    "cross_statement": "R is later reused as repetition code rate (l.137): notation overload only, not a mathematical inconsistency."
+   },
+   "alternate_readings": [],
+   "prover_hint": "unclear",
+   "prover_note": "Standard Shannon capacity of complex AWGN, C = log2(1+SNR) per complex use; not formalizable in Mathlib.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C02",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C02 limit log2(1+x)/(x/ln2) -> 1`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "As SNR -> 0+, log2(1+SNR) ~ SNR/ln 2.",
+    "attack": "Checked the constant: log2(1+x) = ln(1+x)/ln2 ~ x/ln2 (not x*ln2). sympy limit = 1.",
+    "proof_steps": "First-order Taylor: OK.",
+    "hypothesis_ledger": "SNR << 1 used for the approximation.",
+    "cross_statement": "Consistent with (1)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "log2(1+x) = ln(1+x)/ln 2 and ln(1+x)/x -> 1 as x -> 0+.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C03",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C03 N 8 gain 8.000000000000002`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "With N antennas sending the same symbol coherently (rate 1/N spatial repetition) under fixed total power, received SNR is multiplied by N.",
+    "attack": "Per-antenna power normalisation would give N^2; the conventional total-power reading gives N. Numeric check: gain N for N=1,2,8.",
+    "proof_steps": "No proof; standard array-gain fact: OK under total power constraint.",
+    "hypothesis_ledger": "Implicit: total power fixed, coherent (phase-aligned) channels; both standard for 'beamforming gain'.",
+    "cross_statement": "Consistent with C04 (gain T) and the space/time symmetry argument at l.9."
+   },
+   "alternate_readings": [
+    "total power fixed -> gain N (true)",
+    "per-antenna power fixed -> gain N^2 (claim would understate; not an error)"
+   ],
+   "prover_hint": "unclear",
+   "prover_note": "Array gain N under a total-transmit-power constraint: |sum sqrt(P/N)|^2 = N P against unchanged noise.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C04",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.88,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C04 T 8 SNR gain 7.997196233463216`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "Repeating each symbol T times (same per-copy energy) and coherently combining multiplies SNR by T.",
+    "attack": "Monte-Carlo: SNR gain ~ T for T=1,2,8.",
+    "proof_steps": "No proof; standard: OK.",
+    "hypothesis_ledger": "Implicit: i.i.d. AWGN across copies, equal per-copy energy; standard reading.",
+    "cross_statement": "Consistent with C03; underlies C24."
+   },
+   "alternate_readings": [],
+   "prover_hint": "unclear",
+   "prover_note": "Coherent sum of T copies: signal amplitude T a, noise variance T sigma^2 -> SNR x T.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C05",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C05 SNR 1e6 log2(1+s)=19.93 half-rep 10.47` (pre-log 1/2 on the repetition side)",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "On AWGN, phase-only (constant-modulus) inputs give rate ~ (1/2)log2 SNR at high SNR (like a rate-1/2 repetition code: (1/2)log2(1+2SNR)), and lose nothing to first order at low SNR.",
+    "attack": "Both high-SNR behaviours have pre-log 1/2 (constant-envelope inputs use one of two real dimensions); low-SNR first-order capacity is achieved by circular/QPSK inputs. Qualitative 'very similar' claim survives.",
+    "proof_steps": "Heuristic, no proof: OK as a qualitative statement.",
+    "hypothesis_ledger": "AWGN stated.",
+    "cross_statement": "Consistent with C01/C02."
+   },
+   "alternate_readings": [],
+   "prover_hint": "unclear",
+   "prover_note": "High SNR: constant-modulus input capacity ~ (1/2)log2 SNR, same pre-log as a rate-1/2 repetition code; at low SNR PSK achieves SNR/ln2 to first order.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C06",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.93,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C06 prev 0 zeros 147`, `C06 prev 1 zeros 148`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "Under d_i = b_i XOR b_{i-1}, 148 consecutive 1-bits produce at least 147 0-symbols.",
+    "attack": "Enumerated the preceding bit: prev=0 -> 147 zeros, prev=1 -> 148 zeros; 'at least 147' is exact.",
+    "proof_steps": "Direct computation: OK.",
+    "hypothesis_ledger": "Implicit GSM precoding convention (I1); paper states GSM uses differential precoding.",
+    "cross_statement": "Consistent with the all-zero FCCH giving 0-symbols (same upward shift) and with the 'phase-shifted by pi' remark (first symbol differs when prev=0)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "d_i = b_i xor b_{i-1}: the 147 internal pairs of the all-one block give 0; the first symbol depends on the preceding bit.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C07",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.82,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C07 window L 5 ... 143`, `C07 window L 6 ... 142`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "Within a run of 147 identical symbols, with GMSK memory of at most 5 symbols, the instantaneous frequency is identical (to the all-zero case) for at least 142 symbol periods.",
+    "attack": "Readings of 'memory of up to 5 symbols': total window 5 -> 143 steady intervals; current + 5 past -> 142. 'At least 142' holds under both.",
+    "proof_steps": "Subtract memory: OK (conservative).",
+    "hypothesis_ledger": "Footnote 1 hypothesis used.",
+    "cross_statement": "Depends on C06's 147: consistent."
+   },
+   "alternate_readings": [
+    "window of 5 symbols -> 143 >= 142",
+    "current + 5 memory symbols -> exactly 142"
+   ],
+   "prover_hint": "prove",
+   "prover_note": "147 - 5 = 142; with a 5- or 6-symbol window the steady count is 143 or 142, both >= 142.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C08",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.93,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C08 start 0 prev 0 ones 147 maxrun1 147` (minimum over cases)",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "Precoding either alternating length-148 word yields at least 147 1-symbols.",
+    "attack": "All 4 combinations of start bit and preceding bit: 147 or 148 ones, max run >= 147.",
+    "proof_steps": "Direct computation: OK.",
+    "hypothesis_ledger": "Implicit precoding and length 148 from l.39.",
+    "cross_statement": "Consistent with the next sentence: 1 -> -pi/2 repeated -> lower frequency."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Alternating bits: b_i xor b_{i-1} = 1 for every internal pair.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C09",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.92,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C09 exhaustive n<=9 phi(pre(b xor alt)) == -phi(pre(b)): True`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "For every bit sequence b, phi applied to the precoded sequence of b xor (1010...) equals -phi applied to the precoded sequence of b; so R_l with phi equals R_u with -phi.",
+    "attack": "Exhaustive check for all b of length <= 9 and both preceding bits (preceding alternating bit taken consistently): identity holds.",
+    "proof_steps": "Complement + odd mapping: OK.",
+    "hypothesis_ledger": "Eq. (3) and precoding used.",
+    "cross_statement": "Matches the upper/lower assignment of l.47 (R_u upper, R_l lower) and C08 (lowering)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "pre(b xor alt) = not pre(b) pointwise (internal positions; first position with consistent preceding bit), and phi(not s) = -phi(s).",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C10",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C10 [0, -pi]`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "phi_u(0)=0, phi_u(1)=-pi.",
+    "attack": "sympy substitution confirms.",
+    "proof_steps": "Substitution: OK.",
+    "hypothesis_ledger": "Eq. (3).",
+    "cross_statement": "Upper sideband: repeated shift 0 (frequency corrected), data shift -pi (deviation downward, toward band centre): consistent with the design goal."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Substitute eq. (3): pi/2 - pi/2 = 0, -pi/2 - pi/2 = -pi.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C11",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C11 [0, pi]`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "phi_l(0)=0, phi_l(1)=pi.",
+    "attack": "sympy confirms; also equals -phi(s)+pi/2, i.e. the lower-sideband mapping -phi plus offset.",
+    "proof_steps": "Substitution: OK.",
+    "hypothesis_ledger": "Eq. (3).",
+    "cross_statement": "Lower sideband: data shift +pi, toward band centre: consistent."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Substitute eq. (3): pi/2 - pi/2 = 0, pi/2 + pi/2 = pi.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C12",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.9,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "`C12 ... final exp equal True`",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/A_batch_checks.py"
+   ],
+   "passes": {
+    "restate": "In CPFSK, a +pi and a -pi phase shift give different instantaneous-frequency trajectories but the same final phase modulo 2pi.",
+    "attack": "Trajectories differ at intermediate t; endpoints equal mod 2pi.",
+    "proof_steps": "Physical statement: OK.",
+    "hypothesis_ledger": "None.",
+    "cross_statement": "Consistent with C10/C11 and with l.113 (indistinguishable in discrete time)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "unclear",
+   "prover_note": "Phase trajectories +pi*g(t) and -pi*g(t) differ in derivative sign but end at e^{i pi} = e^{-i pi}.",
+   "new_claim_suggested": null
+  }
+ ]
+}

@@ -1,0 +1,890 @@
+{
+  "coverage_notes": [
+    "This is an experimental/computational chemistry paper (QSAR + ML + MD + assay). It contains no theorems, lemmas or propositions. Its entire mathematical content is: the five defining equations (1)-(5) of 'Model evaluation statistical terms', the fitted MLR equation (6), the reported model-quality statistics, the hyperparameter grids of Table 1, and the ANN architecture. Everything else is experimental protocol, measured quantities (IC50/CC50/EC50/TCID50), MD simulation protocol, or discussion prose.",
+    "Section headings present in the paper are only '## Model evaluation statistical terms' (l. 51) and '## Enzyme-based assay' (l. 77); the remaining sections are unheaded in this markdown reconstruction, so claim 'location' fields use descriptive names.",
+    "Lines 36, 40, 125, 129, 133, 143, 147, 151, 163, 174 are inline base64 figure payloads (Figures 0-9) and contain no text. Figure content (Figs. 2-7, S1-S2) and all supplementary tables (S1-S8) are not present in this reconstruction, so claims that would need them (the descriptor tables, the correlation matrices, the per-compound predicted pIC50 values, the residual plots) are recorded as UNVERIFIABLE-by-construction rather than omitted: see C08, C11, C19.",
+    "Lines 177-291 are the reference list, funding, author-contribution and licence boilerplate: no mathematical claims.",
+    "Equations (1)-(5) are definitions, so each is extracted as the mathematical property the paper *asserts of* the formula (boundedness, agreement with the named statistic, non-negativity), never as a tautological 'definition = definition' statement. See assumptions.md, 'Possible vacuity'.",
+    "The statement audit of 2026-11-24 corrected an error in the orchestrator's first draft of C04/C05: the paper never reports a test-set R^2 (only test-set RMSE), so the Eq. (4) defect rests on the RF and ANN training fits not being least-squares projections, not on out-of-sample use. The frozen Lean statements C04.lean and C05.lean still carry the original wording in their docstrings; the statements themselves are unaffected and were audited FAITHFUL, so they were not re-frozen.",
+    "Claims C21, C22 and C23 were added after the adversarial review: C21 and C22 from new_claim_suggested in adversary_C.json, C23 from a cross-model arithmetic tension that adversary batches B and C each computed independently and each declined to flag under an existing claim. They were sent to a fresh adversary batch D rather than adjudicated from the batch B/C prose."
+  ],
+  "claims": [
+    {
+      "claim_id": "C01",
+      "label": "Equation (1) — pIC50 conversion",
+      "type": "DEFINITION",
+      "location": "Data set and descriptor generation",
+      "statement_lines": [
+        25,
+        27
+      ],
+      "proof_lines": null,
+      "key_quote": "pIC₅₀ = (1 / IC₅₀ (M))",
+      "restatement": "The paper defines the modelling response variable pIC50 as the reciprocal of IC50 expressed in molar units: pIC50 = 1 / IC50(M). It asserts this is the conversion by which the 27 measured IC50 values become the pIC50 values used throughout (Fig. 2, Eq. (6), Figs. 3-5, Table S8).",
+      "assumptions": [
+        "stated: IC50 in molar units (l. 27)",
+        "implicit: IC50 > 0",
+        "implicit: the resulting pIC50 is the quantity Eq. (6) predicts (l. 116)"
+      ],
+      "definitions": [
+        "IC50 — concentration for 50% inhibition, l. 25",
+        "pIC50 — defined here, l. 27"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[25] Sun, L.-Y. et al. — source of the 27 IC50 values"
+      ],
+      "proof_strategy": "None; asserted as a definition with a pointer to Fig. 2.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "The equation itself is a definition and so is trivially true of itself; what is checkable is its consistency with the numerical scale on which pIC50 is actually used (Eq. (6) intercept 2.897, residuals < 1, the plotted range of Figs. 3-5). That consistency check is arithmetic, not formal. The standard definition pIC50 = -log10(IC50(M)) is a convention, not a theorem, so Lean cannot refute Eq. (1) as stated.",
+      "verification_target": "python",
+      "error_potential": [
+        "the conventional definition is pIC50 = -log10(IC50(M)); the paper omits the logarithm entirely",
+        "for the micromolar-to-nanomolar IC50 range of these inhibitors, 1/IC50(M) is of order 1e5-1e8, incompatible with Eq. (6), whose intercept is 2.897 and whose residuals are said to be < 1",
+        "no units check: 1/IC50 carries units M^-1 while pIC50 is used as a dimensionless number",
+        "if Eq. (1) were taken literally the response would be a reciprocal, not a log, scale, invalidating every reported R^2 and RMSE"
+      ],
+      "content": "A data set of twenty-seven ebselen and ebsulfur derivatives and their M^Pro inhibitory activity (IC₅₀) were synthesized by Sun et al.²⁵. IC₅₀ was then converted into pIC₅₀ using Eq. (1), as shown in Fig. 2. The data set was divided by using the Kennard–Stone³⁵,³⁶ algorithm, a technique for selecting which data was suitable to be a training set or test set from the feature value distribution in the whole data set and calculated based on a distance metric between data points¹⁸. The training set was used to construct the QSAR model. While the test set was used for QSAR model validation.\r\n\r\npIC₅₀ = (1 / IC₅₀ (M)) (1)\r",
+      "snippet_id": "paper::DEFINITION::0"
+    },
+    {
+      "claim_id": "C02",
+      "label": "Equation (2) — correlation coefficient and its range",
+      "type": "EQUATION",
+      "location": "Model evaluation statistical terms",
+      "statement_lines": [
+        53,
+        57
+      ],
+      "proof_lines": null,
+      "key_quote": "A correlation coefficient of 1.0 or –1.0 indicates that two variables are highly correlated, while a coefficient of 0.0 shows no correlation",
+      "restatement": "With C(x,y) the covariance of the paired samples x and y and Vx, Vy their variances, the quantity r = C(x,y) / sqrt(Vx * Vy) is the correlation coefficient; the paper asserts its extreme values are +1 and -1 (perfect correlation) and 0 (no correlation), i.e. implicitly that r always lies in [-1, 1].",
+      "assumptions": [
+        "implicit: Vx > 0 and Vy > 0",
+        "implicit: x and y are paired samples of the same finite length n >= 1"
+      ],
+      "definitions": [
+        "C(x,y) — covariance, 'the joint variance of two variables', l. 53",
+        "Vx, Vy — variances, l. 53"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[46] Cohen et al., Pearson correlation coefficient",
+        "[47] De et al., prediction reliability of QSAR models"
+      ],
+      "proof_strategy": "None; standard definition quoted from refs. 46, 47.",
+      "formalizable": "YES",
+      "formalizability_note": "The boundedness |r| <= 1 is exactly Cauchy-Schwarz for the centred vectors and is available in Mathlib (inner_mul_le_norm_mul_norm / Finset.inner_mul_le_norm_mul_norm).",
+      "verification_target": "lean",
+      "error_potential": [
+        "r = 0 shows no *linear* correlation, not 'no correlation' (the paper drops 'linear')",
+        "|r| = 1 means perfectly linearly related, which is stronger than 'highly correlated'",
+        "degenerate case Vx = 0 or Vy = 0 is not excluded; in Lean r would then be 0 by the x/0 = 0 convention"
+      ],
+      "content": "To investigate the degree of linear correlation between two descriptors by calculating the correlation coefficient (r)⁴⁶,⁴⁷. A correlation coefficient of 1.0 or –1.0 indicates that two variables are highly correlated, while a coefficient of 0.0 shows no correlation, as shown in Eq. (2). When C₍ₓ,ᵧ₎ is covariance, which is the joint variance of two variables, x and y, the variance of a variable X (Vₓ) and the variance of a variable Y (Vᵧ).\r\n\r\n$$\r\nr = \\frac{C_{(x,y)}}{\\sqrt{V_{x} \\times V_{y}}}\r\n$$ (2)\r",
+      "snippet_id": "paper::EQUATION::0"
+    },
+    {
+      "claim_id": "C03",
+      "label": "Equation (3) — variance inflation factor",
+      "type": "EQUATION",
+      "location": "Model evaluation statistical terms",
+      "statement_lines": [
+        59,
+        63
+      ],
+      "proof_lines": null,
+      "key_quote": "VIF = \\frac{1}{1-R^2}",
+      "restatement": "The variance inflation factor of a descriptor is VIF = 1 / (1 - R^2), where R^2 is the coefficient of determination of the regression of that descriptor on the remaining descriptors. The paper asserts VIF so defined measures collinearity, with the operative threshold VIF < 10 (l. 118); implicitly VIF >= 1 always, with VIF = 1 exactly when R^2 = 0 (no collinearity).",
+      "assumptions": [
+        "implicit: 0 <= R^2 < 1",
+        "implicit: the R^2 in Eq. (3) is that of the descriptor-on-other-descriptors auxiliary regression, which the paper never states"
+      ],
+      "definitions": [
+        "R^2 — coefficient of determination; the paper gives only Eq. (4), l. 68"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[48] Ghamali et al.",
+        "[49] Alin, Multicollinearity",
+        "[50] Daoud, Multicollinearity and regression analysis"
+      ],
+      "proof_strategy": "None; standard definition quoted from refs. 48-50.",
+      "formalizable": "YES",
+      "formalizability_note": "Statable as: for 0 <= R2 < 1, 1 <= 1/(1-R2), monotone increasing in R2, and equal to 1 iff R2 = 0.",
+      "verification_target": "lean",
+      "error_potential": [
+        "'indicating statistical significance' is a non-sequitur: VIF is not a significance measure",
+        "which R^2 enters Eq. (3) is left undefined, and the only R^2 the paper defines (Eq. (4)) is the model R^2, which would make Eq. (3) meaningless",
+        "R^2 = 1 (exact collinearity) is not excluded; VIF is then undefined, and Lean's 1/0 = 0 would make it 0 rather than infinite"
+      ],
+      "content": "The variance inflation factor (VIF) indicates collinearity between descriptors in multiple regression models, indicating statistical significance⁴⁸–⁵⁰ as determined by Eq. (3).\r\n\r\n$$\r\nVIF = \\frac{1}{1-R^2}\r\n$$ (3)\r",
+      "snippet_id": "paper::EQUATION::1"
+    },
+    {
+      "claim_id": "C04",
+      "label": "Equation (4) — R-squared formula agrees with the coefficient of determination",
+      "type": "EQUATION",
+      "location": "Model evaluation statistical terms",
+      "statement_lines": [
+        65,
+        69
+      ],
+      "proof_lines": null,
+      "key_quote": "R^2 = \\frac{\\sum_{i=1}^n (y_{pred.} - \\overline{y})^2}{\\sum_{i=1}^n (y_{exp.} - \\overline{y})^2}",
+      "restatement": "The paper asserts that R^2, 'a measure of the fit model's quality', is given by the ratio of the sum of squared deviations of the predictions from the mean to the sum of squared deviations of the experimental values from the mean. The claim audited is that this quantity equals the coefficient of determination, 1 - (sum of squared residuals)/(total sum of squares), for arbitrary prediction vectors y_pred. The unrestricted quantification is faithful: Eq. (4) is stated unconditionally in the methods, with no in-sample or OLS restriction, and is then applied to the RF and ANN fits (ll. 122, 140), which are not least-squares projections, so the decomposition SS_reg + SS_res = SS_tot fails for them even on the training set.",
+      "assumptions": [
+        "implicit: n >= 1",
+        "implicit: sum (y_exp - ybar)^2 > 0",
+        "implicit: ybar is the mean of y_exp (the paper says only 'the mean values', l. 65)",
+        "implicit and unstated: the predictions satisfy the OLS orthogonality identity sum (y_pred - ybar)^2 + sum (y_exp - y_pred)^2 = sum (y_exp - ybar)^2"
+      ],
+      "definitions": [
+        "y_pred., ybar — l. 65",
+        "y_exp. — l. 68"
+      ],
+      "depends_on": [],
+      "cited_results": [],
+      "proof_strategy": "None; asserted as the definition of R^2.",
+      "formalizable": "YES",
+      "formalizability_note": "Both the paper's formula and the coefficient of determination are elementary finite sums over Fin n; the claim of agreement is a universally quantified identity, so a concrete counterexample refutes it.",
+      "verification_target": "lean",
+      "error_potential": [
+        "the formula is the explained-variance ratio, which equals 1 - SSres/SStot only when the OLS orthogonality decomposition holds; it therefore does not compute R^2 for the paper's own RF and ANN models, which are not least-squares projections",
+        "the formula is unbounded above: predictions that overshoot give values > 1, which cannot happen for the coefficient of determination of a model with an intercept",
+        "the formula is blind to bias and to sign: a constant predictor equal to the mean's mirror, or a perfectly anti-correlated prediction vector, can score 1 while the true R^2 is negative",
+        "y_pred = y_exp need not give 1 unless ybar is the mean of y_exp; and y_pred = ybar gives 0 regardless of fit quality",
+        "ybar ambiguous between mean of y_exp and mean of y_pred",
+        "note (from the statement audit): every R^2 the paper reports is a TRAINING-set R^2 (ll. 7, 114, 122, 140, 160); test sets are reported with RMSE only. The defect therefore does not depend on out-of-sample use."
+      ],
+      "content": "The quality model was validated using statistical parameters, with R-Squared (R²) being a measure of the fit model's quality, which should be greater than 0.6. When the predicted y values (yₚₑd) and the mean values (ȳ)\r\n\r\n$$\r\nR^2 = \\frac{\\sum_{i=1}^n (y_{pred.} - \\overline{y})^2}{\\sum_{i=1}^n (y_{exp.} - \\overline{y})^2}\r\n$$ (4)\r",
+      "snippet_id": "paper::EQUATION::2"
+    },
+    {
+      "claim_id": "C05",
+      "label": "Equation (4) — R-squared lies in [0,1] and the 0.6 threshold is meaningful",
+      "type": "INEQUALITY",
+      "location": "Model evaluation statistical terms",
+      "statement_lines": [
+        65,
+        69
+      ],
+      "proof_lines": null,
+      "key_quote": "with R-Squared (R²) being a measure of the fit model's quality, which should be greater than 0.6",
+      "restatement": "By treating the quantity of Eq. (4) as a fit-quality measure with acceptance threshold 0.6, and by reporting values 0.69, 0.82, 0.89 (ll. 114, 122) and 0.92 (l. 7) for it, the paper implicitly asserts that the Eq. (4) quantity is confined to [0,1] — the scale on which the name 'R-Squared' and the conventional QSAR 0.6 level are calibrated. The claim audited is: for all n >= 1 and all y_exp, y_pred with positive total sum of squares, the value of Eq. (4) lies in [0,1].",
+      "assumptions": [
+        "implicit: n >= 1",
+        "implicit: sum (y_exp - ybar)^2 > 0",
+        "implicit: ybar = mean of y_exp"
+      ],
+      "definitions": [
+        "R^2 as given by Eq. (4), l. 68"
+      ],
+      "depends_on": [
+        "C04"
+      ],
+      "cited_results": [],
+      "proof_strategy": "None; the threshold is asserted as a convention.",
+      "formalizable": "YES",
+      "formalizability_note": "Non-negativity is immediate (a ratio of sums of squares); the upper bound 1 is the refutable half and a concrete witness settles it.",
+      "verification_target": "lean",
+      "error_potential": [
+        "the ratio exceeds 1 whenever the predictions are more dispersed about ybar than the data are",
+        "a model can satisfy the 0.6 criterion while having arbitrarily large residuals",
+        "the threshold is stated without a reference",
+        "note (from the statement audit): C05 is the same root defect as C04 at lower strength and must not be scored as a second independent error; its lower bound is trivially true, so only the upper bound is substantive"
+      ],
+      "content": "The quality model was validated using statistical parameters, with R-Squared (R²) being a measure of the fit model's quality, which should be greater than 0.6. When the predicted y values (yₚₑd) and the mean values (ȳ)\r\n\r\n$$\r\nR^2 = \\frac{\\sum_{i=1}^n (y_{pred.} - \\overline{y})^2}{\\sum_{i=1}^n (y_{exp.} - \\overline{y})^2}\r\n$$ (4)\r",
+      "snippet_id": "paper::INEQUALITY::0"
+    },
+    {
+      "claim_id": "C06",
+      "label": "Equation (5) — RMSE formula and its interpretation",
+      "type": "EQUATION",
+      "location": "Model evaluation statistical terms",
+      "statement_lines": [
+        71,
+        75
+      ],
+      "proof_lines": null,
+      "key_quote": "Root mean square error (RMSE) is a measure of prediction accuracy calculated as the square root of the average squared errors.",
+      "restatement": "RMSE = sqrt( (sum_{i=1}^n (y_exp,i - y_pred,i)^2) / n ). The paper asserts a lower RMSE indicates better prediction quality, 'ideally closer to zero', i.e. implicitly that RMSE >= 0 always, that RMSE = 0 exactly when the predictions are exact, and that RMSE is monotone in the residuals.",
+      "assumptions": [
+        "implicit: n >= 1"
+      ],
+      "definitions": [
+        "y_exp., y_pred. — l. 74"
+      ],
+      "depends_on": [],
+      "cited_results": [],
+      "proof_strategy": "None; standard definition.",
+      "formalizable": "YES",
+      "formalizability_note": "Statable directly with Real.sqrt over a Finset sum; non-negativity and the zero-iff-exact characterisation are both elementary in Mathlib.",
+      "verification_target": "lean",
+      "error_potential": [
+        "n = 0 edge case; Lean's x/0 = 0 would give RMSE 0 for an empty set",
+        "RMSE is scale-dependent, so 'ideally closer to zero' is not comparable across response scales — relevant because C01 leaves the pIC50 scale ambiguous"
+      ],
+      "content": "Root mean square error (RMSE) is a measure of prediction accuracy calculated as the square root of the average squared errors. A lower RMSE indicates better prediction quality, ideally closer to zero, as shown in Eq. (5).\r\n\r\n$$\r\nRMSE = \\sqrt{\\frac{\\sum_{i=1}^n (y_{exp.} - y_{pred.})^2}{n}}\r\n$$ (5)\r",
+      "snippet_id": "paper::EQUATION::3"
+    },
+    {
+      "claim_id": "C07",
+      "label": "Gini importance range and direction",
+      "type": "MATHEMATICAL_MODEL",
+      "location": "Descriptor selection",
+      "statement_lines": [
+        33,
+        33
+      ],
+      "proof_lines": null,
+      "key_quote": "Gini importance varies between 0 and 1, with 0 representing the lowest and best possible importance.",
+      "restatement": "The paper asserts that the Gini importance of a feature lies in [0,1], that 0 is both the lowest and the 'best possible' value, and (next sentence) that a higher Gini importance indicates greater impact on potency and bioactivity, features with the highest values being the crucial ones.",
+      "assumptions": [
+        "implicit: some normalisation of the mean-decrease-in-impurity scores"
+      ],
+      "definitions": [
+        "Gini importance — not defined in the paper; refs. 40, 41"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[40] Menze et al.",
+        "[41] Nembrini, Koenig & Wright, The revival of the Gini importance?"
+      ],
+      "proof_strategy": "None.",
+      "formalizable": "NO",
+      "formalizability_note": "Gini importance is never defined in the paper; without a definition there is nothing to state. The defect is an internal contradiction in prose, which the informal channel settles.",
+      "verification_target": "informal",
+      "error_potential": [
+        "self-contradiction: 0 cannot be both the lowest importance and the 'best possible' importance while higher values simultaneously indicate greater importance and are used to select the crucial descriptors",
+        "the sentence 'A higher Gini importance indicates greater.' is truncated and has no object",
+        "unnormalised Gini importance (mean decrease in impurity) is not confined to [0,1]"
+      ],
+      "content": "Another one is Gini's importance^40,41, which is applied to select the crucial features of the RF and ANN models. The features with the highest Gini importance values indicate that compound structures significantly impact potency and bioactivity. Gini importance varies between 0 and 1, with 0 representing the lowest and best possible importance. A higher Gini importance indicates greater. Also, the RF and ANN models used Gini\r",
+      "snippet_id": "paper::MATHEMATICAL_MODEL::0"
+    },
+    {
+      "claim_id": "C08",
+      "label": "Equation (6) — fitted GFA-MLR model",
+      "type": "MATHEMATICAL_MODEL",
+      "location": "QSAR model construction (MLR)",
+      "statement_lines": [
+        116,
+        116
+      ],
+      "proof_lines": null,
+      "key_quote": "pIC₅₀ = –0.507 * Molecular flexibility + 0.036 * Zagreb index",
+      "restatement": "The fitted MLR model is pIC50 = -0.507*(Molecular flexibility) + 0.036*(Zagreb index) - 0.057*(S_aaCH) - 0.015*(S_dO) + 0.336*(Shadow length LY) + 2.897, built from five GFA-selected descriptors on the 21-compound training set.",
+      "assumptions": [
+        "stated: 21 training compounds, 5 descriptors (l. 112)",
+        "stated: GFA settings (l. 31)",
+        "implicit: pIC50 is on a scale where an intercept of 2.897 is plausible, i.e. the -log10 scale, contradicting Eq. (1)"
+      ],
+      "definitions": [
+        "the five descriptors — Table S2, not in this reconstruction"
+      ],
+      "depends_on": [
+        "C01"
+      ],
+      "cited_results": [
+        "[38], [39] — GFA"
+      ],
+      "proof_strategy": "Fitted numerically in Materials Studio 8.0.",
+      "formalizable": "NO",
+      "formalizability_note": "A fitted regression equation with no data in the main text: the coefficients cannot be recomputed or checked without Tables S1/S2/S6, which are not present. Its only auditable content is the scale consistency with Eq. (1), which is claim C01.",
+      "verification_target": "informal",
+      "error_potential": [
+        "intercept 2.897 is only sensible on a -log10 pIC50 scale, contradicting Eq. (1)",
+        "5 descriptors fitted on 21 compounds is a ratio of ~4:1, at the edge of the usual QSAR guideline",
+        "no coefficient standard errors or p-values reported"
+      ],
+      "content": "pIC₅₀ = –0.507 * Molecular flexibility + 0.036 * Zagreb index – 0.057 * E-state keys (sums): S_aaCH – 0.015 * E-state keys (sums): S_dO + 0.336 * Shadow length: LY + 2.897\r",
+      "snippet_id": "paper::MATHEMATICAL_MODEL::1"
+    },
+    {
+      "claim_id": "C09",
+      "label": "Claim of acceptable MLR validation statistics",
+      "type": "APPLICATION",
+      "location": "QSAR model construction (MLR)",
+      "statement_lines": [
+        112,
+        114
+      ],
+      "proof_lines": null,
+      "key_quote": "the training set = 0.69, RMSE of the training set = 0.16, and RMSE of the test set = 0.56, indicating that the model was predictively accurate and acceptable",
+      "restatement": "The MLR model has R^2(training) = 0.69, RMSE(training) = 0.16 and RMSE(test) = 0.56, and the paper concludes from these that the model is 'predictively accurate and acceptable'. The claim audited is that the paper's own stated criteria are met by these numbers.",
+      "assumptions": [
+        "stated criterion: R^2 > 0.6 (l. 65)",
+        "stated: residuals less than 1 (l. 112)"
+      ],
+      "definitions": [
+        "R^2 per Eq. (4)",
+        "RMSE per Eq. (5)"
+      ],
+      "depends_on": [
+        "C04",
+        "C05",
+        "C06",
+        "C08"
+      ],
+      "cited_results": [],
+      "proof_strategy": "Asserted from the reported statistics and Fig. 3.",
+      "formalizable": "NO",
+      "formalizability_note": "'Predictively accurate and acceptable' is not a mathematical predicate; and the underlying numbers cannot be recomputed without the data. The auditable content is the hypothesis-match against the paper's own criteria and the internal consistency with the abstract.",
+      "verification_target": "informal",
+      "error_potential": [
+        "RMSE(test) = 0.56 is 3.5x RMSE(training) = 0.16, a large generalisation gap that does not support 'predictively accurate'",
+        "R^2(training) = 0.69 contradicts the abstract's 0.83 for MLR (l. 7)",
+        "RMSE(test) = 0.56 contradicts the abstract's 0.27 for MLR (l. 7)",
+        "no R^2 for the test set is reported, although the acceptance criterion is stated in terms of R^2",
+        "no external-validation metric (Q^2, CCC) is reported for MLR"
+      ],
+      "content": "The Kennard–Stone algorithm was applied to divide the data set into twenty-one training sets and six test sets. The MLR model was crafted using a selection of 5 descriptors of the training data set determined through the GFA algorithm, as shown in Eq. (6), and the definition of descriptors was explained in Table S2. This was a predicted pIC₅₀ value, which shows residue values less than 1. The model validation parameters of Eq. (6): R² of\r\n\r\nthe training set = 0.69, RMSE of the training set = 0.16, and RMSE of the test set = 0.56, indicating that the model was predictively accurate and acceptable (Fig. 3).\r",
+      "snippet_id": "paper::APPLICATION::0"
+    },
+    {
+      "claim_id": "C10",
+      "label": "RF model statistics and optimal hyperparameters",
+      "type": "APPLICATION",
+      "location": "QSAR model construction (RF)",
+      "statement_lines": [
+        122,
+        122
+      ],
+      "proof_lines": null,
+      "key_quote": "R² of the training set = 0.82; RMSE of the training set = 0.14; RMSE of the test set = 0.18.",
+      "restatement": "The best random-forest model uses max depth 10, max features 4, min_samples_leaf 2, min_samples_split 2 and 30 estimators, and achieves R^2(training) = 0.82, RMSE(training) = 0.14, RMSE(test) = 0.18.",
+      "assumptions": [
+        "stated: grid of Table 1(a)",
+        "stated: 4 Gini-selected descriptors (l. 120, 122)"
+      ],
+      "definitions": [
+        "the four RF hyperparameters — l. 45"
+      ],
+      "depends_on": [
+        "C04",
+        "C06"
+      ],
+      "cited_results": [],
+      "proof_strategy": "Grid search over Table 1(a).",
+      "formalizable": "NO",
+      "formalizability_note": "Reported numerical outcome of a fitted model; not recomputable without the data set.",
+      "verification_target": "informal",
+      "error_potential": [
+        "'a max feature of 4' is not in Table 1(a), which lists no max-features row at all",
+        "max depth 10 with only 21 training compounds is effectively unbounded depth",
+        "these numbers do agree with the abstract (0.82 and 0.18), unlike MLR and ANN"
+      ],
+      "content": "The best RF model was constructed by conditions consisting of a max depth of 10, a max feature of 4, a min_sample_leaf of 2, and a min_samples_split of 2. The number of estimators is 30. The results have the acceptable statistical parameters: R² of the training set = 0.82; RMSE of the training set = 0.14; RMSE of the test set = 0.18. (Fig. 3) For the development of better predictive models according to Fig. S2. This method obtained four descriptors from the same RF model by selecting descriptors based on Gini importance. The good performance of the ANN architecture was 4-(5-5-5)-1, which represents the number in the first position as one input layer of four neurons, which is the number of descriptors selected by the Gini importance method. The number in the second position is three hidden layers with each with five neurons, and the number in the last is one output layer with inhibitory layers. The artificial neural network (ANN) model in Fig. 3 illustrated robust and stable performance with the notable statistical parameters: R² of 0.89 for the training set, RMSE of 0.10 for the training\r",
+      "snippet_id": "paper::APPLICATION::1"
+    },
+    {
+      "claim_id": "C11",
+      "label": "ANN architecture and statistics",
+      "type": "APPLICATION",
+      "location": "QSAR model construction (ANN)",
+      "statement_lines": [
+        122,
+        122
+      ],
+      "proof_lines": [
+        140,
+        140
+      ],
+      "key_quote": "The good performance of the ANN architecture was 4-(5-5-5)-1",
+      "restatement": "The best ANN has architecture 4-(5-5-5)-1 — an input layer of four neurons (the four Gini-selected descriptors), three hidden layers of five neurons each, and a single output — and achieves R^2 = 0.89 on the training set, RMSE = 0.10 on the training set and RMSE = 0.05 on the test set.",
+      "assumptions": [
+        "stated: grid of Table 1(b)",
+        "stated: 4 Gini-selected descriptors"
+      ],
+      "definitions": [
+        "the notation 4-(5-5-5)-1 is explained in place, l. 122"
+      ],
+      "depends_on": [
+        "C04",
+        "C06"
+      ],
+      "cited_results": [
+        "[43] — ANN hidden layers",
+        "[44], [45] — scikit-learn GridSearchCV"
+      ],
+      "proof_strategy": "Grid search over Table 1(b) with n-fold cross-validation.",
+      "formalizable": "NO",
+      "formalizability_note": "Reported numerical outcome of a fitted model; the parameter count can be computed but the metrics cannot be recomputed without the data.",
+      "verification_target": "informal",
+      "error_potential": [
+        "R^2 = 0.89 contradicts the abstract's 0.92 for ANN (l. 7)",
+        "RMSE(test) = 0.05 contradicts the abstract's 0.09 for ANN (l. 7)",
+        "a 4-(5-5-5)-1 network has 4*5+5*5+5*5+5*1 = 75 weights plus 16 biases = 91 parameters fitted to 21 training points, a ~4.3:1 over-parameterisation",
+        "RMSE(test) = 0.05 < RMSE(training) = 0.10 on a 6-compound test set is a red flag rather than evidence of accuracy",
+        "'one output layer with inhibitory layers' is garbled",
+        "the paper says the number in the second position 'is three hidden layers', but the second position (5-5-5) encodes the neuron counts; the count of hidden layers is the length of that list — self-consistent, but stated loosely",
+        "'the number of nodes in the input layers, representing the number of descriptors' (l. 47) combined with 'n-fold cross-validation' (l. 49) leaves n unspecified"
+      ],
+      "content": "The best RF model was constructed by conditions consisting of a max depth of 10, a max feature of 4, a min_sample_leaf of 2, and a min_samples_split of 2. The number of estimators is 30. The results have the acceptable statistical parameters: R² of the training set = 0.82; RMSE of the training set = 0.14; RMSE of the test set = 0.18. (Fig. 3) For the development of better predictive models according to Fig. S2. This method obtained four descriptors from the same RF model by selecting descriptors based on Gini importance. The good performance of the ANN architecture was 4-(5-5-5)-1, which represents the number in the first position as one input layer of four neurons, which is the number of descriptors selected by the Gini importance method. The number in the second position is three hidden layers with each with five neurons, and the number in the last is one output layer with inhibitory layers. The artificial neural network (ANN) model in Fig. 3 illustrated robust and stable performance with the notable statistical parameters: R² of 0.89 for the training set, RMSE of 0.10 for the training\r",
+      "snippet_id": "paper::APPLICATION::2"
+    },
+    {
+      "claim_id": "C12",
+      "label": "Table 1(a) — RF hyperparameter grid",
+      "type": "ALGORITHM_GUARANTEE",
+      "location": "Table 1(a)",
+      "statement_lines": [
+        81,
+        96
+      ],
+      "proof_lines": null,
+      "key_quote": "Min samples split",
+      "restatement": "Table 1(a) states the RF hyperparameter values tested: n_estimators in {30,50,70,90}, max depth in {8,9,10,11,12}, min samples split in {1,2,3}, min samples leaf in {1,2,3}. Table 1(b) states the ANN grid: hidden layers in {1,2,3}, neurons in {2,...,8}, learning rate in {0.01,0.05,0.1}, batch size in {1,3,7}.",
+      "assumptions": [
+        "stated: grid search by scikit-learn GridSearchCV (l. 49)"
+      ],
+      "definitions": [
+        "the four RF hyperparameters — l. 45",
+        "the ANN hyperparameters — l. 49"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[44], [45] — scikit-learn"
+      ],
+      "proof_strategy": "None; a table of settings.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "The admissibility constraint min_samples_split >= 2 is a property of the scikit-learn API, not a mathematical theorem; it is checked computationally by instantiating the estimator.",
+      "verification_target": "python",
+      "error_potential": [
+        "min_samples_split = 1 is not an admissible scikit-learn value (it must be an int >= 2 or a float in (0,1]); the grid as printed would raise InvalidParameterError",
+        "Table 1(a) lists no 'max features' row, yet the chosen RF is said to use 'a max feature of 4' (l. 122)",
+        "Table 1(b) lists only four hyperparameters although the text says five were examined (l. 49): max_iter is described but absent from the table",
+        "'max_iter' and 'learning rate' are MLPRegressor parameters; 'batch size' values of 1 and 3 with 21 training points are unusual but admissible"
+      ],
+      "content": "| (a) Random forest | (b) Artificial neural networks |\r\n|------------------|-------------------------------|\r\n| Hyperparameter                | Value tested                 |\r\n| n_estimators                  | 30, 50, 70, 90               |\r\n| Max depth                     | 8, 9, 10, 11, 12             |\r\n| Min samples split             | 1, 2, 3                      |\r\n| Min samples leaf              | 1, 2, 3                      |\r\n\r\n| Hyperparameter           | Value tested            |\r\n|-------------------------|------------------------|\r\n| Number of hidden layers | 1, 2, 3                |\r\n| Number of neurons       | 2, 3, 4, 5, 6, 7, 8    |\r\n| Learning rate           | 0.01, 0.05, 0.1        |\r\n| Batch size              | 1, 3, 7                |\r\n\r\nTable 1. Hyperparameters to be tested for (a) RF and (b) ANN.\r",
+      "snippet_id": "paper::ALGORITHM_GUARANTEE::0"
+    },
+    {
+      "claim_id": "C13",
+      "label": "Abstract — reported R-squared and RMSE for the three models",
+      "type": "APPLICATION",
+      "location": "Abstract",
+      "statement_lines": [
+        7,
+        7
+      ],
+      "proof_lines": null,
+      "key_quote": "the R² values of MLR, RF, and ANN models for the training set were 0.83, 0.82, and 0.92, respectively",
+      "restatement": "The abstract asserts R^2(training) = 0.83, 0.82, 0.92 for MLR, RF and ANN respectively, and RMSE(test) = 0.27, 0.18, 0.09 for MLR, RF and ANN respectively. The claim audited is that these agree with the values the body of the paper reports for the same quantities.",
+      "assumptions": [
+        "same models, same training/test split as the body"
+      ],
+      "definitions": [
+        "R^2 per Eq. (4)",
+        "RMSE per Eq. (5)"
+      ],
+      "depends_on": [
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "cited_results": [],
+      "proof_strategy": "None; a summary of the body's results.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "The content is a numerical identity between two places in the same paper. It is a pure arithmetic comparison, so a computational/informal check settles it; formalising '0.83 = 0.69' in Lean adds nothing.",
+      "verification_target": "informal",
+      "error_potential": [
+        "MLR: abstract R^2 0.83 vs body 0.69 (l. 114) — a direct contradiction",
+        "MLR: abstract RMSE(test) 0.27 vs body 0.56 (l. 114) — a direct contradiction, more than a factor of two",
+        "ANN: abstract R^2 0.92 vs body 0.89 (l. 122) and discussion 0.89 (l. 160) — a contradiction",
+        "ANN: abstract RMSE(test) 0.09 vs body 0.05 (l. 140) and discussion 0.05 (l. 160) — a contradiction",
+        "only the RF figures (0.82, 0.18) are consistent between abstract and body",
+        "the discrepancies all run in the direction that flatters the models in the abstract except RF, suggesting two different model runs were reported"
+      ],
+      "content": "Ebsulfur and ebselen derivatives that were proven to be potent inhibitors against the main protease (M^Pro) of SARS-CoV-2 which is an essential enzyme for viral replication were chosen to study the quantitative structure–activity relationship (QSAR) analysis using a classical multiple linear regression (MLR) and a machine learning approach of random forest (RF) and artificial neural network (ANN) in order to find the relationship between molecular structural properties and biological inhibitory activities. With the statistical criteria, the R² values of MLR, RF, and ANN models for the training set were 0.83, 0.82, and 0.92, respectively. The RMSE values of the test were considered for model evaluation, and the results were 0.27, 0.18, and 0.09 for MLR, RF, and ANN models, respectively. Therefore, the ANN model was the best-obtained model for predicting the M^Pro inhibitory activity of thirteen new synthetic ebselen analogs that haven’t tested the biological assay before. Notably, our predicted inhibitory activities against SARS-CoV-2 were then examined using enzyme-based assays and cytotoxicity tests, which found that compound P8 resulted in a good potential candidate for SARS-CoV-2 M^Pro inhibitory activity. Furthermore, the molecular dynamics simulations were performed to study the dynamic interaction of ligand and binding site; the results showed a binding pathway and mechanism of compound P8 with key residues surrounding the active site of SARS-CoV-2 M^Pro, which is useful for further development of ebselen derivatives.\r",
+      "snippet_id": "paper::APPLICATION::3"
+    },
+    {
+      "claim_id": "C14",
+      "label": "Multicollinearity conclusion from correlation matrix and VIF",
+      "type": "APPLICATION",
+      "location": "QSAR model construction (MLR)",
+      "statement_lines": [
+        118,
+        118
+      ],
+      "proof_lines": null,
+      "key_quote": "the VIF values for each descriptor were less than 10, indicating that the five descriptors were not multicollinear",
+      "restatement": "Because all pairwise descriptor correlations are below 0.7 and all VIF values are below 10, the paper concludes that the five MLR descriptors are not multicollinear and so cannot cause problems of model interpretation and stability.",
+      "assumptions": [
+        "stated: pairwise correlations < 0.7 (Table S3)",
+        "stated: VIF < 10 (Table S3)",
+        "implicit: VIF computed from the descriptor-on-other-descriptors regression, per C03"
+      ],
+      "definitions": [
+        "VIF per Eq. (3)",
+        "correlation per Eq. (2)"
+      ],
+      "depends_on": [
+        "C02",
+        "C03"
+      ],
+      "cited_results": [
+        "[48], [49], [50]"
+      ],
+      "proof_strategy": "Reads off Table S3 against two thresholds.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "'Not multicollinear' has no formal definition in the paper. The sub-claim 'all pairwise |r| < 0.7 implies no multicollinearity' is formalisable and false, but the paper does not rest on it alone — it also cites VIF < 10. Reviewed informally.",
+      "verification_target": "informal",
+      "error_potential": [
+        "pairwise correlation bounds alone do not exclude multicollinearity: three descriptors can be pairwise weakly correlated and jointly near-collinear",
+        "'could not lead to problems in model interpretation and stability' overstates what VIF < 10 licenses",
+        "Table S3 is not in this reconstruction, so neither threshold claim can be checked against data",
+        "the text says 'The correlation matrix between the two descriptors is less than 0.7' — a matrix is not less than a number, and 'the two descriptors' is undefined among five"
+      ],
+      "content": "After that, investigate the correlation matrix of descriptors and the VIF presented in Table S3. The correlation matrix between the two descriptors is less than 0.7. Further confirmed, the VIF values for each descriptor were less than 10, indicating that the five descriptors were not multicollinear and could not lead to problems in model interpretation and stability.\r",
+      "snippet_id": "paper::APPLICATION::4"
+    },
+    {
+      "claim_id": "C15",
+      "label": "External validation of the ANN on three literature compounds",
+      "type": "APPLICATION",
+      "location": "External validation",
+      "statement_lines": [
+        136,
+        136
+      ],
+      "proof_lines": null,
+      "key_quote": "The analysis revealed an RMSE of 0.35, which demonstrates good predictive performance (Fig. 4).",
+      "restatement": "An external validation of the ANN model on three ebselen compounds (MR6-17-1, D_MR6-18-4, D_MR6-26-2) from Amporndanai et al. [19] gives RMSE = 0.35, which the paper takes to demonstrate good predictive performance.",
+      "assumptions": [
+        "implicit: the external IC50 values were converted to pIC50 on the same scale as the training data",
+        "implicit: the three compounds lie inside the model's applicability domain"
+      ],
+      "definitions": [
+        "RMSE per Eq. (5)"
+      ],
+      "depends_on": [
+        "C06",
+        "C11"
+      ],
+      "cited_results": [
+        "[19] Amporndanai et al., Nat. Commun. 12, 3061 (2021)"
+      ],
+      "proof_strategy": "Predicts three held-out compounds and reports RMSE.",
+      "formalizable": "NO",
+      "formalizability_note": "A reported numeric outcome on three undisclosed data points; nothing to state formally.",
+      "verification_target": "informal",
+      "error_potential": [
+        "RMSE = 0.35 is seven times the claimed test-set RMSE of 0.05, which undercuts rather than demonstrates good predictive performance",
+        "an RMSE over n = 3 points carries essentially no statistical weight",
+        "no applicability-domain analysis accompanies the external prediction",
+        "the external RMSE 0.35 sits between the abstract's MLR figure (0.27) and the body's MLR figure (0.56), so no acceptance threshold distinguishes it"
+      ],
+      "content": "To evaluate the predictive ability and robustness of the ANN model developed in the previous step, an external validation was conducted using ebselen data reported from Amporndanai et al.^19. Three compounds from this work were selected, including MR6-17-1, D_MR6-18-4, and D_MR6-26-2. The analysis revealed an RMSE of 0.35, which demonstrates good predictive performance (Fig. 4).\r",
+      "snippet_id": "paper::APPLICATION::5"
+    },
+    {
+      "claim_id": "C16",
+      "label": "ANN is the best model by R-squared and test RMSE",
+      "type": "APPLICATION",
+      "location": "Discussion",
+      "statement_lines": [
+        160,
+        160
+      ],
+      "proof_lines": null,
+      "key_quote": "the statistical parameters of the ANN model had the highest R², which was 0.89, and the lowest RMSE of the test set was 0.05",
+      "restatement": "Comparing the three models, the ANN has the highest R^2 (0.89) and the lowest test-set RMSE (0.05) among MLR, RF and ANN, and is therefore accurate and was used to predict the activity of the thirteen new analogs.",
+      "assumptions": [
+        "the body's numbers: MLR 0.69/0.56, RF 0.82/0.18, ANN 0.89/0.05"
+      ],
+      "definitions": [
+        "R^2 per Eq. (4)",
+        "RMSE per Eq. (5)"
+      ],
+      "depends_on": [
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "cited_results": [],
+      "proof_strategy": "Direct comparison of the three reported pairs of statistics.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "The ordering claim over three reported pairs of decimals is arithmetic; it is correct with respect to the body's own numbers, and checking it in Lean would add nothing beyond comparing six literals.",
+      "verification_target": "informal",
+      "error_potential": [
+        "the ordering is correct against the body's numbers but inconsistent with the abstract's (where ANN R^2 is 0.92 and RMSE 0.09)",
+        "choosing the model with the lowest RMSE on a 6-compound test set is selection on noise",
+        "'the performance of this model was accurate' does not follow from being the best of three"
+      ],
+      "content": "In this study, The QSAR provides a significant understanding of the properties of compounds that significantly inhibit SARS-CoV-2 M^Pro activity (pIC₅₀) by using several algorithms, including MLR, RF, and ANN. When comparing all models together, the statistical parameters of the ANN model had the highest R², which was 0.89, and the lowest RMSE of the test set was 0.05, which indicates that the performance of this model was accurate. Consequently, the ANN model was used to predict inhibitory SARS-CoV-2 M^Pro activity of the\r",
+      "snippet_id": "paper::APPLICATION::6"
+    },
+    {
+      "claim_id": "C17",
+      "label": "P8 is the most potent inhibitor at 100 micromolar",
+      "type": "APPLICATION",
+      "location": "Enzyme-based assay results",
+      "statement_lines": [
+        154,
+        154
+      ],
+      "proof_lines": null,
+      "key_quote": "The most potent inhibitor is P8 that caused reduction of enzymatic activity to 64.5%.",
+      "restatement": "At 100 micromolar, compounds P1, P3, P4, P5, P7, P8 and P12 show modest inhibitory activity, and P8 is the most potent, reducing residual enzymatic activity to 64.5% of the uninhibited rate.",
+      "assumptions": [
+        "stated: assay conditions, 0.2 uM M^Pro, 25 uM substrate, PF-07321332 100 nM positive control (ll. 79, 98)"
+      ],
+      "definitions": [
+        "percentage enzymatic activity relative to the initial rate without inhibitor, l. 79, 98"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[51]-[53], [55]"
+      ],
+      "proof_strategy": "Measured; plotted in Fig. 6A.",
+      "formalizable": "NO",
+      "formalizability_note": "An experimental measurement.",
+      "verification_target": "informal",
+      "error_potential": [
+        "'reduction of enzymatic activity to 64.5%' is only ~35.5% inhibition at 100 uM, far from an IC50; calling it 'the most potent inhibitor' and later 'notable inhibitory activity' (l. 166) overstates it",
+        "no error bars or replicate count given for the 64.5% figure",
+        "the QSAR models were trained on compounds with sub-micromolar IC50 values, so a 35% effect at 100 uM is outside the trained activity range — the predicted pIC50 values (said to be within the data-set range, l. 138) are not borne out",
+        "no IC50 is reported for P8, so the central experimental validation of the ANN predictions is a single-concentration percentage"
+      ],
+      "content": "The ebselen analogs were initially tested for their inhibitory activities against SARS-CoV-2 M^Pro. At 100 μM concentration, the compounds P1, P3, P4, P5, P7, P8, and P12 showed modest inhibitory activity in Fig. 6A. The most potent inhibitor is P8 that caused reduction of enzymatic activity to 64.5%. Therefore, these ebselen analogs could serve as starting points for further modification to improve inhibitory potency.\r",
+      "snippet_id": "paper::APPLICATION::7"
+    },
+    {
+      "claim_id": "C18",
+      "label": "Cytotoxicity bounds for the tested compounds",
+      "type": "APPLICATION",
+      "location": "Cytotoxicity and antiviral efficacy",
+      "statement_lines": [
+        156,
+        156
+      ],
+      "proof_lines": null,
+      "key_quote": "the P12 showed a cytotoxic effect at higher concentrations, calculated to 51.58 ± 5.90 μM",
+      "restatement": "No cytotoxicity was observed for P1, P3, P4, P5, P7 and P8 at any concentration up to 100 micromolar, so their CC50 exceeds 100 micromolar; P12 has CC50 = 51.58 +/- 5.90 micromolar. In the antiviral assay P3 gives a 1-1.5 log TCID50 reduction consistent across concentrations, while P4, P5, P7, P8 and P12 give 1-2 log reductions that diminish at higher concentrations.",
+      "assumptions": [
+        "stated: compounds prepared at 500 uM in DMSO and twofold serially diluted to 8 concentrations (l. 100)",
+        "stated: CC50 from three independent experiments (l. 100)"
+      ],
+      "definitions": [
+        "CC50 — concentration for 50% cell death, l. 100",
+        "TCID50 — l. 104"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[36] (cited for the cytotoxicity protocol, but ref. 36 is the Kennard-Stone paper)"
+      ],
+      "proof_strategy": "Measured; plotted in Fig. 6B, 6C.",
+      "formalizable": "NO",
+      "formalizability_note": "Experimental measurements.",
+      "verification_target": "citation",
+      "error_potential": [
+        "the cytotoxicity protocol is cited as 'the previous description36', but reference 36 is Saptoro et al. on the modified Kennard-Stone algorithm — a mis-citation; the cytotoxicity protocol is presumably ref. 43 or 57",
+        "a 500 uM stock twofold-diluted to 8 concentrations spans 3.9-500 uM, so the claim 'not observed ... in any tested concentrations to 100 uM' silently drops the 125-500 uM points",
+        "P12 with CC50 = 51.58 uM was nonetheless tested for antiviral efficacy at concentrations where it is cytotoxic, so its 1-2 log TCID50 reduction may be cytotoxicity rather than antiviral activity",
+        "the inverted dose-response (inhibition reduced at higher concentrations) is attributed to solubility without a solubility measurement"
+      ],
+      "content": "The compounds P1, P3, P4, P5, P7, P8, and P12 were tested for cytotoxicity in Vero E6 cells in Fig. 6B. Cytotoxicity was not observed in P1, P3, P4, P5, P7, and P8 in any tested concentrations to 100 μM; therefore, we concluded that the compounds’ cytotoxicity was higher than 100 μM. However, the P12 showed a cytotoxic effect at higher concentrations, calculated to 51.58 ± 5.90 μM. Moreover, the efficacy was tested against SARS-CoV-2 in the BSL-3 facility. The P3 compound showed 1–1.5 log TCID_50 reduction from the initial concentration, and the inhibition was consistent through the higher concentrations. The P4, P5, P7, P8, and P12 showed 1–2 log TCID_50 reduction from the initial concentration, but the inhibitions were reduced in higher concentrations in Fig. 6C. We speculated that the finding could correlate to the solubility issue as crystals were found in those respective tested concentrations. Finally, the P1 compound showed fluctuating SARS-CoV-2 titers, suggesting the inconsistent solubility of the compound.\r",
+      "snippet_id": "paper::APPLICATION::8"
+    },
+    {
+      "claim_id": "C19",
+      "label": "Predicted pIC50 values of the thirteen new analogs lie within the data-set range",
+      "type": "APPLICATION",
+      "location": "Prediction on the external set",
+      "statement_lines": [
+        138,
+        138
+      ],
+      "proof_lines": null,
+      "key_quote": "it was found that the pIC₅₀ values (Table S8) were all within the range of the data set shown in Fig. 5",
+      "restatement": "The ANN model was applied to thirteen newly synthesised ebselen analogs from Xu-Xu et al. [34], and all thirteen predicted pIC50 values fall within the range of the 27-compound training data set.",
+      "assumptions": [
+        "implicit: the descriptors of the new analogs lie in the model's applicability domain",
+        "implicit: pIC50 on the same scale as the training response (see C01)"
+      ],
+      "definitions": [
+        "the molecular descriptors — Table S7, absent"
+      ],
+      "depends_on": [
+        "C01",
+        "C11"
+      ],
+      "cited_results": [
+        "[34] Xu-Xu et al., Chem. Eur. J. 27, 17952 (2021)"
+      ],
+      "proof_strategy": "Reads predicted values off Table S8 against the range of Fig. 5.",
+      "formalizable": "NO",
+      "formalizability_note": "Depends entirely on Tables S7/S8 and Fig. 5, none of which is present in this reconstruction; nothing is formalisable and nothing is checkable.",
+      "verification_target": "informal",
+      "error_potential": [
+        "a prediction lying inside the response range is not evidence of correctness — a neural network trained on 21 points will almost always interpolate within range",
+        "no applicability-domain (leverage/Williams plot) analysis is given for the thirteen new descriptors",
+        "the subsequent assay (C17) found only ~35% inhibition at 100 uM for the best of them, contradicting predictions inside a sub-micromolar-IC50 range"
+      ],
+      "content": "The structures of thirteen new ebselen analogs were synthesized by Qing-Feng et al.^34. The external set used in this work came from a collaboration with Osaka University. The molecular descriptors for the new ebselen analogs calculated by Material Studio version 8.0 were displayed in Table S7. The pIC₅₀ values of each new ebselen analog were then predicted using the ANN model, and it was found that the pIC₅₀ values (Table S8) were all within the range of the data set shown in Fig. 5.\r",
+      "snippet_id": "paper::APPLICATION::9"
+    },
+    {
+      "claim_id": "C20",
+      "label": "LB-PaCS-MD global minimum state and binding interaction energy of P8",
+      "type": "APPLICATION",
+      "location": "LB-PaCS-MD results",
+      "statement_lines": [
+        158,
+        158
+      ],
+      "proof_lines": null,
+      "key_quote": "resulting in a binding interaction energy of –16.15 kcal/mol (Fig. 7D)",
+      "restatement": "Over 10 LB-PaCS-MD replications with identical initial coordinates and different initial velocities, the 2D free-energy landscape (in k_B T, from a Markov state model) of replication #1 exhibits a global minimum state in which P8 orients the Se of its benzoselenazole toward the S of C145, with a binding interaction energy of -16.15 kcal/mol, stabilised by a chalcogen bond to C145, a pi-donor hydrogen interaction with N142, and alkyl-pi interactions with M49 and M165.",
+      "assumptions": [
+        "stated: 100-ps cycles, 5 top snapshots, 100 cycles, 10 replications (l. 106)",
+        "stated: dCOM = Se(ligand)-S(C145) COM distance as the ranking coordinate (l. 106)",
+        "stated: energy from LigandScout 4.4.6 at the GMS (l. 110)",
+        "implicit: the MSM is converged and the 'global' minimum is global rather than the lowest basin sampled"
+      ],
+      "definitions": [
+        "GMS — global minimum state, l. 158",
+        "2D-FEL — l. 110",
+        "dCOM — l. 106"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[58]-[63] PaCS-MD / LB-PaCS-MD",
+        "[72], [73] LigandScout protocol",
+        "[77] prior ebselen binding study"
+      ],
+      "proof_strategy": "Path-sampling MD, MSM free-energy estimate, scoring-function energy at the minimum.",
+      "formalizable": "NO",
+      "formalizability_note": "A molecular-dynamics/scoring result. No mathematical statement is made that could be formalised; the free-energy profile is a numerical estimate from sampled trajectories.",
+      "verification_target": "informal",
+      "error_potential": [
+        "'global minimum state' is asserted from the lowest basin of a finite enhanced-sampling run, which establishes a sampled minimum, not a global one",
+        "the free-energy landscape is reported in k_B T while the binding energy is reported in kcal/mol from a different method (LigandScout scoring), so -16.15 kcal/mol is not the depth of the reported free-energy minimum and the two are not comparable",
+        "a LigandScout interaction score is not a binding free energy; quoting it to four significant figures (-16.15) is unwarranted precision with no uncertainty",
+        "only one of the ten replications (#1) is analysed, with no convergence or inter-replication agreement statistic, although ten were run 'to ensure reliable results'",
+        "no MSM lag-time or implied-timescale validation is given",
+        "ebselen's known mechanism is covalent Se-S bond formation, which a classical force field cannot describe; a non-covalent free-energy profile cannot capture the binding it is used to explain",
+        "the conclusion (l. 166) states 'P2 in α-Ketoamide inhibitors plays a role in hydrophobic interactions with M49, M165, and D187' as though it were a result of this work, when it is a cited property of a different inhibitor class"
+      ],
+      "content": "To sample the plausible binding pathway and configuration of P8 towards the active site of SARS-CoV-2 M^Pro, LB-PaCS-MD simulation was conducted for 10 individual replications (#1–10) using the same initial coordinates but with varying initial velocities (Fig. 7A). The 2D free-energy profile (2D-FEL) for each replication, derived from LB-PaCS-MD trajectories based on the Markov State Model (MSM), shows the relative free energy (k_B T) of P8 across its conformational space. Analyzing the representative trajectory (#1), P8 reveals a global minimum state (GMS, Fig. 7B), indicating its search for an optimal conformation facilitating binding at the active site of SARS-CoV-2. The binding process of the P8 observed in this study was similar to that of ebselen, as recently reported⁷⁷. The P8 rearranged its conformation by orienting the Se of the benzoselenazole moiety toward the S of C145 (Fig. 7C), resulting in a binding interaction energy of –16.15 kcal/mol (Fig. 7D). We found that chalcogen-bonding interaction between S atoms in P8 and C145, and also a π-donor hydrogen interaction with N142, could induce and stabilize the binding mode of P8. Additionally, the influence of the naphthalene ring at R1 of the benzoselenazole ring, introduced from the QSAR-ML study, could maintain ligand binding through interactions with M49 and M165 via alkyl-π interaction, as well as van der Waals interactions with residues within sub-pockets S2 and S4 of the SARS-CoV-2 M^Pro active site (Fig. 7C). Our findings are congruent with previous studies that confirmed the existence of the naphthalene moiety in compound CDD-1733 leads to a full occupation of the sub-pocket S2⁷⁸, aligning with raised hydrophobicity. Moreover, the P2 of α-Ketoamide inhibitors and Nirmatrelvir fit well into the sub-pocket S2, contributing to hydrophobic interactions with M49, M165, and D187⁷⁹,⁸⁰. This sub-pocket S2 could also accommodate the benzene ring of flavonoid and the bicycloproline moieties of boceprevir and telaprevir through hydrophobic interactions⁸¹⁻⁸³.\r",
+      "snippet_id": "paper::APPLICATION::10"
+    },
+    {
+      "claim_id": "C21",
+      "label": "Citation for ANN hidden-layer design",
+      "type": "APPLICATION",
+      "location": "QSAR model construction (ANN)",
+      "statement_lines": [
+        47,
+        47
+      ],
+      "proof_lines": null,
+      "key_quote": "the number of nodes and layers in the hidden layers",
+      "restatement": "The paper's description of how the ANN was constructed — that it varied the number of nodes in the input layer (= the number of descriptors) and the number of nodes and layers in the hidden layers — is attributed to reference 43. The claim audited is that reference 43 supports that methodological choice.",
+      "assumptions": [
+        "the reference list numbering at ll. 179-271 is the paper's own"
+      ],
+      "definitions": [
+        "ANN hidden layers — l. 47"
+      ],
+      "depends_on": [],
+      "cited_results": [
+        "[43] Bullen, Davis & Looney, 'Quantification of infectious SARS-CoV-2 by the 50% tissue culture infectious dose endpoint dilution assay', in SARS-CoV-2: Methods and Protocols (2022), l. 235"
+      ],
+      "proof_strategy": "None; a citation.",
+      "formalizable": "NO",
+      "formalizability_note": "A hypothesis-match question about a cited source, not a mathematical statement.",
+      "verification_target": "citation",
+      "error_potential": [
+        "reference 43 is a virology protocol for TCID50 endpoint dilution and says nothing about neural-network architecture; it is correctly cited later at l. 104 for exactly that protocol, so the l. 47 citation is a mis-citation",
+        "the ANN architecture choice is therefore unsupported by any cited source"
+      ],
+      "content": "The ANN is machine learning processing based on artificial neurons, which transform input data into output predictions via mathematical operations. It is a machine learning algorithm based on the structure and function of biological neurons and mimics human brain processing, which processes it using a non-linear activation function. The ANN model construction varied by two parameters: the number of nodes in the input layers, representing the number of descriptors, and the number of nodes and layers in the hidden layers⁴³.\r",
+      "snippet_id": "paper::APPLICATION::11"
+    },
+    {
+      "claim_id": "C22",
+      "label": "Which trajectories the 2D free-energy landscape is computed from",
+      "type": "DERIVATION",
+      "location": "LB-PaCS-MD methods and results",
+      "statement_lines": [
+        110,
+        110
+      ],
+      "proof_lines": [
+        158,
+        158
+      ],
+      "key_quote": "All 10 LB-PaCS-MD trajectories were used to calculate the free-energy profile",
+      "restatement": "The methods state that all ten LB-PaCS-MD trajectories were pooled to compute the free-energy profile in k_B T as a function of the S(C145)-Se(P8) and Ne(H41)-N(P8) distances, plotted as one two-dimensional free-energy landscape. The results state that a 2D-FEL was derived for each replication separately, and then analyse the representative trajectory #1. The claim audited is that these two descriptions are of the same computation.",
+      "assumptions": [
+        "stated: 10 replications differing only in initial velocities (ll. 106, 158)",
+        "stated: the 2D-FEL is derived from a Markov state model (l. 158)"
+      ],
+      "definitions": [
+        "2D-FEL — l. 110",
+        "GMS — l. 158"
+      ],
+      "depends_on": [],
+      "cited_results": [],
+      "proof_strategy": "None; the two descriptions appear in methods and results respectively.",
+      "formalizable": "NO",
+      "formalizability_note": "An internal-consistency question about which data entered a numerical estimate; nothing to state formally.",
+      "verification_target": "informal",
+      "error_potential": [
+        "pooling all ten trajectories into one landscape and computing one landscape per replication are different estimators and cannot both be what was done",
+        "if the reported global minimum comes from replication #1 alone, the ten replications run 'to ensure reliable results' (l. 106) do not in fact underwrite it",
+        "no inter-replication agreement statistic is given either way"
+      ],
+      "content": "All 10 LB-PaCS-MD trajectories were used to calculate the free-energy profile (kB T) as a function of the distances of S(C145)–Se(P8) and Nε(H41)–N(P8), which were then plotted as a two-dimensional free energy landscape (2D-FEL). The complex sampled from the Global Minimum State (GMS) was evaluated for binding interaction energy using the LigandScout 4.4.6 program, following standard protocol⁷²,⁷³. The 3D and 2D interactions of the complex at GMS were visualized using Visual Molecular Dynamics (VMD) version 1.9.4⁷⁴,⁷⁵ and BIOVIA Discovery Studio Visualizer⁷⁶.\r",
+      "snippet_id": "paper::DERIVATION::0"
+    },
+    {
+      "claim_id": "C23",
+      "label": "Mutual consistency of the per-model training statistics on a shared training set",
+      "type": "DERIVATION",
+      "location": "QSAR model construction (cross-model)",
+      "statement_lines": [
+        122,
+        122
+      ],
+      "proof_lines": [
+        112,
+        114
+      ],
+      "key_quote": "R² of the training set = 0.82; RMSE of the training set = 0.14",
+      "restatement": "MLR, RF and ANN are all fitted to the same 21-compound training set (l. 112), so each reported pair (R^2(training), RMSE(training)) constrains the same total sum of squares of the training responses. The claim audited is that the three reported pairs - MLR (0.69, 0.16), RF (0.82, 0.14), ANN (0.89, 0.10) - are mutually consistent with a single shared training response vector.",
+      "assumptions": [
+        "stated: one Kennard-Stone split into 21 training and 6 test compounds, used for all three models (l. 112)",
+        "implicit: the same response variable (pIC50) and the same RMSE denominator across the three software packages (Materials Studio for MLR, Google Colab/scikit-learn for RF and ANN)",
+        "implicit: which definition of R^2 is in force - the paper's Eq. (4) or the standard 1 - SSres/SStot"
+      ],
+      "definitions": [
+        "R^2 per Eq. (4), l. 68",
+        "RMSE per Eq. (5), l. 74"
+      ],
+      "depends_on": [
+        "C04",
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "cited_results": [],
+      "proof_strategy": "None; the three pairs are reported independently.",
+      "formalizable": "PARTIALLY",
+      "formalizability_note": "Under the standard R^2 = 1 - SSres/SStot the three pairs determine three intervals for the training-response standard deviation, and whether those intervals intersect is an arithmetic question. Under the paper's own Eq. (4) the identity linking R^2 to SSres fails for non-OLS fits (claim C04), so the inconsistency is contingent on which definition is used - which is why this is recorded as a claim in its own right rather than folded into C09/C10/C11.",
+      "verification_target": "python",
+      "error_potential": [
+        "under the standard definition the MLR and RF pairs imply disjoint intervals for the training-response standard deviation, so they cannot both come from the same 21 compounds",
+        "the inconsistency is reading-dependent: it dissolves under the paper's Eq. (4) definition, but only because that definition is itself defective (C04)",
+        "it is further circumstantial support for the C13 reading that two different model runs were reported",
+        "three different software packages may use different RMSE denominators (n vs n-p-1), which would also explain part of the gap"
+      ],
+      "content": "The best RF model was constructed by conditions consisting of a max depth of 10, a max feature of 4, a min_sample_leaf of 2, and a min_samples_split of 2. The number of estimators is 30. The results have the acceptable statistical parameters: R² of the training set = 0.82; RMSE of the training set = 0.14; RMSE of the test set = 0.18. (Fig. 3) For the development of better predictive models according to Fig. S2. This method obtained four descriptors from the same RF model by selecting descriptors based on Gini importance. The good performance of the ANN architecture was 4-(5-5-5)-1, which represents the number in the first position as one input layer of four neurons, which is the number of descriptors selected by the Gini importance method. The number in the second position is three hidden layers with each with five neurons, and the number in the last is one output layer with inhibitory layers. The artificial neural network (ANN) model in Fig. 3 illustrated robust and stable performance with the notable statistical parameters: R² of 0.89 for the training set, RMSE of 0.10 for the training\r",
+      "snippet_id": "paper::DERIVATION::1"
+    }
+  ]
+}

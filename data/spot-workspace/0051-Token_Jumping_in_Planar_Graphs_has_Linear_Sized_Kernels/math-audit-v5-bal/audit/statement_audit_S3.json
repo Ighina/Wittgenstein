@@ -1,0 +1,80 @@
+{"audits": [
+{
+  "claim_id": "C19",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every finite type V with decidable equality, every simple graph G on V with decidable adjacency (no planarity assumed), every pair of finite vertex sets Is, It and every natural k with |Is| = k and |It| = k: let X = Is ∪ It; for Y ⊆ V let projClass(Y) = {v ∈ V \\ X : {x ∈ X : G.Adj v x} = Y}; let C1, C2, C3 be the unions of projClass(Y) over subsets Y ⊆ X with |Y| ≤ 1, |Y| = 2, |Y| ≥ 3 respectively. Then (i) |V| = |X| + |C1| + |C2| + |C3|, and (ii) if |C1| < 4k, |C2| ≤ 26k and |C3| ≤ 8k, then |V| ≤ 40k. Everything is in ℕ; there is no subtraction or division.",
+  "binders": [
+    {"binder": "V : Type", "bin": "TYPING", "citation": "vertex set of G, l. 11"},
+    {"binder": "[Fintype V]", "bin": "TYPING", "citation": "G finite (input graph), l. 1, 11"},
+    {"binder": "[DecidableEq V]", "bin": "TYPING", "citation": "Lean decidability"},
+    {"binder": "G : SimpleGraph V", "bin": "SOURCE", "citation": "l. 11 'Fix an input graph G' (planarity dropped; see deviations)"},
+    {"binder": "[DecidableRel G.Adj]", "bin": "TYPING", "citation": "Lean decidability"},
+    {"binder": "Is It : Finset V", "bin": "SOURCE", "citation": "l. 11 (independence dropped; declared)"},
+    {"binder": "k : ℕ", "bin": "SOURCE", "citation": "l. 1, 11"},
+    {"binder": "Is.card = k", "bin": "SOURCE", "citation": "l. 11 'each of size k'"},
+    {"binder": "It.card = k", "bin": "SOURCE", "citation": "l. 11"},
+    {"binder": "X := Is ∪ It", "bin": "SOURCE", "citation": "l. 11"},
+    {"binder": "classUnion with predicates ≤1, =2, ≥3 over X.powerset", "bin": "SOURCE", "citation": "l. 13-16"},
+    {"binder": "projClass ranges over Finset.univ \\ X (C_Y ⊆ V(G) \\ X)", "bin": "DECLARED", "citation": "l. 11 literally ranges over V(G); l. 29 (v_Y ∉ X) and l. 72 (the equality itself) require V(G) \\ X; declared in docstring"},
+    {"binder": "C₁.card < 4 * k", "bin": "STANDING", "citation": "l. 25 'Henceforth we assume |C_1| < 4k'"},
+    {"binder": "C₂.card ≤ 26 * k", "bin": "STANDING", "citation": "l. 63-68 (|∪_{Y∈𝒫} C_Y| ≤ 26k; ∪_{Y∈𝒫} C_Y = C_2 since 𝒫 = pairs with C_Y ≠ ∅, l. 33)"},
+    {"binder": "C₃.card ≤ 8 * k", "bin": "STANDING", "citation": "Claim 2, l. 27"}
+  ],
+  "bin_counts": {"SOURCE": 7, "STANDING": 3, "TYPING": 4, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [
+    "I_s, I_t independent (l. 1, 11): dropped, declared in docstring",
+    "G planar (l. 1): dropped, not declared"
+  ],
+  "deviations": [
+    "C_Y restricted to V(G) \\ X instead of the literal V(G) of l. 11 (declared). This is the only reading under which the paper's equality |V(G)| = |X| + |C_1| + |C_2| + |C_3| on l. 72 can hold.",
+    "Planarity of G and independence of I_s, I_t are omitted, which only generalises the statement. Neither can matter here: (i) is a set-partition identity (X together with the C_Y, Y ⊆ X, partition V for any graph), and (ii) gets every planarity-dependent bound as an explicit hypothesis. So a refutation cannot exploit the omission, and if the Lean statement is true the paper's claim is true. Planarity was not declared in the docstring, but the drop is harmless for the reason given."
+  ],
+  "convention_risks": [
+    "With the literal l. 11 definition (C_Y ranging over all of V(G)), which is also the rendering in notation.md, conclusion (i) is false whenever X ≠ ∅ because X is counted twice. The equality on l. 72 is therefore an inconsistency in the source unless C_Y ⊆ V \\ X. The Lean statement adopts the reading that makes it consistent, and other claims that use the notation.md rendering of C_Y use a different object.",
+    "|X| ≤ 2k is derived from Is.card = It.card = k (via card_union_le), not assumed: correct",
+    "k = 0: hypothesis C₁.card < 0 is false, so (ii) holds vacuously for k = 0. This is harmless because (i) is still asserted.",
+    "biUnion over distinct Y gives disjoint classes because each v has exactly one N(v) ∩ X, so the cardinalities add up correctly"
+  ],
+  "nonvacuity_witness": "V = Fin 2, G = ⊥, Is = It = {0}, k = 1: X = {0}, C1 = {1}, C2 = C3 = ∅; |V| = 2 = 1 + 1 + 0 + 0, and 1 < 4, 0 ≤ 26, 0 ≤ 8, 2 ≤ 40.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement asserts the vertex-partition equality and the 40k bound of l. 72, with the earlier bounds (l. 25, l. 63-68, Claim 2) as standing hypotheses. The only material deviation is C_Y ⊆ V \\ X, which is declared and is the reading l. 72 requires. Note for the orchestrator: under the literal l. 11 definition, the l. 72 equality is wrong (it double-counts X), although |V(G)| ≤ 40k still holds.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C25",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all naturals js, jt, jm, u, x, c1, c3, k: if js ≤ 26k, jt ≤ 26k, jm = k, u ≤ js + jt + jm, x ≤ 2k, c1 < 4k and c3 ≤ 8k, then u ≤ 53k and x + c1 + u + c3 ≤ 67k. There are no supporting definitions, no subtraction and no division.",
+  "binders": [
+    {"binder": "js jt jm u x c₁ c₃ k : ℕ (cardinalities |J_s|, |J_t|, |J_m|, |J_s∪J_t∪J_m|, |X|, |C_1|, |C_3|, and k)", "bin": "TYPING", "citation": "l. 92: cardinalities of finite sets are naturals"},
+    {"binder": "js ≤ 26 * k", "bin": "STANDING", "citation": "l. 87-89 (paper proves the strict |J_s| < 26k; ≤ is weaker)"},
+    {"binder": "jt ≤ 26 * k", "bin": "STANDING", "citation": "l. 80 'Analogously, we construct J_t'; used as 26k on l. 92"},
+    {"binder": "jm = k", "bin": "STANDING", "citation": "l. 78 (J_m independent set of size k)"},
+    {"binder": "u ≤ js + jt + jm", "bin": "DECLARED", "citation": "l. 92 first inequality (union bound). Stated as a hypothesis because the sets are abstracted to their cardinalities; declared in docstring. It holds for every triple of finite sets, so it excludes no instance."},
+    {"binder": "x ≤ 2 * k", "bin": "STANDING", "citation": "l. 11 '|X| ≤ 2k'"},
+    {"binder": "c₁ < 4 * k", "bin": "STANDING", "citation": "l. 25"},
+    {"binder": "c₃ ≤ 8 * k", "bin": "STANDING", "citation": "Claim 2, l. 27"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 6, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Only the arithmetic of l. 92 is formalised. The vertex-accounting step |V(G')| ≤ |X| + |C_1| + |J_s ∪ J_t ∪ J_m| + |C_3| is carved out as claim C24 (PROOF_STEP, l. 92, informal), which is consistent with this claim record's restatement '26k + 26k + k = 53k and 2k + 4k + 53k + 8k = 67k'.",
+    "The union bound |J_s ∪ J_t ∪ J_m| ≤ |J_s| + |J_t| + |J_m| is taken as a hypothesis on abstract naturals. It is a universally valid fact (Finset.card_union_le twice), so it is benign. A stricter version would quantify over Finsets Js Jt Jm and conclude (Js ∪ Jt ∪ Jm).card ≤ 53k directly."
+  ],
+  "convention_risks": [
+    "c₁ < 4k forces k ≥ 1 in every satisfying instance. That is fine: the paper has k ≥ 1.",
+    "No ℕ subtraction or division anywhere"
+  ],
+  "nonvacuity_witness": "k = 1, js = jt = 0, jm = 1, u = 1, x = 0, c1 = 0, c3 = 0: all hypotheses hold; u = 1 ≤ 53 and 2 ≤ 67.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": "Optional hardening: replace u, js, jt, jm by Finsets Js Jt Jm over a Fintype V and drop the union-bound hypothesis, so that l. 92's first inequality is proved rather than assumed.",
+  "rationale": "The statement is the arithmetic chain of l. 92, with the earlier bounds as standing hypotheses in the right directions and constants 26, 26, 1, 2, 4, 8 → 53, 67. The |V(G')| accounting is deferred to C24, and the union bound, stated as a hypothesis, is a declared and always-true abstraction.",
+  "reviewer": "subagent"
+}
+]}

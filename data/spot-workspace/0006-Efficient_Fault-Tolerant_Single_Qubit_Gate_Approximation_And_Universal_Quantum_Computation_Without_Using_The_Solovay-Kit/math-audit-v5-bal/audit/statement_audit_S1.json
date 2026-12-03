@@ -1,0 +1,118 @@
+{"audits": [
+{
+  "claim_id": "C01",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all real numbers alpha and Delta: the complex modulus |exp(i alpha) - exp(i(alpha+Delta))| equals Real.sqrt((1 - cos Delta)^2 + sin^2 Delta), and Real.sqrt((1 - cos Delta)^2 + sin^2 Delta) <= |Delta|. No hypotheses; no supporting definitions.",
+  "binders": [
+    {"binder": "α : ℝ", "bin": "SOURCE", "citation": "l. 21 (P(α), α real), l. 23"},
+    {"binder": "Δ : ℝ (the paper's Δα)", "bin": "SOURCE", "citation": "l. 23"},
+    {"binder": "object: ‖e^{iα} − e^{i(α+Δ)}‖ in ℂ in place of the operator norm ‖P(α) − P(α+Δα)‖", "bin": "DECLARED", "citation": "docstring; P(α) = diag(1, e^{iα}) l. 21, so P(α) − P(α+Δα) = diag(0, e^{iα} − e^{i(α+Δα)}) whose operator norm (l. 5 convention) is exactly that modulus"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["Operator norm of the 2x2 diagonal difference P(α) − P(α+Δα) replaced by the modulus of its single nonzero entry; equivalent by the standard fact ‖diag(0,z)‖_op = |z|, which is left outside Lean."],
+  "convention_risks": ["Real.sqrt: argument is a sum of squares, always >= 0, so no junk value", "coercion ((α+Δ : ℝ) : ℂ) is the intended real angle"],
+  "nonvacuity_witness": "No hypotheses; α = 0, Δ = π instantiates both conjuncts nontrivially (2 = 2 <= π).",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Both the equality and the inequality of l. 23 are stated for all real α, Δα with the same direction and constants; the only change is the norm of diag(0,z) rendered as |z|, an exact and declared identity.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C03",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For all natural numbers r, n and every r x n integer matrix H whose entries are all 0 or 1: if the r rows of H, with entries reduced into ZMod 2, are linearly independent over ZMod 2 (as vectors Fin n -> ZMod 2), then the r rows of H, with entries cast into ℝ, are linearly independent over ℝ.",
+  "binders": [
+    {"binder": "r n : ℕ", "bin": "TYPING", "citation": "H is an (n−k) x n matrix, l. 29-31; r generalises n−k"},
+    {"binder": "H : Matrix (Fin r) (Fin n) ℤ", "bin": "TYPING", "citation": "parity-check matrix of a binary code, l. 29"},
+    {"binder": "∀ i j, H i j = 0 ∨ H i j = 1", "bin": "SOURCE", "citation": "l. 29 (binary [n,k,d] code, entries in F_2 viewed as 0/1 reals in l. 31)"},
+    {"binder": "LinearIndependent (ZMod 2) (rows mod 2)", "bin": "SOURCE", "citation": "l. 31 'H is of full row rank over F_2' (premise of 'hence')"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["Generalised from the specific parity-check matrix of a self-orthogonal code to every 0/1 matrix of any shape (declared: 'r and n arbitrary'); this only strengthens the Lean statement.", "The first half of the sentence ('Surely, H is of full row rank over F_2') is taken as the premise; for a parity-check matrix it holds by definition."],
+  "convention_risks": ["Int.cast to ZMod 2 and to ℝ are the standard ring homomorphisms; r = 0 gives an empty (trivially independent) family on both sides, harmless"],
+  "nonvacuity_witness": "r = n = 1, H = [[1]]",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Claim record is a PROOF_STEP whose content is exactly the implication 'full row rank over F_2 => full row rank over ℝ' for a 0/1 matrix; Lean states it universally, which implies the paper's instance.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C04",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For all natural numbers n, k with k <= n and every real (n−k) x n matrix H whose rows are linearly independent over ℝ: (i) for every w in ℝ^(n−k) there is v in ℝ^n with H v = w; and (ii) if k > 0 then for every w there are v1 ≠ v2 in ℝ^n with H v1 = w and H v2 = w.",
+  "binders": [
+    {"binder": "n k : ℕ", "bin": "TYPING", "citation": "[n,k,d] code, l. 29"},
+    {"binder": "k ≤ n", "bin": "DECLARED", "citation": "docstring; implicit in an [n,k,d] code and in H having n−k rows (l. 29-31); also neutralises ℕ truncated subtraction"},
+    {"binder": "H : Matrix (Fin (n - k)) (Fin n) ℝ", "bin": "TYPING", "citation": "l. 31, H viewed over ℝ, w ∈ ℝ^{n−k}, v ∈ ℝ^n"},
+    {"binder": "LinearIndependent ℝ (rows of H)", "bin": "SOURCE", "citation": "l. 31 'full row rank over ℝ' — the premise of 'Therefore'"},
+    {"binder": "0 < k (second conjunct)", "bin": "SOURCE", "citation": "l. 31 'not unique for k > 0'"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["k ≤ n made explicit (benign: implicit in the code parameters).", "H generalised from a 0/1 matrix to an arbitrary real matrix with independent rows (strengthens Lean)."],
+  "convention_risks": ["n − k is ℕ subtraction; excluded from truncation by k ≤ n", "'not unique' rendered as existence of two distinct solutions for every w, equivalent given existence"],
+  "nonvacuity_witness": "n = 2, k = 1, H = [[1, 0]]",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "PROOF_STEP record; Lean states exactly the step 'full row rank over ℝ => Hv = w solvable for all w, non-uniquely when k > 0' with the dimensions of l. 31.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C06",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "Definitions: for Booleans ℓ,a,b,c, x1 = toNat(ℓ⊕a⊕b⊕c), x2 = toNat(ℓ⊕a⊕b), x7 = toNat(ℓ⊕c), phaseCoeff = −x1 + x2 + x7 ∈ ℤ. Claim: for every real α there exists a real θ such that for all Booleans ℓ,a,b,c: exp(i·α·phaseCoeff(ℓ,a,b,c)) = exp(iθ)·exp(i·α·toNat(ℓ)).",
+  "binders": [
+    {"binder": "α : ℝ", "bin": "SOURCE", "citation": "l. 47 P(α) for arbitrary α (Eq. (2), l. 21)"},
+    {"binder": "∃ θ : ℝ (global phase)", "bin": "DECLARED", "citation": "docstring; global phases are ignored in the paper's gate convention (l. 19 'up to a global phase'). Moreover the instance ℓ=a=b=c=0 has phaseCoeff = 0 and toNat ℓ = 0, forcing e^{iθ} = 1, so the existential is equivalent to exact equality"},
+    {"binder": "ℓ a b c : Bool with mod-2 bit formulas x1, x2, x7", "bin": "TYPING", "citation": "Eq. (5), l. 37: ket |ℓ+a+b+c, ℓ+a+b, ℓ+a+c⟩⊗|ℓ+a, ℓ+b+c, ℓ+b, ℓ+c⟩, additions mod 2; qubit 1, 2, 7 bits match"},
+    {"binder": "phaseCoeff = −x1 + x2 + x7", "bin": "TYPING", "citation": "Eq. (6), l. 47: P(−α) on qubit 1, P(α) on qubit 2, identity on 3-6, P(α) on qubit 7; P(β) multiplies |1⟩ by e^{iβ}"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["Operator identity 'U(α) implements logical P(α) on span{|0⟩_L,|1⟩_L}' encoded as per-ket phase equalities; equivalent because U(α) is diagonal and the 8 kets of each |ℓ⟩_L are distinct ((a,b,c) ↦ (x4,x6,x7) is injective — checked).", "Global phase θ allowed (declared); immaterial since θ ≡ 0 mod 2π is forced by the all-zero ket."],
+  "convention_risks": ["Bool.toNat and ℕ→ℤ→ℝ casts are exact on {0,1}", "equality is of complex exponentials, so phases are compared mod 2π as intended"],
+  "nonvacuity_witness": "No hypotheses; α = 0, θ = 0 makes every instance 1 = 1; α = π/2 is a nontrivial instance.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The bit formulas and the gate placement reproduce Eqs. (5)-(6) exactly, and the per-ket encoding is equivalent to the operator claim on the code space; the declared global-phase relaxation is forced trivial by the ℓ=a=b=c=0 ket.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C10",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For all reals ε, L with 0 < ε ≤ 1/2 and L ≥ 1, and every real α with 0 < α < 2π, there is a natural number ℓ with 0 < ℓ < 2^m and |α − π ℓ / 2^m| < ε, where m = ⌈ε / L⌉₊ (natural ceiling).",
+  "binders": [
+    {"binder": "ε : ℝ, 0 < ε", "bin": "SOURCE", "citation": "l. 53 'for any given precision ϵ'; l. 5 ϵ ∈ (0,1]"},
+    {"binder": "ε ≤ 1/2", "bin": "EXCESS", "citation": "paper's standing range is ϵ ∈ (0,1] (l. 5); restriction added so that the abstract L ≥ 1 is justified"},
+    {"binder": "L : ℝ, 1 ≤ L (stand-in for log_2(1/ϵ) log_2 log_2(1/ϵ) ···)", "bin": "DECLARED", "citation": "docstring; product defined only loosely ('terminated when ... O(1)', l. 15). Universal quantification over L makes Lean stronger, but the bound 1 ≤ L is only valid together with the EXCESS ε ≤ 1/2"},
+    {"binder": "α : ℝ, 0 < α < 2π", "bin": "SOURCE", "citation": "l. 53 'phase gate P(α) (with 0 < α < 2π)'"},
+    {"binder": "conclusion accuracy |α − πℓ/2^m| < ε", "bin": "EXCESS", "citation": "paper requires δ ≤ ϵ/⌈log_2(1/ϵ)⌉ (l. 53); weakened to ε (declared, but it makes the claim easier)"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 1, "EXCESS": 2},
+  "added_hypotheses": ["ε ≤ 1/2"],
+  "dropped_hypotheses": [],
+  "deviations": ["Iterated-log product abstracted to an arbitrary L ≥ 1", "domain restricted to ε ≤ 1/2", "angle accuracy weakened from δ ≤ ϵ/⌈log_2(1/ϵ)⌉ to ϵ"],
+  "convention_risks": ["⌈·⌉₊ of ε/L ∈ (0, 1/2] is always 1, so m = 1 for every admissible input: the claim collapses to 'every α ∈ (0,2π) is within ε of π/2'", "2 ^ ⌈·⌉₊ is a natural power cast to ℝ, fine"],
+  "nonvacuity_witness": "ε = 1/2, L = 1, α = π/2 satisfies all hypotheses (hypotheses are jointly satisfiable).",
+  "underspecified_source": true,
+  "first_mismatch": "Added hypothesis ε ≤ 1/2 restricts the paper's precision range ϵ ∈ (0,1] (l. 5); together with the conclusion weakened from accuracy δ ≤ ϵ/⌈log_2(1/ϵ)⌉ to ϵ, a proof of the Lean statement would not certify the paper's claim. Also the paper never defines the iterated-log product precisely (l. 15, l. 53).",
+  "suggested_fix": "Replace `ε ≤ 1 / 2 → 1 ≤ L` by `ε ≤ 1 → 0 < L` (any positive value of the product) and the conclusion `< ε` by `< ε / (⌈Real.logb 2 (1 / ε)⌉₊ : ℝ)` (the paper's δ), or else fix L := Real.logb 2 (1/ε) explicitly.",
+  "rationale": "The Lean statement restricts ε and weakens the required accuracy, so it is not the paper's claim; the iterated-log product in the paper is itself underspecified. Note the encoding forces m = 1, so a refutation would still bear on the paper, but a proof would not.",
+  "reviewer": "subagent"
+}
+]}

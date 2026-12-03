@@ -1,0 +1,102 @@
+{"audits": [
+{
+  "claim_id": "C02",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every type G with an additive commutative group structure and every f : G -> C such that PosDef f holds, where PosDef f means: for all n : N, c : Fin n -> C, x : Fin n -> G, the complex number sum_i sum_j c_i * conj(c_j) * f(x_i - x_j) is >= 0 in ComplexOrder (i.e. real with nonnegative real part), we have Im f(0) = 0 and for all g in G, |f(g)| <= Re f(0).",
+  "binders": [
+    {"binder": "G : Type, [AddCommGroup G]", "bin": "DECLARED", "citation": "l. 54 (G an LCA group); topology dropped, declared in docstring; claim is a generalisation (implies the LCA case)"},
+    {"binder": "f : G -> C", "bin": "TYPING", "citation": "l. 58 (f : G -> C)"},
+    {"binder": "PosDef f (forall n, c, x : 0 <= sum c_i conj c_j f(x_i - x_j))", "bin": "SOURCE", "citation": "l. 37 premise; definition l. 58-62"},
+    {"binder": "n = 0 allowed in PosDef", "bin": "TYPING", "citation": "empty sum = 0, trivially >= 0; no effect"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["topology/LCA structure of G (benign: dropping it strengthens the claim; the inequality is algebraic)"],
+  "deviations": ["G is an arbitrary additive commutative group (no topology); the paper's LCA group is a special case", "'|f(g)| <= f(0)' rendered as Im f(0) = 0 and ||f g|| <= Re f(0), the only meaningful reading of a real comparison with f(0)"],
+  "convention_risks": ["ComplexOrder '0 <= z' means z real and Re z >= 0, matching the paper's '>= 0' for a complex sum", "Fin n with n = 0 gives empty sum, harmless"],
+  "nonvacuity_witness": "G = Z, f = constant 1 (PosDef since sum = |sum c_i|^2)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Lean states exactly the standard consequence of positive definiteness asserted at l. 37, over a more general carrier (abstract abelian group) which only strengthens it.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C06",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every additive commutative group G, every additive subgroup H of G and every phi : H -> R: if the function H -> C, x |-> (phi x : C), is positive definite on H (for all n, c : Fin n -> C, x : Fin n -> H, 0 <= sum_i sum_j c_i conj(c_j) phi(x_i - x_j) in ComplexOrder), then the function G -> C, g |-> (trivExt H phi g : C), is positive definite on G, where trivExt H phi g = phi(g) if g in H and 0 otherwise.",
+  "binders": [
+    {"binder": "G : Type, [AddCommGroup G]", "bin": "DECLARED", "citation": "l. 84 (G an LCA group); topology dropped, generalisation"},
+    {"binder": "H : AddSubgroup G", "bin": "DECLARED", "citation": "l. 84 (H open subgroup); openness dropped, declared; generalisation"},
+    {"binder": "phi : H -> R", "bin": "SOURCE", "citation": "l. 84 (phi : H -> R)"},
+    {"binder": "PosDef (phi : H -> C)", "bin": "SOURCE", "citation": "l. 84-86 (phi in G_H(Omega), hence positive definite, l. 86 'In particular ... positive definite'); definition l. 58-62"},
+    {"binder": "trivExt body (phi on H, 0 off H)", "bin": "SOURCE", "citation": "l. 74-82, literal match"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 0, "DECLARED": 2, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["openness of H, topology of G, continuity of phi, phi(0) = 1, supp phi_+ in Omega, integrability (all benign: dropping premises makes the Lean claim stronger; positive definiteness of the trivial extension is purely algebraic)"],
+  "deviations": ["Arbitrary subgroup of an arbitrary abelian group instead of an open subgroup of an LCA group, and only the positive-definiteness part of phi in G_H(Omega) is assumed. Lean => paper's step at l. 86."],
+  "convention_risks": ["x_i - x_j computed in the subtype H, consistent with phi's domain", "ComplexOrder as in C02"],
+  "nonvacuity_witness": "G = Z, H = 2Z, phi = 1 (PosDef on H)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The conclusion is exactly the paper's 'positive definite' assertion for the trivial extension; the hypotheses are a subset of the paper's, so the Lean statement implies the paper's claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C34",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For all real sequences a, b : N -> R and reals A, P, M, I, D: if a_n -> A, the range of b is bounded above and below, P = A, M <= liminf b, I = P - M, and a_n - b_n -> D, then (i) A - liminf b <= I, (ii) A - liminf b = limsup (a_n - b_n), (iii) limsup (a_n - b_n) = D, and (iv) D <= I. liminf/limsup are Filter.liminf/limsup along atTop.",
+  "binders": [
+    {"binder": "a b : N -> R (a_n = int (f_n)_+, b_n = int (f_n)_-)", "bin": "TYPING", "citation": "l. 284-297 integrals of real nonnegative functions, finite (l. 262-265)"},
+    {"binder": "A P M I D : R", "bin": "TYPING", "citation": "l. 280-297; all finite (l. 258-271, D <= lambda(Omega))"},
+    {"binder": "Tendsto a atTop (nhds A)", "bin": "SOURCE", "citation": "eq. (7), l. 280 (limit exists)"},
+    {"binder": "BddAbove (range b), BddBelow (range b)", "bin": "DECLARED", "citation": "l. 262-265: b_n >= 0 and b_n <= a_n <= lambda(Omega) from 0 <= int f_n and (f_n)_+ <= 1_Omega (l. 277); declared; prevents junk liminf"},
+    {"binder": "P = A", "bin": "SOURCE", "citation": "eq. (7), l. 280"},
+    {"binder": "M <= liminf b", "bin": "SOURCE", "citation": "eq. (8), l. 284"},
+    {"binder": "I = P - M", "bin": "STANDING", "citation": "l. 267-271 (f in L^1, int f = int f_+ - int f_-)"},
+    {"binder": "Tendsto (a - b) atTop (nhds D)", "bin": "STANDING", "citation": "l. 240-245 (f_n is D_G(Omega)-extremal), with int f_n = a_n - b_n (l. 264)"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 2, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": ["boundedness of (b_n), declared and established in context"],
+  "dropped_hypotheses": [],
+  "deviations": ["BddAbove/BddBelow of b made explicit (paper's l. 262-265 give 0 <= b_n <= lambda(Omega)); without it Lean's liminf would be a junk value"],
+  "convention_risks": ["Filter.liminf/limsup on R are junk for unbounded sequences: excluded by the boundedness hypotheses on b and convergence of a and a - b", "direction: paper 'int f >= lim a - liminf b' matches (i) A - liminf b <= I"],
+  "nonvacuity_witness": "a = b = 0, A = P = M = I = D = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Claim is a DERIVATION whose statement_lines are exactly this chain; Lean encodes each link (>=, =, =, and the resulting D <= I) with the context facts (7), (8), L^1 decomposition and extremality as premises.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C36",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For all reals a, D, I: if 0 <= a, a <= 1, a != 0, 0 < D, D <= I, and (a < 1 implies (1/a) * I <= D), then a = 1.",
+  "binders": [
+    {"binder": "a D I : R (a = f(0), D = D_G(Omega), I = int f)", "bin": "TYPING", "citation": "l. 299-311; f real-valued, D finite"},
+    {"binder": "0 <= a", "bin": "STANDING", "citation": "l. 37 (|f(g)| <= f(0) for positive definite f); f positive definite established l. 255"},
+    {"binder": "a <= 1", "bin": "DECLARED", "citation": "l. 251 (|f| <= 1 a.e.) with continuity of f (l. 255); used silently by the case split at l. 308; declared in docstring"},
+    {"binder": "a != 0", "bin": "SOURCE", "citation": "l. 307 'Therefore, f(0) != 0'"},
+    {"binder": "0 < D", "bin": "STANDING", "citation": "l. 302 (D_G(Omega) > 0)"},
+    {"binder": "D <= I", "bin": "STANDING", "citation": "l. 296-302"},
+    {"binder": "a < 1 -> (1/a) * I <= D", "bin": "SOURCE", "citation": "l. 308-310: for 0 < f(0) < 1, h = f/f(0) in G_G(Omega) and int h = (1/f(0)) int f; extremality/sup gives int h <= D"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 3, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": ["a <= 1 (declared; established in context at l. 251 plus continuity)"],
+  "dropped_hypotheses": [],
+  "deviations": ["a <= 1 made explicit; the paper's 'Therefore f(0) = 1' excludes f(0) > 1 only implicitly via |f| <= 1 a.e. (l. 251) and continuity of f. Note for downstream: whether that implicit step is valid is outside this Lean statement."],
+  "convention_risks": ["1/a with a = 0 would be 0 in Lean; excluded by a != 0", "extremality encoded only for a < 1, matching the paper's case 0 < f(0) < 1"],
+  "nonvacuity_witness": "a = 1, D = 1, I = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "PROOF_STEP claim whose statement_lines are exactly this step; Lean premises are the context facts the step uses (f(0) != 0, D > 0, D <= int f, extremality applied to f/f(0)) plus the declared implicit bound f(0) <= 1, and the conclusion f(0) = 1 matches.",
+  "reviewer": "subagent"
+}
+]}

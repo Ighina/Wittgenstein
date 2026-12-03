@@ -1,0 +1,2645 @@
+{
+ "verdicts": [
+  {
+   "claim_id": "C01",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "minor",
+   "category": "Incorrect definition",
+   "exact_quote": "e_j(X_1, X_2, \\ldots, X_n) = \\sum_{1 \\leq i_1 \\leq \\cdots \\leq i_j \\leq n} X_{i_1} X_{i_2} \\cdots X_{i_j} = \\sum_{\\emptyset \\ne G \\subseteq \\{1, \\ldots, n\\}} \\prod_{s \\in G} X_s",
+   "evidence": "Both displayed expressions are wrong as a definition of $e_j$, and they are not equal to each other. The middle sum with $\\le$ is the complete homogeneous polynomial $h_j$. The right sum ranges over all nonempty $G$ with no condition $|G|=j$, so it does not depend on $j$. Script: n=2, j=1: le-form $X_1+X_2$, subset-form $X_1X_2+X_1+X_2$; n=2, j=2: le-form $X_1^2+X_1X_2+X_2^2$, while the standard $e_2=X_1X_2$. For every (n,j) with n>=2, le==subset and subset==std are False, and le==std holds only at j=1. The correct definition needs strict $i_1<\\dots<i_j$ and $|G|=j$. Everything downstream (l. 94, l. 103, Def 2.5) holds only with the standard $e_j$, so the defect is local to the definition. As printed, though, it makes l. 94 false: the script gives C02 False for n>=2 under the $\\le$ reading.",
+   "reasoning": "Lean refutes the displayed chain of Def 2.4 at n=2, j=1, X=(1,1): the ≤-indexed sum is 2, the sum over all nonempty G is 3. The first sum is the complete homogeneous polynomial (needs <), the second omits |G| = j. Later formulas use the standard e_j, so the slip is local.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "Polynomial identity rendered as equality of evaluations at all integer points (equivalent over the infinite domain Z)."
+   ],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C01",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Definition 2.4, displayed formula (l. 91)",
+    "exact_quote": "e_j(X_1, X_2, \\ldots, X_n) = \\sum_{1 \\leq i_1 \\leq \\cdots \\leq i_j \\leq n} X_{i_1} X_{i_2} \\cdots X_{i_j} = \\sum_{\\emptyset \\ne G \\subseteq \\{1, \\ldots, n\\}} \\prod_{s \\in G} X_s",
+    "evidence": "Both displayed expressions are wrong as a definition of $e_j$, and they are not equal to each other. The middle sum with $\\le$ is the complete homogeneous polynomial $h_j$. The right sum ranges over all nonempty $G$ with no condition $|G|=j$, so it does not depend on $j$. Script: n=2, j=1: le-form $X_1+X_2$, subset-form $X_1X_2+X_1+X_2$; n=2, j=2: le-form $X_1^2+X_1X_2+X_2^2$, while the standard $e_2=X_1X_2$. For every (n,j) with n>=2, le==subset and subset==std are False, and le==std holds only at j=1. The correct definition needs strict $i_1<\\dots<i_j$ and $|G|=j$. Everything downstream (l. 94, l. 103, Def 2.5) holds only with the standard $e_j$, so the defect is local to the definition. As printed, though, it makes l. 94 false: the script gives C02 False for n>=2 under the $\\le$ reading.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "n=2, j=1: sum_{i_1} X_{i_1} = X_1+X_2, but the sum over nonempty G of prod_{s in G} X_s = X_1+X_2+X_1X_2 (at X=(1,1): 2 vs 3)",
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "Definition: for 1<=j<=n, e_j(X) = sum_{1<=i_1<=...<=i_j<=n} X_{i_1}...X_{i_j} = sum_{nonempty G subseteq [n]} prod_{s in G} X_s.",
+     "attack": "n=2 already separates the three expressions (standard e_j, the le-sum, the all-subset sum); see the script.",
+     "proof_steps": "No proof is given; the formula is asserted as a definition. Equality 1: WRONG (<= should be <). Equality 2: WRONG (|G|=j is missing).",
+     "hypothesis_ledger": "none",
+     "cross_statement": "l. 94, l. 103 and Def 2.5 (second line) agree only with the standard e_j, so they contradict the literal definition."
+    },
+    "alternate_readings": [
+     "Charitable reading: strict inequalities and |G|=j. Under it the definition is the standard e_j and the downstream identities hold. Under the literal reading the two right-hand sides differ, so no reading makes the printed chain of equalities true."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute the equality of the le-sum and the all-nonempty-subset sum at n=2, j=1, X=(1,1): 2 vs 3.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C02",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic expansion for n=1..5 confirms the identity with the standard e_j. Under the literal <= definition of l. 91 it fails for n>=2 (that defect is reported on C01).",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "e_j taken as the standard elementary symmetric polynomial rather than either (mutually inconsistent) literal form of the Def 2.4 display; the literal-display defect is audited separately in C01."
+   ],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C02",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.93,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Symbolic expansion for n=1..5 confirms the identity with the standard e_j. Under the literal <= definition of l. 91 it fails for n>=2 (that defect is reported on C01).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For all a_1..a_n (in any commutative ring), prod_{j=1}^n (a_j+1) = sum_{j=1}^n e_j(a) + 1, with e_j standard.",
+     "attack": "Symbolic expansion for n=1..5 confirms the identity with the standard e_j. Under the literal <= definition of l. 91 it fails for n>=2 (that defect is reported on C01).",
+     "proof_steps": "Expanding the product over subsets gives sum_G prod_{s in G} a_s = 1 + sum_{j>=1} e_j: OK.",
+     "hypothesis_ledger": "no hypotheses",
+     "cross_statement": "Depends on C01's definition being read as the standard e_j."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Use Finset.prod_add_one / prod_one_add over subsets, then group by card.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C03",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic check for n=1..5: prod(l a_j+k) - (l c + k) simplifies to 0 for the given c. n=1 gives c = a_1, which is fine. k=0 also works, so the hypothesis k != 0 is not needed.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "n >= 1 made explicit",
+    "standard e_j"
+   ],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C03",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.92,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Symbolic check for n=1..5: prod(l a_j+k) - (l c + k) simplifies to 0 for the given c. n=1 gives c = a_1, which is fine. k=0 also works, so the hypothesis k != 0 is not needed.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For l != 0 (k arbitrary) and a_1..a_n, c in Q: prod_j (l a_j + k) = l c + k iff c = sum_{j=1}^n l^{j-1}k^{n-j} e_j(a) + (k^n-k)/l.",
+     "attack": "Symbolic check for n=1..5: prod(l a_j+k) - (l c + k) simplifies to 0 for the given c. n=1 gives c = a_1, which is fine. k=0 also works, so the hypothesis k != 0 is not needed.",
+     "proof_steps": "prod(l a_j+k) = sum_{j=0}^n l^j k^{n-j} e_j = k^n + l*sum_{j>=1} l^{j-1}k^{n-j}e_j. Subtracting k and dividing by l != 0 gives the claim: OK. The 'iff' holds because x -> lx+k is injective.",
+     "hypothesis_ledger": "l != 0 is used for the division; k != 0 is never used (redundant).",
+     "cross_statement": "Uses the standard e_j (see C01)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Over Q: expand with Finset.prod_add, group by card, then field_simp using l != 0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C04",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.75,
+   "severity": "minor",
+   "category": "Incorrect integrality criterion",
+   "exact_quote": "If \\(k, l \\in \\mathbb{N}\\), then \\(c \\in \\mathbb{Z}\\) if and only if \\(l \\mid k(k-1)\\).",
+   "evidence": "By l. 103, for integer $a_j$, $c$ is an integer plus $(k^n-k)/l$, so $c\\in\\mathbb Z$ iff $l \\mid k^n-k$. Since $k(k-1) \\mid k^n-k$ for $n\\ge 2$, the 'if' direction holds, but 'only if' fails at any fixed $n\\ne 2$. Witness: $n=3$, $k=2$, $l=3$, $a=(0,0,0)$: $\\prod(la_j+k)=8=3\\cdot 2+2$, so $c=2\\in\\mathbb Z$, yet $3\\nmid k(k-1)=2$. For $n=1$, $c=a_1$ is always an integer. Script: 27 mismatches for n<=4 and k,l<=7, none of them with n=2. The statement is true if read as 'c is an integer for every n', since n=2 forces l | k(k-1), and that is what Def. 2.6 needs. This alternate reading is why the confidence is only 0.6.",
+   "reasoning": "Lean refutes at n=1, l=3, k=2, a=0: c = 0 ∈ ℤ although 3 ∤ k(k−1) = 2 (also n=3, a=0 gives c=2). For fixed n the criterion is l ∣ kⁿ−k. Alternate reading (c ∈ ℤ for every n) would be true; the statement audit noted this.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "n >= 1 made explicit"
+   ],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C04",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.6,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Section 2.2, l. 106",
+    "exact_quote": "If \\(k, l \\in \\mathbb{N}\\), then \\(c \\in \\mathbb{Z}\\) if and only if \\(l \\mid k(k-1)\\).",
+    "evidence": "By l. 103, for integer $a_j$, $c$ is an integer plus $(k^n-k)/l$, so $c\\in\\mathbb Z$ iff $l \\mid k^n-k$. Since $k(k-1) \\mid k^n-k$ for $n\\ge 2$, the 'if' direction holds, but 'only if' fails at any fixed $n\\ne 2$. Witness: $n=3$, $k=2$, $l=3$, $a=(0,0,0)$: $\\prod(la_j+k)=8=3\\cdot 2+2$, so $c=2\\in\\mathbb Z$, yet $3\\nmid k(k-1)=2$. For $n=1$, $c=a_1$ is always an integer. Script: 27 mismatches for n<=4 and k,l<=7, none of them with n=2. The statement is true if read as 'c is an integer for every n', since n=2 forces l | k(k-1), and that is what Def. 2.6 needs. This alternate reading is why the confidence is only 0.6.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "n=3, k=2, l=3, a_1=a_2=a_3=0: c = (8-2)/3 = 2 is an integer but 3 does not divide 2",
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For k,l in N, integers a_1..a_n, and c defined by l. 103: c in Z iff l | k(k-1).",
+     "attack": "The exact criterion is l | k^n-k. An exhaustive small search finds mismatches with l | k(k-1) for n=1, 3 and 4.",
+     "proof_steps": "No proof is given. 'If' direction: OK (k(k-1) | k^n-k). 'Only if' direction: WRONG at fixed n != 2.",
+     "hypothesis_ledger": "The hypothesis k,l in N is used only to exclude l=0. The 'if' direction does not need it.",
+     "cross_statement": "Def 2.5 is stated for all l,k != 0 without the divisibility condition, so G_{l,k} can be rational, which is consistent. In Def 2.6 (n=2), l | k(k-1) is exactly the right criterion."
+    },
+    "alternate_readings": [
+     "Fixed n (literal reading): false for n=1 and n>=3.",
+     "For all n (and all a) simultaneously: true, since n=2 forces l | k(k-1) and k(k-1) | k^n-k gives the converse.",
+     "n=2 only: true (this is C07)."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Under the fixed-n reading, n=3, k=2, l=3, a=0 refutes it. Under the forall-n reading, prove it via n=2 and k^n-k = k(k-1)(1+...+k^{n-2}).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C05",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic check for n=1..5 with the standard e_j: the two forms are equal. The identity is a regrouping by |G|=j.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "standard e_j in the first form"
+   ],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C05",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.92,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Symbolic check for n=1..5 with the standard e_j: the two forms are equal. The identity is a regrouping by |G|=j.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For l,k != 0: sum_{j=1}^n l^{j-1}k^{n-j}e_j(X) + (k^n-k)/l = sum_{nonempty G} l^{|G|-1}k^{n-|G|} prod_{s in G} X_s + (k^n-k)/l.",
+     "attack": "Symbolic check for n=1..5 with the standard e_j: the two forms are equal. The identity is a regrouping by |G|=j.",
+     "proof_steps": "Regrouping the sum by cardinality: OK.",
+     "hypothesis_ledger": "l != 0 is needed for the constant term.",
+     "cross_statement": "Agrees with the standard e_j, not with the literal l. 91 (see C01). Line 107 says G_{l,k} 'is precisely the same as the value of c in Definition 2.4', but c is defined at l. 103, not in Def 2.4. That is only a reference slip."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Use Finset.sum_powerset regrouped by card (powersetCard).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C06",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Sympy simplifies the difference to 0. When l | k(k-1), the right-hand side is an integer.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C06",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Sympy simplifies the difference to 0. When l | k(k-1), the right-hand side is an integer.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For l != 0 and any a,b,k: (1/l)[(la+k)(lb+k) - k] = lab + k(a+b) + (k^2-k)/l, and this c satisfies (la+k)(lb+k) = lc + k.",
+     "attack": "Sympy simplifies the difference to 0. When l | k(k-1), the right-hand side is an integer.",
+     "proof_steps": "Expand and divide: OK.",
+     "hypothesis_ledger": "l != 0 is needed for the division; l | k(k-1) is used only for integrality.",
+     "cross_statement": "Consistent with C03 at n=2."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "field_simp; ring over Q, or over Z with Int.ediv and the divisibility hypothesis.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C07",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "c = lab + k(a+b) + (k^2-k)/l, and the first two terms are integers. Brute force over l,k in [-6,6] and a,b in [-3,3] finds no mismatch.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C07",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.92,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "c = lab + k(a+b) + (k^2-k)/l, and the first two terms are integers. Brute force over l,k in [-6,6] and a,b in [-3,3] finds no mismatch.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For integers l != 0, k, a, b: the c with (la+k)(lb+k) = lc + k is an integer iff l | k^2-k.",
+     "attack": "c = lab + k(a+b) + (k^2-k)/l, and the first two terms are integers. Brute force over l,k in [-6,6] and a,b in [-3,3] finds no mismatch.",
+     "proof_steps": "OK: c - (k^2-k)/l is an integer.",
+     "hypothesis_ledger": "l != 0.",
+     "cross_statement": "This is the n=2 case of C04, where the criterion is correct."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "c is an integer iff l | (la+k)(lb+k) - k = l(lab+k(a+b)) + (k^2-k); use dvd_add_right.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C08",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "minor",
+   "category": "False algebraic claim",
+   "exact_quote": "It is easy to verify that \\( (\\mathbb{Z}, \\odot_{l, k}) \\) is an abelian group when \\( l \\mid k(k-1) \\).",
+   "evidence": "The map $\\varphi(a)=la+k$ is injective and satisfies $\\varphi(a\\odot_{l,k}b)=\\varphi(a)\\varphi(b)$, so $(\\mathbb Z,\\odot_{l,k})$ embeds in the multiplicative monoid $(\\mathbb Z,\\cdot)$. That monoid has only the units $\\pm1$, so at most two elements can be invertible. The structure is therefore a commutative semigroup, a monoid exactly when $l\\mid k-1$ (identity $(1-k)/l$), and never a group. Witness: $l=1$, $k=0$ (the hypothesis $1\\mid 0$ holds) gives ordinary multiplication, where 2 has no inverse. With $l=2$, $k=0$, $a\\odot b=2ab$ has no identity at all. Script: for (l,k) in {(1,0),(1,1),(1,-3),(2,1),(2,3),(3,1)}, almost every element of [-5,5] has no inverse in [-200,200]. In particular the paper's own group $(\\mathbb Z,\\odot_{1,t})$ is isomorphic via $h$ to $(\\mathbb Z,\\cdot)$, as l. 137 says, so it is not a group either. The later theory uses only the semigroup structure (largeness in semigroups, $\\beta S$), and the ring claim at l. 137 is correct, so the severity is minor.",
+   "reasoning": "Lean refutes at l=1, k=0, where ⊙_{1,0} is ordinary multiplication and 0 has no inverse. (ℤ,⊙_{l,k}) is only a commutative semigroup (monoid iff l ∣ k−1); indeed l. 137 makes it isomorphic to (ℤ,·).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_C08_symmetric.py"
+   ],
+   "informal_review": {
+    "claim_id": "C08",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.95,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Section 2.2, l. 133",
+    "exact_quote": "It is easy to verify that \\( (\\mathbb{Z}, \\odot_{l, k}) \\) is an abelian group when \\( l \\mid k(k-1) \\).",
+    "evidence": "The map $\\varphi(a)=la+k$ is injective and satisfies $\\varphi(a\\odot_{l,k}b)=\\varphi(a)\\varphi(b)$, so $(\\mathbb Z,\\odot_{l,k})$ embeds in the multiplicative monoid $(\\mathbb Z,\\cdot)$. That monoid has only the units $\\pm1$, so at most two elements can be invertible. The structure is therefore a commutative semigroup, a monoid exactly when $l\\mid k-1$ (identity $(1-k)/l$), and never a group. Witness: $l=1$, $k=0$ (the hypothesis $1\\mid 0$ holds) gives ordinary multiplication, where 2 has no inverse. With $l=2$, $k=0$, $a\\odot b=2ab$ has no identity at all. Script: for (l,k) in {(1,0),(1,1),(1,-3),(2,1),(2,3),(3,1)}, almost every element of [-5,5] has no inverse in [-200,200]. In particular the paper's own group $(\\mathbb Z,\\odot_{1,t})$ is isomorphic via $h$ to $(\\mathbb Z,\\cdot)$, as l. 137 says, so it is not a group either. The later theory uses only the semigroup structure (largeness in semigroups, $\\beta S$), and the ring claim at l. 137 is correct, so the severity is minor.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "l=1, k=0: a odot b = ab; the element 2 has no inverse",
+    "checks": [
+     "checks/C01_C08_symmetric.py"
+    ],
+    "passes": {
+     "restate": "For integers l != 0, k with l | k(k-1), (Z, odot_{l,k}) is an abelian group.",
+     "attack": "Embed into (Z,*) via la+k; the only units are +-1; explicit witness l=1, k=0.",
+     "proof_steps": "No proof is given ('easy to verify'). Closure, associativity and commutativity: OK. Identity: GAP, it exists iff l | k-1. Inverses: WRONG.",
+     "hypothesis_ledger": "l | k(k-1) gives closure only.",
+     "cross_statement": "Contradicts l. 137: h : (Z,+,*) -> (Z,oplus_t,odot_t) is a ring isomorphism, so (Z,odot_t) is isomorphic to (Z,*), which is not a group. The phrase 'the group (Z, odot_{1,t})' (l. 133) is wrong for the same reason."
+    },
+    "alternate_readings": [
+     "If 'group' means semigroup or monoid: it is always a commutative semigroup, and a monoid iff l | k-1."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Take l=1, k=0: no integer y has 2*y = 1, so 'every element has an inverse' fails.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C09",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic check: $h(x+y)-(h(x)\\oplus_t h(y))=0$, $h(xy)-(h(x)\\odot_t h(y))=0$ with $a\\odot_t b=ab-t(a+b)+t^2+t$, and distributivity of $\\odot_t$ over $\\oplus_t$ holds identically. $h$ is a bijection with inverse $x\\mapsto x-t$; ring structure is transported, zero $t$, unit $1+t$.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C09",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Symbolic check: $h(x+y)-(h(x)\\oplus_t h(y))=0$, $h(xy)-(h(x)\\odot_t h(y))=0$ with $a\\odot_t b=ab-t(a+b)+t^2+t$, and distributivity of $\\odot_t$ over $\\oplus_t$ holds identically. $h$ is a bijection with inverse $x\\mapsto x-t$; ring structure is transported, zero $t$, unit $1+t$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "For t in Z, h(x)=x+t is a bijection Z->Z with h(x+y)=h(x)+_t h(y), h(xy)=h(x).t h(y); (Z,+_t,.t) is a ring.",
+     "attack": "t=0, symbolic in t: all identities exact (script output 0).",
+     "proof_steps": "no proof given; one-line algebra suffices: OK",
+     "hypothesis_ledger": "none needed (l=1 divides any k(k-1)).",
+     "cross_statement": "consistent with Def 2.6 at l=1,k=-t: (k^2-k)/l = t^2+t."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Unfold odot 1 (-t) and ring; bijectivity via inverse x-t.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C10",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$x\\odot_0 y = xy-0+0 = xy$; script output 0.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C10",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.97,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$x\\odot_0 y = xy-0+0 = xy$; script output 0.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "forall x y in Z, x .0 y = x*y",
+     "attack": "symbolic",
+     "proof_steps": "trivial: OK",
+     "hypothesis_ledger": "none",
+     "cross_statement": "consistent with C09 at t=0 (h=id)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "simp [odotT]; ring.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C11",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "True by transport of structure: given finite $F$, apply thickness of $A$ to $h^{-1}(F)=F-t$ to get $x$ with $(F-t)x\\subseteq A$; then $F\\odot_t (x+t)=h((F-t)x)\\subseteq A+t$. Degenerate but harmless: every $A\\ni 0$ is multiplicatively thick ($F\\cdot 0=\\{0\\}$) and correspondingly every set containing the absorbing element $t$ is $\\odot_t$-thick. The proof's 'L ⊆ A' should read $L\\subseteq \\overline{A}$ (notation only). The statement of Thm 3.1 is not printed in the manuscript (lost in the figure); content taken from proof part 1.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C11",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.9,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "True by transport of structure: given finite $F$, apply thickness of $A$ to $h^{-1}(F)=F-t$ to get $x$ with $(F-t)x\\subseteq A$; then $F\\odot_t (x+t)=h((F-t)x)\\subseteq A+t$. Degenerate but harmless: every $A\\ni 0$ is multiplicatively thick ($F\\cdot 0=\\{0\\}$) and correspondingly every set containing the absorbing element $t$ is $\\odot_t$-thick. The proof's 'L ⊆ A' should read $L\\subseteq \\overline{A}$ (notation only). The statement of Thm 3.1 is not printed in the manuscript (lost in the figure); content taken from proof part 1.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "forall t, A subset Z: Thick(.)A -> Thick(.t)(A+t).",
+     "attack": "A={0}: thick in (Z,.), A+t={t} thick in (Z,.t) since t absorbing. Consistent.",
+     "proof_steps": "thick iff contains left ideal of betaZ: OK (closure implicit); h~ isomorphism: OK; h~(L) left ideal inside cl(A+t): OK",
+     "hypothesis_ledger": "no hypotheses; only uses h isomorphism.",
+     "cross_statement": "(Z,.) and (Z,.t) are isomorphic semigroups via h (C09); thick/syndetic/PS of Def 2.3 are defined purely from the operation, so they transfer along any semigroup isomorphism: h(F*x)=h(F).t h(x), h(x^{-1}A)=h(x)^{-1}h(A)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Direct elementwise: witness x+t for F, using the h-homomorphism identity.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C12",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "True by isomorphism: if $\\mathbb Z=\\bigcup_{x\\in F}x^{-1}A$ in $(\\mathbb Z,\\cdot)$ then $\\mathbb Z=\\bigcup_{x\\in F+t}x^{-1}_{\\odot_t}(A+t)$, since $(x+t)\\odot_t(y+t)=xy+t$. (Degenerate fact: multiplicatively syndetic sets must contain 0, as $y=0$ forces $x\\cdot0\\in A$; the transport is still correct.) Proof steps OK reading $L\\cap\\overline A$ for $L\\cap A$.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C12",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.9,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "True by isomorphism: if $\\mathbb Z=\\bigcup_{x\\in F}x^{-1}A$ in $(\\mathbb Z,\\cdot)$ then $\\mathbb Z=\\bigcup_{x\\in F+t}x^{-1}_{\\odot_t}(A+t)$, since $(x+t)\\odot_t(y+t)=xy+t$. (Degenerate fact: multiplicatively syndetic sets must contain 0, as $y=0$ forces $x\\cdot0\\in A$; the transport is still correct.) Proof steps OK reading $L\\cap\\overline A$ for $L\\cap A$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "forall t, A: Syndetic(.)A -> Syndetic(.t)(A+t).",
+     "attack": "A={0}: syndetic in (Z,.) with F={0}; {t} syndetic in (Z,.t) with F={t}. OK.",
+     "proof_steps": "syndetic iff meets every left ideal: OK; h~^{-1}(M) left ideal: OK (h~ iso); M meets cl(A+t): OK",
+     "hypothesis_ledger": "none",
+     "cross_statement": "(Z,.) and (Z,.t) are isomorphic semigroups via h (C09); thick/syndetic/PS of Def 2.3 are defined purely from the operation, so they transfer along any semigroup isomorphism: h(F*x)=h(F).t h(x), h(x^{-1}A)=h(x)^{-1}h(A)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Witness set F+t; use (x+t).t(y+t)=xy+t.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C13",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": false,
+   "confidence": null,
+   "severity": null,
+   "category": "Missing statement",
+   "exact_quote": null,
+   "evidence": "Statement of part 3 is never printed (Thm 3.1's statement is missing from the manuscript). Under the natural reading (A multiplicatively PS => A+t PS in (Z,.t)) it is true by the same transport of structure: $\\bigcup_{x\\in F}x^{-1}A$ thick in $(\\mathbb Z,\\cdot)$ maps under $h$ to $\\bigcup_{x\\in F+t}x^{-1}_{\\odot_t}(A+t)$, thick in $(\\mathbb Z,\\odot_t)$ by C11; equivalently $\\tilde h[K(\\beta\\mathbb Z,\\cdot)]=K(\\beta\\mathbb Z,\\odot_t)$. 'Similar' is accurate. The missing statement is a presentation defect, not a mathematical one.",
+   "reasoning": "The statement of Theorem 3.1 is not printed; part 3 is only said to be 'similar'. Under the natural reading (A multiplicatively PS ⇒ A+t PS in (ℤ,⊙_t)) the adversary found it true by the isomorphism h.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C13",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Statement of part 3 is never printed (Thm 3.1's statement is missing from the manuscript). Under the natural reading (A multiplicatively PS => A+t PS in (Z,.t)) it is true by the same transport of structure: $\\bigcup_{x\\in F}x^{-1}A$ thick in $(\\mathbb Z,\\cdot)$ maps under $h$ to $\\bigcup_{x\\in F+t}x^{-1}_{\\odot_t}(A+t)$, thick in $(\\mathbb Z,\\odot_t)$ by C11; equivalently $\\tilde h[K(\\beta\\mathbb Z,\\cdot)]=K(\\beta\\mathbb Z,\\odot_t)$. 'Similar' is accurate. The missing statement is a presentation defect, not a mathematical one.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "(reading) forall t, A: PS(.)A -> PS(.t)(A+t).",
+     "attack": "A={0}: PS; {t}: PS in (Z,.t). OK",
+     "proof_steps": "omitted ('similar'): GAP fillable by isomorphism",
+     "hypothesis_ledger": "none",
+     "cross_statement": "(Z,.) and (Z,.t) are isomorphic semigroups via h (C09); thick/syndetic/PS of Def 2.3 are defined purely from the operation, so they transfer along any semigroup isomorphism: h(F*x)=h(F).t h(x), h(x^{-1}A)=h(x)^{-1}h(A)."
+    },
+    "alternate_readings": [
+     "Part 3 could also be a converse direction of parts 1-2; also true since h is an isomorphism."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Combine the syndetic-piece transport with C11 for the thick union.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C14",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "In $(\\mathbb Z,\\oplus_t)$: $x^{-1}A=\\{y: x+y-t\\in A\\}=A-(x-t)$ and $F\\oplus_t x=F+(x-t)$, so thick/syndetic/PS in $(\\mathbb Z,\\oplus_t)$ coincide exactly with the additive notions (reindex $F$ by $F-t$). Hence the claim holds (in fact as an equivalence). The proof via $K(\\beta\\mathbb Z,\\oplus_t)\\subseteq K(\\beta\\mathbb Z,+)$ is also valid (see C15).",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C14",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.93,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "In $(\\mathbb Z,\\oplus_t)$: $x^{-1}A=\\{y: x+y-t\\in A\\}=A-(x-t)$ and $F\\oplus_t x=F+(x-t)$, so thick/syndetic/PS in $(\\mathbb Z,\\oplus_t)$ coincide exactly with the additive notions (reindex $F$ by $F-t$). Hence the claim holds (in fact as an equivalence). The proof via $K(\\beta\\mathbb Z,\\oplus_t)\\subseteq K(\\beta\\mathbb Z,+)$ is also valid (see C15).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "forall t, A: PS(+_t)A -> PS(+)A.",
+     "attack": "t=0 identity; general t: translations reduce definitions to additive ones.",
+     "proof_steps": "sufficiency of K inclusion: OK (PS iff member of some p in K, Def 2.3); h ring iso: OK; display: OK (C15)",
+     "hypothesis_ledger": "none",
+     "cross_statement": "Uses the PS<->K characterisation of Def 2.3 for both semigroups; fine."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Elementwise: a PS(+_t) witness F gives the PS(+) witness F - t.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C15",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$\\tilde h:(\\beta\\mathbb Z,+)\\to(\\beta\\mathbb Z,\\oplus_t)$, $\\tilde h(p)=p+t$, is a continuous bijective homomorphism (extension: $p\\oplus_t q=p+q-t$, so $\\tilde h(p)\\oplus_t\\tilde h(q)=p+q+t=\\tilde h(p+q)$), so it maps the smallest ideal onto the smallest ideal. $K+t\\subseteq K$ because $K$ is an ideal; in fact $K+t=K$ since also $K-t\\subseteq K$. The inclusion is correct (even equality).",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C15",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.88,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$\\tilde h:(\\beta\\mathbb Z,+)\\to(\\beta\\mathbb Z,\\oplus_t)$, $\\tilde h(p)=p+t$, is a continuous bijective homomorphism (extension: $p\\oplus_t q=p+q-t$, so $\\tilde h(p)\\oplus_t\\tilde h(q)=p+q+t=\\tilde h(p+q)$), so it maps the smallest ideal onto the smallest ideal. $K+t\\subseteq K$ because $K$ is an ideal; in fact $K+t=K$ since also $K-t\\subseteq K$. The inclusion is correct (even equality).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "K(bZ,+_t)=h~[K(bZ,+)]=K(bZ,+)+t subset K(bZ,+).",
+     "attack": "no failing instance; equality actually holds.",
+     "proof_steps": "h~ iso maps K to K: OK; h~(p)=p+t: OK; K+t subset K (ideal property): OK",
+     "hypothesis_ledger": "none",
+     "cross_statement": "consistent with C09 (additive part of h)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Isomorphism preserves smallest ideals; K, an ideal, absorbs translation by principal t.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C16",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Misapplied result",
+   "exact_quote": "It was proved in [4], that cl(K(βℤ, +)) ∩ K(βℤ, ·) ≠ ∅.",
+   "evidence": "The derived statement $K(\\beta\\mathbb Z,\\oplus_t)\\cap K(\\beta\\mathbb Z,\\cdot)=\\emptyset$ is true (indeed trivially, see below). But the cited fact in the same paragraph, transposed from $\\beta\\mathbb N$ to $\\beta\\mathbb Z$, is **false**: $0$ is absorbing in $(\\mathbb Z,\\cdot)$, so the principal ultrafilter $\\hat 0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$: $A\\in p\\cdot\\hat0\\iff\\{x: x\\cdot0\\in A\\}\\in p\\iff 0\\in A$, and $A\\in\\hat0\\cdot q\\iff 0^{-1}A\\in q\\iff0\\in A$. Hence $K(\\beta\\mathbb Z,\\cdot)=\\{\\hat0\\}$. Since $K(\\beta\\mathbb Z,+)\\subseteq\\mathbb Z^*=\\beta\\mathbb Z\\setminus\\mathbb Z$, which is closed, $\\hat0\\notin cl K(\\beta\\mathbb Z,+)$, so $cl(K(\\beta\\mathbb Z,+))\\cap K(\\beta\\mathbb Z,\\cdot)=\\emptyset$, contradicting the quoted sentence. The result of [4] is for $\\beta\\mathbb N$. This is load-bearing: Thm 3.3 ('the symmetric version of this result') asserts $cl(K(\\beta\\mathbb Z,+))\\cap K(\\beta\\mathbb Z,\\odot_t)\\neq\\emptyset$, but $K(\\beta\\mathbb Z,\\odot_t)=\\tilde h[\\{\\hat0\\}]=\\{\\hat t\\}$ (script: $t\\odot_t y=t$ identically), a principal ultrafilter, so Thm 3.3 as written fails for every $t$, and its 't = 0 immediate from [4]' step relies on this misquotation. The script also shows $\\mathbb Z^*$ is not closed under $\\odot_t$ (e.g. $t=2$: $1\\odot_2 4=0$; $t=-1$: $(-2)\\odot_{-1}(-2)=0$), so the $\\beta\\mathbb Z^*$ repair used in the proof of Thm 3.3 is not a semigroup either (route to C17/C18).",
+   "reasoning": "The cited fact cl(K(βℤ,+)) ∩ K(βℤ,·) ≠ ∅ is false on ℤ: the principal ultrafilter at 0 is a zero of (βℤ,·), so K(βℤ,·) = {e_0}, while cl K(βℤ,+) ⊆ βℤ∖ℤ. The result of [4] is for βℕ. The derived disjointness K(⊕t) ∩ K(·) = ∅ is true.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C09_C16_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C16",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "critical",
+    "category": "Misapplied result",
+    "defect_location": "l. 165, citation of [4] right after the corollary",
+    "exact_quote": "It was proved in [4], that cl(K(βℤ, +)) ∩ K(βℤ, ·) ≠ ∅.",
+    "evidence": "The derived statement $K(\\beta\\mathbb Z,\\oplus_t)\\cap K(\\beta\\mathbb Z,\\cdot)=\\emptyset$ is true (indeed trivially, see below). But the cited fact in the same paragraph, transposed from $\\beta\\mathbb N$ to $\\beta\\mathbb Z$, is **false**: $0$ is absorbing in $(\\mathbb Z,\\cdot)$, so the principal ultrafilter $\\hat 0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$: $A\\in p\\cdot\\hat0\\iff\\{x: x\\cdot0\\in A\\}\\in p\\iff 0\\in A$, and $A\\in\\hat0\\cdot q\\iff 0^{-1}A\\in q\\iff0\\in A$. Hence $K(\\beta\\mathbb Z,\\cdot)=\\{\\hat0\\}$. Since $K(\\beta\\mathbb Z,+)\\subseteq\\mathbb Z^*=\\beta\\mathbb Z\\setminus\\mathbb Z$, which is closed, $\\hat0\\notin cl K(\\beta\\mathbb Z,+)$, so $cl(K(\\beta\\mathbb Z,+))\\cap K(\\beta\\mathbb Z,\\cdot)=\\emptyset$, contradicting the quoted sentence. The result of [4] is for $\\beta\\mathbb N$. This is load-bearing: Thm 3.3 ('the symmetric version of this result') asserts $cl(K(\\beta\\mathbb Z,+))\\cap K(\\beta\\mathbb Z,\\odot_t)\\neq\\emptyset$, but $K(\\beta\\mathbb Z,\\odot_t)=\\tilde h[\\{\\hat0\\}]=\\{\\hat t\\}$ (script: $t\\odot_t y=t$ identically), a principal ultrafilter, so Thm 3.3 as written fails for every $t$, and its 't = 0 immediate from [4]' step relies on this misquotation. The script also shows $\\mathbb Z^*$ is not closed under $\\odot_t$ (e.g. $t=2$: $1\\odot_2 4=0$; $t=-1$: $(-2)\\odot_{-1}(-2)=0$), so the $\\beta\\mathbb Z^*$ repair used in the proof of Thm 3.3 is not a semigroup either (route to C17/C18).",
+    "missing_hypothesis": "the semigroup must be N (or exclude the absorbing element 0); the cited result of [4] is about βN",
+    "stated_elsewhere": null,
+    "counterexample": "K(βℤ,·)={principal ultrafilter at 0}, which lies outside the closed set βℤ∖ℤ ⊇ cl K(βℤ,+)",
+    "checks": [
+     "checks/C09_C16_checks.py"
+    ],
+    "passes": {
+     "restate": "(a) [15]: K(bZ,+) ∩ K(bZ,.)=∅ with Thm 3.2 gives K(bZ,+_t) ∩ K(bZ,.)=∅; (b) cited from [4]: cl K(bZ,+) ∩ K(bZ,.) ≠ ∅.",
+     "attack": "Zero element 0^ of (bZ,.) collapses K(bZ,.) to {0^}; (a) true trivially, (b) false.",
+     "proof_steps": "(a) from C14/C15 inclusion: OK; (b) citation of [4] on Z: WRONG (holds on N, not on Z)",
+     "hypothesis_ledger": "Implicit hypothesis needed for (b): work on N (exclude absorbing 0). The paper never states it for this sentence and explicitly writes βℤ.",
+     "cross_statement": "Feeds Thm 3.3 (C17): K(bZ,.t)={t^} principal, disjoint from cl K(bZ,+); C17 false as written."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "(a) prove: K(+_t)=K(+) and K(.)={0^} is disjoint from Z*; (b) refute with the zero element 0^.",
+    "new_claim_suggested": "l. 165: 'cl(K(βℤ,+)) ∩ K(βℤ,·) ≠ ∅' (cited from [4]) as its own claim; false on ℤ."
+   }
+  },
+  {
+   "claim_id": "C17",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "For every t ∈ ℤ, E_t = cl(K(βℤ, +)) ∩ K((βℤ, ⊙t)) ≠ ∅.",
+   "evidence": "$t$ is absorbing for $\\odot_t$: $t\\odot_t b=tb-t(t+b)+t^2+t=t$ (verified symbolically). Hence for every $p\\in\\beta\\mathbb Z$, $e_t\\odot_t p=p\\odot_t e_t=e_t$ ($A\\in e_t\\odot_t p\\iff t^{-1}A\\in p\\iff t\\in A$, since $t^{-1}A\\in\\{\\mathbb Z,\\emptyset\\}$; symmetric for $p\\odot_t e_t$). So $\\{e_t\\}$ is a two-sided ideal and $K(\\beta\\mathbb Z,\\odot_t)=\\{e_t\\}$ (for $t=0$: $K(\\beta\\mathbb Z,\\cdot)=\\{e_0\\}$). But $\\{t\\}\\in e_t$ and a finite set is not additively piecewise syndetic (a finite union of translates of a finite set is finite, hence not thick), so $e_t\\notin cl(K(\\beta\\mathbb Z,+))$ and $E_t=\\emptyset$ for every $t$. The ℕ result of [4] ($cl K(\\beta\\mathbb N,+)\\cap K(\\beta\\mathbb N,\\cdot)\\ne\\emptyset$) does not transfer to ℤ because 0 is absorbing in $(\\mathbb Z,\\cdot)$; the paper's l. 163 restatement on ℤ is already false, and 'For t = 0, the result is immediate from [4]' fails. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+   "reasoning": "Theorem 3.3 is false for every t: K(βℤ,⊙_t) = {e_t} (t absorbing), and e_t ∉ cl K(βℤ,+) ⊆ βℤ∖ℤ, so E_t = ∅. The t = 0 case rests on the misquoted C16; the t ≠ 0 case rests on C18/C20. Rests on C18, C16 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Theorem 3.3 statement (l. 167); also the cited fact at l. 163 and the t = 0 case at l. 169",
+    "exact_quote": "For every t ∈ ℤ, E_t = cl(K(βℤ, +)) ∩ K((βℤ, ⊙t)) ≠ ∅.",
+    "evidence": "$t$ is absorbing for $\\odot_t$: $t\\odot_t b=tb-t(t+b)+t^2+t=t$ (verified symbolically). Hence for every $p\\in\\beta\\mathbb Z$, $e_t\\odot_t p=p\\odot_t e_t=e_t$ ($A\\in e_t\\odot_t p\\iff t^{-1}A\\in p\\iff t\\in A$, since $t^{-1}A\\in\\{\\mathbb Z,\\emptyset\\}$; symmetric for $p\\odot_t e_t$). So $\\{e_t\\}$ is a two-sided ideal and $K(\\beta\\mathbb Z,\\odot_t)=\\{e_t\\}$ (for $t=0$: $K(\\beta\\mathbb Z,\\cdot)=\\{e_0\\}$). But $\\{t\\}\\in e_t$ and a finite set is not additively piecewise syndetic (a finite union of translates of a finite set is finite, hence not thick), so $e_t\\notin cl(K(\\beta\\mathbb Z,+))$ and $E_t=\\emptyset$ for every $t$. The ℕ result of [4] ($cl K(\\beta\\mathbb N,+)\\cap K(\\beta\\mathbb N,\\cdot)\\ne\\emptyset$) does not transfer to ℤ because 0 is absorbing in $(\\mathbb Z,\\cdot)$; the paper's l. 163 restatement on ℤ is already false, and 'For t = 0, the result is immediate from [4]' fails. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "Every t ∈ ℤ: K(βℤ,⊙t) = {e_t} (principal ultrafilter at the absorbing element t), and e_t ∉ cl(K(βℤ,+)) since {t} is not additively PS; so E_t = ∅.",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "∀t∈ℤ, cl K(βℤ,+) ∩ K(βℤ,⊙t) ≠ ∅; plus E_t is a left ideal of K(βℤ*,⊙t).",
+     "attack": "Degenerate element: absorbing t forces K(βℤ,⊙t)={e_t}; claim fails for all t.",
+     "proof_steps": "t=0 via [4]: WRONG (ℕ result, false on ℤ). t≠0 via C18: WRONG (see C18). 'follows directly': WRONG — a left ideal of βℤ* need not meet K(βℤ,⊙t).",
+     "hypothesis_ledger": "No hypothesis excludes the absorbing element; the proof implicitly works in β(ℤ\\{t}) or a βℕ-like setting.",
+     "cross_statement": "Consistent with the isomorphism h̃ (Thm 3.1/3.4): E_t = h̃(E_0) and E_0 = ∅ on ℤ."
+    },
+    "alternate_readings": [
+     "Literal K(βℤ,⊙t): false for every t.",
+     "K(β(ℤ\\{t}),⊙t) = h̃(K(β(ℤ\\{0}),·)) — the probably intended reading; it reduces via h̃ to the t=0 analogue on ℤ\\{0}, plausible from [4] but not what is written.",
+     "'K(βℤ*,⊙t)' with ℤ* = ℤ\\{0}: ℤ\\{0} is not closed under ⊙t (4 ⊙_2 1 = 0), so K(βℤ*,⊙t) is undefined for t = 2."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Show {e_t} is an ideal of (βℤ,⊙t) (t absorbing) and {t} is not additively PS; Lean core: t ⊙t y = t for all y, and finite sets are not PS.",
+    "new_claim_suggested": null,
+    "claim_id": "C17"
+   }
+  },
+  {
+   "claim_id": "C18",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Missing case",
+   "exact_quote": "We claim that cl(K(βℤ, +)) is a left ideal of (βℤ*, ⊙t).",
+   "evidence": "With ℤ* = ℤ\\{0} as defined at l. 165, for $t\\ne0$ we have $t\\in\\mathbb Z^*$ so $p=e_t\\in\\beta\\mathbb Z^*$, and $e_t\\odot_t q=e_t\\notin cl K(\\beta\\mathbb Z,+)$ for every $q$ (t absorbing; {t} finite, not PS). The proof's step 'Choose n ∈ ℤ* such that n⁻¹A ∈ q' allows n = t, where $n\\odot_t B=\\{t\\}$ (C20). Moreover ℤ\\{0} is not closed under ⊙t ($4\\odot_2 1=0$), so (βℤ*,⊙t) is not a semigroup for t=2. The excluded point should be t = h(0), not 0. Even granting the claim under the nonprincipal reading βℤ* = βℤ\\ℤ, 'our proposition directly follows' is invalid: a left ideal of βℤ\\ℤ does not meet K(βℤ,⊙t)={e_t}. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+   "reasoning": "cl(K(βℤ,+)) is not a left ideal of (βℤ*,⊙_t) for t ≠ 0: p = e_t ∈ βℤ* gives e_t ⊙_t q = e_t ∉ cl K. ℤ* is not even closed under ⊙_t (1 ⊙_2 4 = 0). Lean-certified core step: C20. Rests on C20 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "critical",
+    "category": "Missing case",
+    "defect_location": "proof of Theorem 3.3, claim at l. 169 and the choice of n at l. 171",
+    "exact_quote": "We claim that cl(K(βℤ, +)) is a left ideal of (βℤ*, ⊙t).",
+    "evidence": "With ℤ* = ℤ\\{0} as defined at l. 165, for $t\\ne0$ we have $t\\in\\mathbb Z^*$ so $p=e_t\\in\\beta\\mathbb Z^*$, and $e_t\\odot_t q=e_t\\notin cl K(\\beta\\mathbb Z,+)$ for every $q$ (t absorbing; {t} finite, not PS). The proof's step 'Choose n ∈ ℤ* such that n⁻¹A ∈ q' allows n = t, where $n\\odot_t B=\\{t\\}$ (C20). Moreover ℤ\\{0} is not closed under ⊙t ($4\\odot_2 1=0$), so (βℤ*,⊙t) is not a semigroup for t=2. The excluded point should be t = h(0), not 0. Even granting the claim under the nonprincipal reading βℤ* = βℤ\\ℤ, 'our proposition directly follows' is invalid: a left ideal of βℤ\\ℤ does not meet K(βℤ,⊙t)={e_t}. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "t = 1 (or any t ≠ 0), p = e_t ∈ β(ℤ\\{0}), any q ∈ cl K(βℤ,+): p ⊙t q = e_t ∉ cl K(βℤ,+).",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "For t≠0, ∀p∈β(ℤ\\{0}), ∀q∈cl K(βℤ,+): p⊙t q ∈ cl K(βℤ,+).",
+     "attack": "Principal p = e_t breaks it.",
+     "proof_steps": "{n: n⁻¹A∈q}∈p: OK. choose n∈ℤ*: WRONG (needs n≠t). A = n⊙tB: should be ⊇, harmless. PS of (n−t)B+c: OK iff n≠t.",
+     "hypothesis_ledger": "Needs n ≠ t, i.e. ℤ* replaced by ℤ\\{t}; not stated.",
+     "cross_statement": "Contradicts the setting of C17: K(βℤ,⊙t) = {e_t}."
+    },
+    "alternate_readings": [
+     "βℤ* = β(ℤ\\{0}) (paper's definition): false at p = e_t, t≠0.",
+     "βℤ* = βℤ\\ℤ (nonprincipal): left-ideal claim true (choose n ≠ t inside a member of p avoiding t), but the deduction of Thm 3.3 still fails.",
+     "β(ℤ\\{t}): true."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness p = e_t: reduce to t ⊙t y = t for all y and {t} not additively PS.",
+    "new_claim_suggested": null,
+    "claim_id": "C18"
+   }
+  },
+  {
+   "claim_id": "C19",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic check: $n\\odot_t x-(t(t+1)-tn+(n-t)x)=0$. Script: `C19 identity residual: 0`.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.97,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Symbolic check: $n\\odot_t x-(t(t+1)-tn+(n-t)x)=0$. Script: `C19 identity residual: 0`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "∀t,n,x∈ℤ: n⊙t x = t(t+1) − tn + (n−t)x.",
+     "attack": "polynomial identity; sympy residual 0.",
+     "proof_steps": "single expansion OK",
+     "hypothesis_ledger": "none",
+     "cross_statement": "matches l. 137 definition ⊙t = ⊙_{1,−t}."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "unfold odotT; ring.",
+    "new_claim_suggested": null,
+    "claim_id": "C19"
+   }
+  },
+  {
+   "claim_id": "C20",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.92,
+   "severity": "critical",
+   "category": "Missing case",
+   "exact_quote": "Choose n ∈ ℤ* such that n⁻¹A ∈ q",
+   "evidence": "For n = t ≠ 0 (allowed, since t ∈ ℤ*), $n\\odot_t B=\\{t(t+1)-t^2+0\\cdot x\\}=\\{t\\}$ for every B, which is finite, hence not additively PS. Script: `t=n=1 image of B=[-20,20]: [1]`. For n ≠ t the set is $c+(n-t)B$, and a nonzero dilate plus translate of a PS set is PS (if $T=\\bigcup_{f\\in F}(B-f)$ contains intervals $[a,a+L]$ then $\\bigcup_{f\\in F,0\\le j<|m|}(mB-mf-j)$ contains intervals of length $|m|L$), so the claim holds exactly under n ≠ t. The paper nowhere excludes n = t.",
+   "reasoning": "Lean refutes the load-bearing step of Theorem 3.3 at t=1, n=1, B=ℤ: n ⊙_t x = t(t+1)−tn+(n−t)x is constant when n = t, so n ⊙_t B = {t} is not piecewise syndetic. The proof excludes n = 0 (ℤ*) where it must exclude n = t.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.9,
+    "severity": "critical",
+    "category": "Missing case",
+    "defect_location": "proof of Theorem 3.3, l. 171",
+    "exact_quote": "Choose n ∈ ℤ* such that n⁻¹A ∈ q",
+    "evidence": "For n = t ≠ 0 (allowed, since t ∈ ℤ*), $n\\odot_t B=\\{t(t+1)-t^2+0\\cdot x\\}=\\{t\\}$ for every B, which is finite, hence not additively PS. Script: `t=n=1 image of B=[-20,20]: [1]`. For n ≠ t the set is $c+(n-t)B$, and a nonzero dilate plus translate of a PS set is PS (if $T=\\bigcup_{f\\in F}(B-f)$ contains intervals $[a,a+L]$ then $\\bigcup_{f\\in F,0\\le j<|m|}(mB-mf-j)$ contains intervals of length $|m|L$), so the claim holds exactly under n ≠ t. The paper nowhere excludes n = t.",
+    "missing_hypothesis": "n ≠ t (equivalently n ∈ ℤ\\{t} rather than ℤ\\{0})",
+    "stated_elsewhere": null,
+    "counterexample": "t = n = 1, B = ℤ: n ⊙_1 B = {1}, not additively piecewise syndetic.",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "∀t, ∀n≠0, ∀B additively PS: n⊙t B additively PS.",
+     "attack": "n = t collapses the image to {t}.",
+     "proof_steps": "via C19 identity OK; 'is again PS' WRONG when n−t = 0.",
+     "hypothesis_ledger": "needs n ≠ t, not stated",
+     "cross_statement": "t = h(0) is the absorbing element; the paper excluded 0 instead of t."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Witness t=n=1, B=univ: image {1}; show a finite set is not PS (a thick set contains arbitrarily long intervals).",
+    "new_claim_suggested": null,
+    "claim_id": "C20"
+   }
+  },
+  {
+   "claim_id": "C21",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.75,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "h̃(p) = p + t is a homeomorphism of βℤ and simultaneously an isomorphism (βℤ,+)→(βℤ,⊕t) and (βℤ,·)→(βℤ,⊙t); isomorphisms carry K to K and idempotents to idempotents, homeomorphisms carry closures to closures, and a bijection commutes with ∩. So the identity holds. On ℤ both sides are empty: K(βℤ,·)=E(K(βℤ,·))={e_0}, and e_0 ∉ cl E(K(βℤ,+)) ({0} not central) — the identity is true but vacuous (relevant to how §4 uses it). The proof is muddled but not wrong: the claim argument ('h(ℤ)=ℤ is central', 'there exists B ∈ p with h(B) ⊆ A') is a roundabout transport of structure; the final display drops 'cl' (typo).",
+   "reasoning": "Adversarial review found no defect in the statement. Both sides are empty on ℤ since E(K(βℤ,·)) = {e_0} (see C16).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "h̃(p) = p + t is a homeomorphism of βℤ and simultaneously an isomorphism (βℤ,+)→(βℤ,⊕t) and (βℤ,·)→(βℤ,⊙t); isomorphisms carry K to K and idempotents to idempotents, homeomorphisms carry closures to closures, and a bijection commutes with ∩. So the identity holds. On ℤ both sides are empty: K(βℤ,·)=E(K(βℤ,·))={e_0}, and e_0 ∉ cl E(K(βℤ,+)) ({0} not central) — the identity is true but vacuous (relevant to how §4 uses it). The proof is muddled but not wrong: the claim argument ('h(ℤ)=ℤ is central', 'there exists B ∈ p with h(B) ⊆ A') is a roundabout transport of structure; the final display drops 'cl' (typo).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "∀t: h̃[cl E(K(βℤ,+)) ∩ E(K(βℤ,·))] = cl E(K(βℤ,⊕t)) ∩ E(K(βℤ,⊙t)).",
+     "attack": "both sides = ∅ since E(K(βℤ,·)) = {e_0}; identity survives.",
+     "proof_steps": "h̃ iso: OK; claim on closures: OK (GAP in wording); h̃[E(K(·))] = E(K(⊙t)): OK; final display: missing cl (typo).",
+     "hypothesis_ledger": "none",
+     "cross_statement": "Combined with C17: the intersection is empty on ℤ, so any later use asserting nonemptiness is suspect."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Transport of structure along the homeomorphic isomorphism p ↦ p + t; no Stone–Čech API in Mathlib, informal only.",
+    "new_claim_suggested": null,
+    "claim_id": "C21"
+   }
+  },
+  {
+   "claim_id": "C22",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "Let t ∈ Z, and A be a syndetic set in (Z, ⊙t). Then A is additively piecewise syndetic.",
+   "evidence": "A = {t}: with F = {t}, $t^{-1}A=\\{y:t\\odot_t y=t\\}=\\mathbb Z$, so A is ⊙t-syndetic (Def 2.3). A is finite, hence not additively PS. Holds for every t (t = 0: {0} is multiplicatively syndetic in ℤ). Script: `{t} syndetic in (Z,odot_t) via F={t}`. In the proof the chosen s with central C = s⁻¹A can be s = t (C = ℤ), and then (s−t)·C = {0}: step C24 fails. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+   "reasoning": "Lean refutes Theorem 3.5 at t=0, A={0}: {0} is syndetic in (ℤ,·) (F={0}, 0⁻¹A = ℤ) but finite, hence not additively piecewise syndetic. For general t, A={t} works. t = h(0) is the absorbing (zero) element of (ℤ,⊙_t) (t ⊙_t y = t), and 0 that of (ℤ,·); the paper works on all of ℤ and never excludes it. The proof fails at C24 (needs s ≠ t). Rests on C23, C24 (error found there).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.92,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Theorem 3.5 statement (l. 187); proof step l. 193",
+    "exact_quote": "Let t ∈ Z, and A be a syndetic set in (Z, ⊙t). Then A is additively piecewise syndetic.",
+    "evidence": "A = {t}: with F = {t}, $t^{-1}A=\\{y:t\\odot_t y=t\\}=\\mathbb Z$, so A is ⊙t-syndetic (Def 2.3). A is finite, hence not additively PS. Holds for every t (t = 0: {0} is multiplicatively syndetic in ℤ). Script: `{t} syndetic in (Z,odot_t) via F={t}`. In the proof the chosen s with central C = s⁻¹A can be s = t (C = ℤ), and then (s−t)·C = {0}: step C24 fails. Script output: `t absorbing: t t` (t ⊙_t b = b ⊙_t t = t symbolically); `4 odot_2 1 = 0`; `{t} syndetic in (Z,odot_t) via F={t}`; `t=n=1 image of B=[-20,20]: [1]`; `C23: t=0,s=2,A=Z: 1 in A: True  1 in s odot C: False`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "t arbitrary (e.g. t = 1), A = {t}, F = {t}.",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "∀t, ∀A⊆ℤ: (∃ finite F, ∀y ∃x∈F, x⊙t y ∈ A) → A additively PS.",
+     "attack": "absorbing element t gives A = {t}.",
+     "proof_steps": "cover ⇒ some t_i⁻¹A central: OK (partition regularity). A = s⊙tC: only ⊇ (C23), harmless. (s−t)C central: WRONG if s = t (C24). translate of central is PS: OK.",
+     "hypothesis_ledger": "needs s ≠ t; not stated; the ℕ result [3, Thm 6.1] does not transfer to ℤ.",
+     "cross_statement": "Same absorbing-element defect as C17/C18/C20."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Witness A = {t}, F = {t}: t ⊙t y = t by ring; {t} finite so not PS.",
+    "new_claim_suggested": null,
+    "claim_id": "C22"
+   }
+  },
+  {
+   "claim_id": "C23",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "minor",
+   "category": "Invalid inference",
+   "exact_quote": "A = s ⊙t C = t(t+1) - ts + {(s-t)·y : y ∈ C} = t(t+1) - ts + (s-t)·C.",
+   "evidence": "With C = s⁻¹A one only has $s\\odot_t C\\subseteq A$. Counterexample t = 0, s = 2, A = ℤ: C = ℤ, s⊙₀C = 2ℤ ≠ ℤ (script: `1 in A: True  1 in s odot C: False`); also t=1, s=3, A=ℤ misses every even number. The second and third equalities are correct (C19). The proof survives with ⊇, since supersets of PS sets are PS — minor.",
+   "reasoning": "Lean refutes the set identity A = s ⊙_t (s⁻¹A) at t=0, s=2, A=ℤ (image 2ℤ). Only ⊇ holds; that suffices for the proof, so minor.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "Context hypotheses of the proof of Thm 3.5 (A syndetic, s in F, C central) dropped: the step 'A = s odot_t C' is asserted as a set identity following from C = s^{-1}A alone; omission strengthens the Lean statement (harder to prove), so a Lean proof settles the paper step. A Lean refutation transfers to the paper only via a witness that also satisfies the context, e.g. A = Z, F = {s}, s = t + 2 (C = Z is central, A = Z syndetic)."
+   ],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "minor",
+    "category": "Invalid inference",
+    "defect_location": "proof of Theorem 3.5, display at l. 191",
+    "exact_quote": "A = s ⊙t C = t(t+1) - ts + {(s-t)·y : y ∈ C} = t(t+1) - ts + (s-t)·C.",
+    "evidence": "With C = s⁻¹A one only has $s\\odot_t C\\subseteq A$. Counterexample t = 0, s = 2, A = ℤ: C = ℤ, s⊙₀C = 2ℤ ≠ ℤ (script: `1 in A: True  1 in s odot C: False`); also t=1, s=3, A=ℤ misses every even number. The second and third equalities are correct (C19). The proof survives with ⊇, since supersets of PS sets are PS — minor.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "t = 0, s = 2, A = ℤ: s ⊙_0 (s⁻¹A) = 2ℤ ≠ A.",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "A = s⊙t(s⁻¹A) = t(t+1) − ts + (s−t)C.",
+     "attack": "dilation by |s−t| ≥ 2 misses residues.",
+     "proof_steps": "first '=': WRONG (only ⊇); others OK.",
+     "hypothesis_ledger": "equality iff A ⊆ s⊙t ℤ.",
+     "cross_statement": "same ⊆/= slip as 'A = n ⊙t B' at l. 171."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Witness t=0, s=2, A=univ: 1 ∈ A but 1 ∉ 2ℤ; the ⊇ direction is provable.",
+    "new_claim_suggested": null,
+    "claim_id": "C23"
+   }
+  },
+  {
+   "claim_id": "C24",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Missing hypothesis",
+   "exact_quote": "As C is central, (s-t)·C is central",
+   "evidence": "If s = t then (s−t)·C = {0}, which is not central (finite). The proof's s is any element of the cover F with s⁻¹A central; s = t is possible whenever t ∈ F and t ∈ A (then t⁻¹A = ℤ, central), e.g. A = {t}, F = {t} (see C22). For s ≠ t the step is true: x ↦ mx (m ≠ 0) sends minimal idempotents of (βℤ,+) to minimal idempotents (and x ↦ −x is an automorphism), so mC is central, and translates of central sets are PS. The paper does not state s ≠ t anywhere.",
+   "reasoning": "Needs s ≠ t: for s = t, (s−t)·C = {0} is not central, and s = t can be forced (A = {t}, F = {t}). This is where Theorem 3.5 (C22, refuted) fails. Rests on C23 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": "s ≠ t",
+   "deviations": [],
+   "checks": [
+    "checks/C17_C24_odot_checks.py"
+   ],
+   "informal_review": {
+    "outcome": "MISSING_HYPOTHESIS",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "critical",
+    "category": "Missing hypothesis",
+    "defect_location": "proof of Theorem 3.5, l. 193",
+    "exact_quote": "As C is central, (s-t)·C is central",
+    "evidence": "If s = t then (s−t)·C = {0}, which is not central (finite). The proof's s is any element of the cover F with s⁻¹A central; s = t is possible whenever t ∈ F and t ∈ A (then t⁻¹A = ℤ, central), e.g. A = {t}, F = {t} (see C22). For s ≠ t the step is true: x ↦ mx (m ≠ 0) sends minimal idempotents of (βℤ,+) to minimal idempotents (and x ↦ −x is an automorphism), so mC is central, and translates of central sets are PS. The paper does not state s ≠ t anywhere.",
+    "missing_hypothesis": "s ≠ t",
+    "stated_elsewhere": null,
+    "counterexample": "s = t, C = ℤ: (s−t)·C = {0} not central.",
+    "checks": [
+     "checks/C17_C24_odot_checks.py"
+    ],
+    "passes": {
+     "restate": "C additively central ⇒ (s−t)C central ⇒ t(t+1)−ts+(s−t)C PS.",
+     "attack": "s = t.",
+     "proof_steps": "dilation preserves centrality for m≠0: OK (standard); m = 0: WRONG; translate of central is PS: OK.",
+     "hypothesis_ledger": "needs s ≠ t; not stated, and the proof cannot guarantee it.",
+     "cross_statement": "feeds the C22 counterexample."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "As stated (no s≠t) refute with s=t, C=ℤ; with s≠t it is the standard 'dilates of central sets are central' fact.",
+    "new_claim_suggested": null,
+    "claim_id": "C24"
+   }
+  },
+  {
+   "claim_id": "C25",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$h(x)=x+t$ is an isomorphism $(\\mathbb Z,\\cdot)\\to(\\mathbb Z,\\odot_t)$ ($h(xy)=xy+t=h(x)\\odot_t h(y)$), so $\\tilde h$ is an isomorphism of $\\beta\\mathbb Z$ and $\\tilde h(p)=p+t$ is a $\\odot_t$-idempotent containing $A+t$. Galvin-Glazer in $(\\mathbb Z,\\odot_t)$ gives $\\langle x_n\\rangle$ with all finite $\\odot_t$-products over distinct indices in $A+t$. Principal idempotents $\\delta_0,\\delta_1$: the constant sequences $x_n=t$ (absorbing) and $x_n=1+t$ (identity $h(1)$) work, since the statement asks for 'a sequence', not an injective one.",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C26_absorbing.py"
+   ],
+   "informal_review": {
+    "claim_id": "C25",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$h(x)=x+t$ is an isomorphism $(\\mathbb Z,\\cdot)\\to(\\mathbb Z,\\odot_t)$ ($h(xy)=xy+t=h(x)\\odot_t h(y)$), so $\\tilde h$ is an isomorphism of $\\beta\\mathbb Z$ and $\\tilde h(p)=p+t$ is a $\\odot_t$-idempotent containing $A+t$. Galvin-Glazer in $(\\mathbb Z,\\odot_t)$ gives $\\langle x_n\\rangle$ with all finite $\\odot_t$-products over distinct indices in $A+t$. Principal idempotents $\\delta_0,\\delta_1$: the constant sequences $x_n=t$ (absorbing) and $x_n=1+t$ (identity $h(1)$) work, since the statement asks for 'a sequence', not an injective one.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C26_absorbing.py"
+    ],
+    "passes": {
+     "restate": "t in Z, p = p·p in βZ, A in p => exists <x_n> with σ_t(<x_n>) − t ⊆ A, σ_t = finite ⊙_t-products (l.265-267).",
+     "attack": "Principal idempotents δ0, δ1 handled by constant sequences; nonprincipal by Galvin-Glazer transported by h.",
+     "proof_steps": "h̃(p) idempotent OK; h(A)=A+t in h̃(p) OK; 'idempotent members contain σ_t of a sequence' OK (Galvin-Glazer, non-injective allowed).",
+     "hypothesis_ledger": "idempotency of p used; t arbitrary.",
+     "cross_statement": "l.73 claims idempotent members contain IP sets (injective, Def 2.1) — false for δ0, δ1, but Thm 4.1 does not require injectivity."
+    },
+    "alternate_readings": [
+     "If σ_t (garbled reconstruction at l.265-267) allowed repeated indices it would be the generated ⊙_t-subsemigroup and the claim fails (t=0, A = squarefree integers > 1 lies in a multiplicative idempotent since it contains FP of distinct primes, yet x·x is not in A). Under the standard distinct-index reading the claim holds."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Transport Galvin-Glazer along h(x)=x+t; constant sequences for principal idempotents.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C54",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "one can easily deduce that every multiplicatively piecewise syndetic set contains A.P. of arbitrary length",
+   "evidence": "In $(\\mathbb Z,\\cdot)$ (the setting used in Thm 4.2's proof, $K(\\beta\\mathbb Z,\\cdot)$), $0$ is absorbing. By Def 2.3, $F=\\{0\\}$ gives $0^{-1}\\{0\\}=\\{y:0\\cdot y\\in\\{0\\}\\}=\\mathbb Z$, so $\\{0\\}$ is multiplicatively syndetic, hence piecewise syndetic (indeed $K(\\beta\\mathbb Z,\\cdot)=\\{\\delta_0\\}$). $\\{0\\}$ contains no A.P. $a,a+d$ with $d\\neq0$. (t = 0 case of the script) Script output: `t absorbing for odot_t, {t} syndetic in (Z,odot_t), t in -6..6: OK` / `{t} contains a,a+d with d!=0?  False`. The vdW argument ('A.P.s invariant under multiplication') works in $(\\mathbb N,\\cdot)$ or $(\\mathbb Z^*,\\cdot)$, not on $\\mathbb Z$: the thick set may be witnessed only at $x=0$, and $0\\cdot\\{1,\\dots,N\\}=\\{0\\}$.",
+   "reasoning": "Lean refutes at A={0}: {0} is multiplicatively syndetic (hence PS) in ℤ but contains no non-degenerate A.P. True on ℕ or ℤ*, not on ℤ. Reading: A.P. with d ≠ 0 (with d = 0 the claim is trivial).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "A.P. read as non-degenerate (d != 0); with d = 0 the claim is trivial for nonempty A, so this makes the implicit convention explicit and does not make the claim easier"
+   ],
+   "checks": [
+    "checks/C26_absorbing.py"
+   ],
+   "informal_review": {
+    "claim_id": "C54",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "l. 208, sentence before Theorem 4.2",
+    "exact_quote": "one can easily deduce that every multiplicatively piecewise syndetic set contains A.P. of arbitrary length",
+    "evidence": "In $(\\mathbb Z,\\cdot)$ (the setting used in Thm 4.2's proof, $K(\\beta\\mathbb Z,\\cdot)$), $0$ is absorbing. By Def 2.3, $F=\\{0\\}$ gives $0^{-1}\\{0\\}=\\{y:0\\cdot y\\in\\{0\\}\\}=\\mathbb Z$, so $\\{0\\}$ is multiplicatively syndetic, hence piecewise syndetic (indeed $K(\\beta\\mathbb Z,\\cdot)=\\{\\delta_0\\}$). $\\{0\\}$ contains no A.P. $a,a+d$ with $d\\neq0$. (t = 0 case of the script) Script output: `t absorbing for odot_t, {t} syndetic in (Z,odot_t), t in -6..6: OK` / `{t} contains a,a+d with d!=0?  False`. The vdW argument ('A.P.s invariant under multiplication') works in $(\\mathbb N,\\cdot)$ or $(\\mathbb Z^*,\\cdot)$, not on $\\mathbb Z$: the thick set may be witnessed only at $x=0$, and $0\\cdot\\{1,\\dots,N\\}=\\{0\\}$.",
+    "missing_hypothesis": "work in (Z*,·) (exclude the absorbing element 0)",
+    "stated_elsewhere": null,
+    "counterexample": "A = {0} ⊆ Z, syndetic in (Z,·) via F = {0}; no non-degenerate A.P.",
+    "checks": [
+     "checks/C26_absorbing.py"
+    ],
+    "passes": {
+     "restate": "For all A ⊆ Z PS in (Z,·), for all l, exists a, d ≠ 0 with a+id in A for i ≤ l.",
+     "attack": "A={0} is PS, contains no AP.",
+     "proof_steps": "vdW + multiplicative invariance: WRONG on Z (dilation by 0 collapses).",
+     "hypothesis_ledger": "Needs a semigroup without absorbing element (Z* or N); not stated.",
+     "cross_statement": "Used verbatim in proof of Thm 4.2 (C26) with K(βZ,⊙t)."
+    },
+    "alternate_readings": [
+     "d=0 allowed: trivially true (any nonempty set) — not the intended meaning.",
+     "Over (N,·) or (Z*,·): true."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness A={0}, F={0}; no a, d≠0 with a, a+d in {0}.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C26",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.88,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "Theorem 4.2. For every t ∈ Z, ⊙t-piecewise syndetic sets contain A.P. of arbitrary length.",
+   "evidence": "$t\\odot_t b=tb-t(t+b)+t^2+t=t$ for all $b$: $t=h(0)$ is absorbing in $(\\mathbb Z,\\odot_t)$. So $A=\\{t\\}$ is $\\odot_t$-syndetic ($F=\\{t\\}$, $t^{-1}A=\\mathbb Z$), hence piecewise syndetic; indeed $K(\\beta\\mathbb Z,\\odot_t)=\\{\\delta_t\\}$ and a set is $\\odot_t$-PS iff it contains $t$. $\\{t\\}$ contains no A.P. with $d\\neq0$. Script output: `t absorbing for odot_t, {t} syndetic in (Z,odot_t), t in -6..6: OK` / `{t} contains a,a+d with d!=0?  False`. The proof's step 'A − t multiplicatively PS ⇒ contains A.P.' rests on C54, which fails on $\\mathbb Z$ ($A-t=\\{0\\}$). Consequently '$\\bigcup_t cl(K(\\beta\\mathbb Z,\\odot_t))\\subseteq AP$' (l. 214) is also false: $\\{t\\}\\in\\delta_t$.",
+   "reasoning": "Theorem 4.2 fails: {t} is ⊙_t-syndetic (t⁻¹{t} = ℤ) hence ⊙_t-PS, yet contains no non-degenerate A.P. t = h(0) is the absorbing (zero) element of (ℤ,⊙_t) (t ⊙_t y = t), and 0 that of (ℤ,·); the paper works on all of ℤ and never excludes it. The proof inherits C54. Reading: A.P. with d ≠ 0. Rests on C54 (error found there).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "A.P. read as non-degenerate (d != 0)"
+   ],
+   "checks": [
+    "checks/C26_absorbing.py"
+   ],
+   "informal_review": {
+    "claim_id": "C26",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.9,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Theorem 4.2 (l. 210) and its proof (l. 212)",
+    "exact_quote": "Theorem 4.2. For every t ∈ Z, ⊙t-piecewise syndetic sets contain A.P. of arbitrary length.",
+    "evidence": "$t\\odot_t b=tb-t(t+b)+t^2+t=t$ for all $b$: $t=h(0)$ is absorbing in $(\\mathbb Z,\\odot_t)$. So $A=\\{t\\}$ is $\\odot_t$-syndetic ($F=\\{t\\}$, $t^{-1}A=\\mathbb Z$), hence piecewise syndetic; indeed $K(\\beta\\mathbb Z,\\odot_t)=\\{\\delta_t\\}$ and a set is $\\odot_t$-PS iff it contains $t$. $\\{t\\}$ contains no A.P. with $d\\neq0$. Script output: `t absorbing for odot_t, {t} syndetic in (Z,odot_t), t in -6..6: OK` / `{t} contains a,a+d with d!=0?  False`. The proof's step 'A − t multiplicatively PS ⇒ contains A.P.' rests on C54, which fails on $\\mathbb Z$ ($A-t=\\{0\\}$). Consequently '$\\bigcup_t cl(K(\\beta\\mathbb Z,\\odot_t))\\subseteq AP$' (l. 214) is also false: $\\{t\\}\\in\\delta_t$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "any t, A = {t}: ⊙_t-syndetic via F = {t}; no a, d ≠ 0 with a, a+d in A",
+    "checks": [
+     "checks/C26_absorbing.py"
+    ],
+    "passes": {
+     "restate": "For all t, A ⊆ Z ⊙_t-PS, all l: exists a, d≠0 with {a,…,a+ld} ⊆ A.",
+     "attack": "Absorbing element t makes {t} syndetic.",
+     "proof_steps": "A in p in K(βZ,⊙t) OK; A−t mult. PS OK; mult. PS ⇒ AP WRONG (C54); conclusion collapses.",
+     "hypothesis_ledger": "Nothing excludes t; standing set-up is Z.",
+     "cross_statement": "Same defect in Thm 4.8(2) for l=−1 (absorbing element k) and in the l.214 inclusion."
+    },
+    "alternate_readings": [
+     "d=0 allowed: trivial.",
+     "On Z\\{t} (transport of (Z*,·)): true."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "t ⊙_t y = t by ring; {t} syndetic with F={t}; a = t = a+d forces d=0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C27",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.7,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Reading $d\\neq0$ (otherwise $p(0)=0$ for all $p\\in\\mathcal P$ and $L=\\beta\\mathbb Z$ trivially). Nonemptiness: for finite $F\\subset\\mathcal P$, $q(n)=p(Dn)$ ($D$ clearing denominators) is an integer polynomial with $q(0)=0$, so polynomial vdW / [5] applies (e.g. minimal idempotents of $(\\beta\\mathbb Z,+)$). Left ideal: $A\\in p\\cdot q$ ⇒ pick $n\\neq0$ with $n^{-1}A\\in q$; with $F'=\\{f/n\\}$, $a+f(d)/n\\in n^{-1}A$ gives $na+f(d)\\in A$. $L\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z\\subseteq\\beta\\mathbb Z^*$ since principal $\\delta_x$ fail for $F=\\{x\\mapsto x\\}$ with $d\\ne0$.",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C27",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.72,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Reading $d\\neq0$ (otherwise $p(0)=0$ for all $p\\in\\mathcal P$ and $L=\\beta\\mathbb Z$ trivially). Nonemptiness: for finite $F\\subset\\mathcal P$, $q(n)=p(Dn)$ ($D$ clearing denominators) is an integer polynomial with $q(0)=0$, so polynomial vdW / [5] applies (e.g. minimal idempotents of $(\\beta\\mathbb Z,+)$). Left ideal: $A\\in p\\cdot q$ ⇒ pick $n\\neq0$ with $n^{-1}A\\in q$; with $F'=\\{f/n\\}$, $a+f(d)/n\\in n^{-1}A$ gives $na+f(d)\\in A$. $L\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z\\subseteq\\beta\\mathbb Z^*$ since principal $\\delta_x$ fail for $F=\\{x\\mapsto x\\}$ with $d\\ne0$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "L ≠ ∅ and βZ*·L ⊆ L.",
+     "attack": "d=0 literal reading trivialises L; non-integer p(d) handled by choosing d.",
+     "proof_steps": "No proof given; standard argument above works.",
+     "hypothesis_ledger": "Rational coefficients make F' ∈ P_f(P).",
+     "cross_statement": "Same rescaling as Thm 4.3."
+    },
+    "alternate_readings": [
+     "d=0 allowed: L = βZ, statement degenerate but not false in a load-bearing way."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Ultrafilter statement resting on polynomial vdW [5]; informal only.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C28",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.75,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "For $p\\in\\beta\\mathbb Z\\setminus\\mathbb Z$, $q\\in L$, $A\\in p\\odot_t q$: $\\{n:n^{-1}A\\in q\\}\\in p$ is infinite, so pick $n\\neq t$. $n\\odot_t x=t(t+1)-tn+(n-t)x$ (C19). With $F'=\\{f/(n-t)\\}$, $q\\in L$ gives $a+f(d)/(n-t)\\in n^{-1}A$, hence $c+f(d)\\in A$ with $c=t(t+1)-tn+(n-t)a$. Script: `n odot (a+P(d)) - (c + f(d))  = 0`. The theorem holds; the printed step is garbled (reported on C29). $(\\beta\\mathbb Z\\setminus\\mathbb Z,\\odot_t)$ is closed since $x\\mapsto n\\odot_t x$ is injective for $n\\ne t$.",
+   "reasoning": "Adversarial review found no defect in the statement. Rests on C29 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C29_step.py"
+   ],
+   "informal_review": {
+    "claim_id": "C28",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.78,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "For $p\\in\\beta\\mathbb Z\\setminus\\mathbb Z$, $q\\in L$, $A\\in p\\odot_t q$: $\\{n:n^{-1}A\\in q\\}\\in p$ is infinite, so pick $n\\neq t$. $n\\odot_t x=t(t+1)-tn+(n-t)x$ (C19). With $F'=\\{f/(n-t)\\}$, $q\\in L$ gives $a+f(d)/(n-t)\\in n^{-1}A$, hence $c+f(d)\\in A$ with $c=t(t+1)-tn+(n-t)a$. Script: `n odot (a+P(d)) - (c + f(d))  = 0`. The theorem holds; the printed step is garbled (reported on C29). $(\\beta\\mathbb Z\\setminus\\mathbb Z,\\odot_t)$ is closed since $x\\mapsto n\\odot_t x$ is injective for $n\\ne t$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C29_step.py"
+    ],
+    "passes": {
+     "restate": "For all t, (βZ\\Z) ⊙_t L ⊆ L.",
+     "attack": "n = t excluded by nonprincipality of p.",
+     "proof_steps": "'⊆ p' typo for '∈ p'; choose n≠t OK; F' OK; displayed membership/identity garbled, corrected version OK.",
+     "hypothesis_ledger": "p nonprincipal used to get n ≠ t.",
+     "cross_statement": "Consistent with C19 and C27."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Ultrafilter result; reduces to the identity n⊙_t(a+f(d)/(n−t)) = c+f(d).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C29",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.72,
+   "severity": "minor",
+   "category": "Algebraic manipulation",
+   "exact_quote": "i.e., n ⊙t (a + P(d)) = c + P(d) ∈ A for some c ∈ Z",
+   "evidence": "With $P\\in F'$, $P=f/(n-t)$, $q\\in L$ gives $a+P(d)\\in n^{-1}A$, not $a+\\frac1n P(d)$; and $n\\odot_t(a+P(d))=c+(n-t)P(d)=c+f(d)$, not $c+P(d)$. Script output: `n odot (a+P(d)) - (c + P(d))  = (-n + t + 1)*f(d)/(-n + t)` (nonzero unless $n-t=1$); `n odot (a+P(d)/n) - (c+f(d))  = (1 - n)*f(d)/n`; corrected `n odot (a+P(d)) - (c + f(d))  = 0`. As printed the step yields the $F'$-pattern, not the $F$-pattern needed for $p\\odot_t q\\in L$. Also '$\\{n : n^{-1}A \\in q\\} \\subseteq p$' should be '$\\in p$'. The fix is immediate, so the theorem (C28) stands.",
+   "reasoning": "As printed, 'a + (1/n)P(d) ∈ n⁻¹A' and 'n ⊙_t (a+P(d)) = c + P(d)' are wrong (residual (t+1−n)f(d)/(t−n)); the intended step uses 1/(n−t) and yields c + f(d) (C19). '⊆ p' should be '∈ p'. Theorem 4.3 itself survives.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C29_step.py"
+   ],
+   "informal_review": {
+    "claim_id": "C29",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.72,
+    "severity": "minor",
+    "category": "Algebraic manipulation",
+    "defect_location": "proof of Theorem 4.3, display and following line (l. 222-224)",
+    "exact_quote": "i.e., n ⊙t (a + P(d)) = c + P(d) ∈ A for some c ∈ Z",
+    "evidence": "With $P\\in F'$, $P=f/(n-t)$, $q\\in L$ gives $a+P(d)\\in n^{-1}A$, not $a+\\frac1n P(d)$; and $n\\odot_t(a+P(d))=c+(n-t)P(d)=c+f(d)$, not $c+P(d)$. Script output: `n odot (a+P(d)) - (c + P(d))  = (-n + t + 1)*f(d)/(-n + t)` (nonzero unless $n-t=1$); `n odot (a+P(d)/n) - (c+f(d))  = (1 - n)*f(d)/n`; corrected `n odot (a+P(d)) - (c + f(d))  = 0`. As printed the step yields the $F'$-pattern, not the $F$-pattern needed for $p\\odot_t q\\in L$. Also '$\\{n : n^{-1}A \\in q\\} \\subseteq p$' should be '$\\in p$'. The fix is immediate, so the theorem (C28) stands.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "n = t+2, P = f/2: n⊙_t(a+P(d)) = c + f(d) ≠ c + P(d) whenever f(d) ≠ 0",
+    "checks": [
+     "checks/C29_step.py"
+    ],
+    "passes": {
+     "restate": "For P in F' = {f/(n−t)}: a+P(d) in n^{-1}A ⇒ n⊙_t(a+P(d)) = c+f(d) in A.",
+     "attack": "Symbolic check of the printed identity.",
+     "proof_steps": "display 'a+(1/n)P(d)' WRONG (spurious 1/n); 'n⊙t(a+P(d)) = c+P(d)' WRONG (should be c+f(d)); conclusion recoverable.",
+     "hypothesis_ledger": "n ≠ t needed for F' to be defined.",
+     "cross_statement": "C19 gives the correct factor n−t."
+    },
+    "alternate_readings": [
+     "Reading P as the original f ∈ F and 1/n as 1/(n−t): correct."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Prove corrected identity n⊙_t(a+f(d)/(n−t)) = t(t+1)−tn+(n−t)a+f(d) by field_simp; ring.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C34",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "The identity is correct: sympy `identity residual: 0`. But the conclusion 'syndetic/PS for any $n\\in\\mathbb Z$' needs $ln+k\\neq0$. Since $ln+k\\equiv k\\equiv1\\pmod l$, $ln+k=0$ forces $|l|=1$; $l=1$ is excluded but $l=-1$ satisfies $l\\mid(k-1)$, $l\\neq1$. Then $n=k$ gives $n\\odot_{-1,k}A=\\{k\\}$: script `l=-1,k=2, n=k: n odot A = {2}` (also k=3, -4, 7) and `l values = [-1]` (the only failing $l$). $\\{k\\}$ is not syndetic in $(\\mathbb Z,+)$. The same absorbing element $k$ refutes Thm 4.8(1),(2) for $l=-1$.",
+   "reasoning": "Lean proof of the frozen statement compiles; independent statement audit faithful.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "Generalisation: the formula is stated under Def 2.6's standing hypotheses rather than the sentence's l | (k-1), l != 1; the latter imply the former, so the Lean statement is stronger and a proof settles the paper's formula",
+    "Set identity n odot A = c + m*A rendered pointwise for every x, which implies the set identity"
+   ],
+   "checks": [
+    "checks/C34_identity.py"
+   ],
+   "informal_review": {
+    "claim_id": "C34",
+    "outcome": "MISSING_HYPOTHESIS",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "minor",
+    "category": "Missing hypothesis",
+    "defect_location": "§4.2, l. 236 (feeds Theorem 4.8)",
+    "exact_quote": "Hence for any $n \\in \\mathbb{Z}$, and if $l|(k-1)$ (where $l \\neq 1$) we have $n \\odot_{l,k} A = (kn + \\frac{k^2 - k}{l}) + (ln+k) \\cdot A$ is a syndetic/ piecewise syndetic set if $A$ is resp.",
+    "evidence": "The identity is correct: sympy `identity residual: 0`. But the conclusion 'syndetic/PS for any $n\\in\\mathbb Z$' needs $ln+k\\neq0$. Since $ln+k\\equiv k\\equiv1\\pmod l$, $ln+k=0$ forces $|l|=1$; $l=1$ is excluded but $l=-1$ satisfies $l\\mid(k-1)$, $l\\neq1$. Then $n=k$ gives $n\\odot_{-1,k}A=\\{k\\}$: script `l=-1,k=2, n=k: n odot A = {2}` (also k=3, -4, 7) and `l values = [-1]` (the only failing $l$). $\\{k\\}$ is not syndetic in $(\\mathbb Z,+)$. The same absorbing element $k$ refutes Thm 4.8(1),(2) for $l=-1$.",
+    "missing_hypothesis": "l ≠ −1 (equivalently |l| ≠ 1, i.e. ln+k ≠ 0 for all n)",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, k = 2, n = 2: n ⊙_{l,k} A = {2} for every nonempty A",
+    "checks": [
+     "checks/C34_identity.py"
+    ],
+    "passes": {
+     "restate": "n⊙_{l,k}x = (kn+(k²−k)/l)+(ln+k)x; hence n⊙A syndetic/PS when A is, for all n.",
+     "attack": "l=−1, n=k kills the dilation factor.",
+     "proof_steps": "identity OK; 'n·A large for n in Z*' OK; applied with factor ln+k which can be 0: WRONG for l=−1.",
+     "hypothesis_ledger": "l ≠ 1 stated; l ≠ −1 needed, not stated.",
+     "cross_statement": "Thm 4.8 (parts 1, 2) inherits this case."
+    },
+    "alternate_readings": [
+     "If l is tacitly positive the claim holds; §4.2 and Thm 4.8 take l, k ∈ Z."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Identity part by ring; largeness part refuted by l=−1, k=2, n=2 (image {2}).",
+    "new_claim_suggested": "l.236 / Thm 4.8(1): for l | (k−1), l ≠ 1, all n: A syndetic in (Z,+) ⇒ n⊙_{l,k}A syndetic — false at l=−1, n=k"
+   }
+  },
+  {
+   "claim_id": "C30",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Under the intended reading (Rado family: every additively/multiplicatively PS set contains a member **of $\\mathcal F$**; $F_n\\cdot x_n$ means $F_n\\odot_t x_n$; $\\sigma_t$ = finite $\\odot_t$-products over increasing indices; '$\\subset A$' for the union of the sets) the Hindman-style induction is sound: $A^\\star\\in p$ is $\\oplus_t$-central hence additively PS (Thm 3.2 / translation), so $F_1\\subseteq A^\\star$ exists; $B=A^\\star\\cap\\bigcap_{f\\in F_1}f^{-1}A^\\star\\in p$; at stage $N$, $C$ is finite and $\\subseteq A^\\star$, so $D=A^\\star\\cap\\bigcap_{y\\in C}y^{-1}A^\\star\\in p$, and choosing $F_{N+1}\\subseteq D^\\star$, $x_{N+1}\\in D^\\star\\cap\\bigcap_{f}f^{-1}D^\\star$ keeps all three $\\sigma_t$-families inside $A^\\star$. Notes: (i) On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. Hence on $\\mathbb Z$ the hypothesis is never satisfied and Thm 4.5 is vacuously true. (ii) The literal Rado definition ('contains a member of $\\mathbb Z$') makes every family Rado and the theorem false in an $\\mathbb N$-analogue (take $\\mathcal F=\\{\\{s\\}\\}$, $s\\notin A$) - a typo, not a finding. (iii) The last sentence of the proof is garbled ('a sequence such that $\\sigma_t(\\langle x_n\\rangle_n)\\subset B$'). (iv) The l.267 definition of $\\sigma_t(\\langle A_n\\rangle)$ allows repeated indices and returns a set of sets; under the repeated-index reading the claim fails (e.g. $t=0$, $A$ = non-squares, which lies in every $p\\in K(\\beta\\mathbb N,\\cdot)$, while $x_1\\odot x_1$ is a square) - uncharitable reading.",
+   "reasoning": "Adversarial review found no defect in the statement. On ℤ its hypothesis set is empty (C16), so it is vacuous; the literal 'member of ℤ' in the Rado-family definition is a typo for 𝓕.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_C33_a5_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C30",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.7,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Under the intended reading (Rado family: every additively/multiplicatively PS set contains a member **of $\\mathcal F$**; $F_n\\cdot x_n$ means $F_n\\odot_t x_n$; $\\sigma_t$ = finite $\\odot_t$-products over increasing indices; '$\\subset A$' for the union of the sets) the Hindman-style induction is sound: $A^\\star\\in p$ is $\\oplus_t$-central hence additively PS (Thm 3.2 / translation), so $F_1\\subseteq A^\\star$ exists; $B=A^\\star\\cap\\bigcap_{f\\in F_1}f^{-1}A^\\star\\in p$; at stage $N$, $C$ is finite and $\\subseteq A^\\star$, so $D=A^\\star\\cap\\bigcap_{y\\in C}y^{-1}A^\\star\\in p$, and choosing $F_{N+1}\\subseteq D^\\star$, $x_{N+1}\\in D^\\star\\cap\\bigcap_{f}f^{-1}D^\\star$ keeps all three $\\sigma_t$-families inside $A^\\star$. Notes: (i) On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. Hence on $\\mathbb Z$ the hypothesis is never satisfied and Thm 4.5 is vacuously true. (ii) The literal Rado definition ('contains a member of $\\mathbb Z$') makes every family Rado and the theorem false in an $\\mathbb N$-analogue (take $\\mathcal F=\\{\\{s\\}\\}$, $s\\notin A$) - a typo, not a finding. (iii) The last sentence of the proof is garbled ('a sequence such that $\\sigma_t(\\langle x_n\\rangle_n)\\subset B$'). (iv) The l.267 definition of $\\sigma_t(\\langle A_n\\rangle)$ allows repeated indices and returns a set of sets; under the repeated-index reading the claim fails (e.g. $t=0$, $A$ = non-squares, which lies in every $p\\in K(\\beta\\mathbb N,\\cdot)$, while $x_1\\odot x_1$ is a square) - uncharitable reading.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C30_C33_a5_checks.py"
+    ],
+    "passes": {
+     "restate": "t in Z, p in cl(E(K(bZ,oplus_t))) ∩ E(K(bZ,odot_t)); for A in p there are F_n in F and x_n with each F_n ⊆ A and sigma_t(x) ∪ sigma_t(F_n ⊙_t x_n) ∪ sigma_t(F_n) ⊆ A.",
+     "attack": "On Z the hypothesis set is empty (absorbing element t); claim vacuous. N-analogue true.",
+     "proof_steps": "A* in p OK; x^{-1}A* in p OK [HS 4.14]; F_1 ⊆ A* OK (A* oplus_t-central => +PS); B in p OK; induction OK (C finite, C ⊆ A*); 'F_{N+1} ∈ D*' should be ⊆ (notation); final sentence garbled (GAP, cosmetic).",
+     "hypothesis_ledger": "cl(E(K(oplus_t))) used only to get Rado members; odot_t-idempotence used for A*; minimality unused.",
+     "cross_statement": "Uses Thm 3.2 implicitly; consistent with Thm 3.4 (C21), which maps an empty set to an empty set on Z."
+    },
+    "alternate_readings": [
+     "Rado: 'member of Z' (literal, every family Rado -> false in N-analogue) vs 'member of F' (intended, true)",
+     "sigma_t with repeated indices (false) vs increasing indices (true)",
+     "beta Z literal (vacuous) vs N-type setting (true)"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Standard Hindman induction with A* = {x in A : x^{-1}A in p}; on Z the hypothesis set is empty so it is vacuous.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C31",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.55,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Gap: the proof says the corollary 'follows from Theorem 4.5', but Thm 4.5's conclusion only gives products of the paired sets $F_n\\odot_t x_n$, not $f\\odot_t(x_1\\odot_t x_2)$ with one fixed $F$. Script: $t=0$, $F=\\{2\\}$, $x=(3,5)$: `F odot sigma(x) = {30} ; sigma(<F_n odot x_n>) = {10, 60, 6} ; contained: False`. The corollary is nevertheless true by a one-line variant of 4.5's proof: with $p'=\\tilde h(p)$ $\\odot_t$-idempotent and $A'=A+t$, choose $F\\subseteq A'^\\star$ (Rado), $B=A'^\\star\\cap\\bigcap_{f\\in F}f^{-1}A'^\\star\\in p'$ and take $\\sigma_t(x)\\subseteq B$. So a fillable gap, not an error. Also $t$ is unbound in the statement ('Let $t\\in\\mathbb Z$' missing). On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. So on $\\mathbb Z$ the corollary is vacuous.",
+   "reasoning": "Adversarial review found no defect in the statement. Does not follow from the statement of Thm 4.5 as printed (needs a variant of its proof); t unbound; vacuous on ℤ.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_C33_a5_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C31",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.6,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Gap: the proof says the corollary 'follows from Theorem 4.5', but Thm 4.5's conclusion only gives products of the paired sets $F_n\\odot_t x_n$, not $f\\odot_t(x_1\\odot_t x_2)$ with one fixed $F$. Script: $t=0$, $F=\\{2\\}$, $x=(3,5)$: `F odot sigma(x) = {30} ; sigma(<F_n odot x_n>) = {10, 60, 6} ; contained: False`. The corollary is nevertheless true by a one-line variant of 4.5's proof: with $p'=\\tilde h(p)$ $\\odot_t$-idempotent and $A'=A+t$, choose $F\\subseteq A'^\\star$ (Rado), $B=A'^\\star\\cap\\bigcap_{f\\in F}f^{-1}A'^\\star\\in p'$ and take $\\sigma_t(x)\\subseteq B$. So a fillable gap, not an error. Also $t$ is unbound in the statement ('Let $t\\in\\mathbb Z$' missing). On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. So on $\\mathbb Z$ the corollary is vacuous.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C30_C33_a5_checks.py"
+    ],
+    "passes": {
+     "restate": "t in Z, p in cl(E(K(bZ,+))) ∩ E(K(bZ,·)), A in p: exists F in F and x with F ∪ sigma_t(x) ∪ F ⊙_t sigma_t(x) ⊆ A + t.",
+     "attack": "Vacuous on Z; N-analogue true by direct argument.",
+     "proof_steps": "h~(A)=A+t in h~(p) OK; h~(p) in target set OK (Thm 3.4); 'follows from Thm 4.5' GAP (4.5 gives F_n ⊙ x_n only).",
+     "hypothesis_ledger": "All hypotheses used via Thm 3.4; t free variable.",
+     "cross_statement": "Conclusion is not a special case of Thm 4.5's conclusion."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Do not derive from 4.5's statement; redo: F ⊆ A'*, then sigma_t(x) inside A'* ∩ ⋂ f^{-1}A'*.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C32",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.75,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "The statement is true (and the t-part is trivial): $h(x)=x-t$ is an iso $(\\mathbb Z,+,\\cdot)\\to(\\mathbb Z,\\oplus_{-t},\\odot_{-t})$, and $t+FS_{-t}(\\langle u_n-t\\rangle)=FS(\\langle u_n\\rangle)$, $t+\\sigma_{-t}(\\langle v_n-t\\rangle)=FP(\\langle v_n\\rangle)$ (script, 200 random checks: OK). So the conclusion reduces to Bergelson-Hindman's monochromatic $FS(x)\\cup FP(w)$ (on $\\mathbb N\\subset\\mathbb Z$, injective sequences) and holds for EVERY $t$; hence 'infinitely many $t$' is true. Without injectivity it is trivial (constant sequences $x_n=w_n=0$, $y_n=z_n=-t$ give the set $\\{0\\}$). 'three sequences' lists four (typo). The written proof has defects at l.257-259, reported on C33.",
+   "reasoning": "Adversarial review found no defect in the statement. True by reduction to monochromatic FS ∪ FP; its printed proof is defective (C33) and picks p from an empty set. Rests on C33 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_C33_a5_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C32",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "The statement is true (and the t-part is trivial): $h(x)=x-t$ is an iso $(\\mathbb Z,+,\\cdot)\\to(\\mathbb Z,\\oplus_{-t},\\odot_{-t})$, and $t+FS_{-t}(\\langle u_n-t\\rangle)=FS(\\langle u_n\\rangle)$, $t+\\sigma_{-t}(\\langle v_n-t\\rangle)=FP(\\langle v_n\\rangle)$ (script, 200 random checks: OK). So the conclusion reduces to Bergelson-Hindman's monochromatic $FS(x)\\cup FP(w)$ (on $\\mathbb N\\subset\\mathbb Z$, injective sequences) and holds for EVERY $t$; hence 'infinitely many $t$' is true. Without injectivity it is trivial (constant sequences $x_n=w_n=0$, $y_n=z_n=-t$ give the set $\\{0\\}$). 'three sequences' lists four (typo). The written proof has defects at l.257-259, reported on C33.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C30_C33_a5_checks.py"
+    ],
+    "passes": {
+     "restate": "For every finite colouring of Z there are t and sequences x,y,z,w with FS(x) ∪ FP(w) ∪ (t+FS_{-t}(y)) ∪ (t+sigma_{-t}(z)) monochromatic; infinitely many such t.",
+     "attack": "Degenerate (constant) sequences make it trivial; injective reading reduces to Bergelson-Hindman for every t.",
+     "proof_steps": "see C33",
+     "hypothesis_ledger": "none",
+     "cross_statement": "Proof relies on a p from a set that is empty on Z (see C33)."
+    },
+    "alternate_readings": [
+     "non-injective sequences: trivially true",
+     "injective sequences: true via Bergelson-Hindman on N, every t works"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Reduce via u_n - t, v_n - t to monochromatic FS ∪ FP (or constant sequences if injectivity is not required).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C33",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.75,
+   "severity": "minor",
+   "category": "Invalid inference",
+   "exact_quote": "(t + FS_{-t}(\\langle y_n \\rangle_n)) \\cup (t + \\sigma_{-t}(\\langle z_n \\rangle_n)) \\subseteq A-t",
+   "evidence": "$\\tilde h(p)=p-t$ and $A-t=h(A)\\in\\tilde h(p)$. Idempotence of $\\tilde h(p)$ for $\\oplus_{-t}$ / $\\odot_{-t}$ gives $FS_{-t}(y)\\cup\\sigma_{-t}(z)\\subseteq A-t$, i.e. $(t+FS_{-t}(y))\\cup(t+\\sigma_{-t}(z))\\subseteq A$ - not $\\subseteq A-t$ as written (that would need $FS_{-t}(y)\\subseteq A-2t$). Script ($t=3$, $A=FS(1,2,4)$, $y=u-t$): `FS_{-t}(y) subset A-t: True | t+FS_{-t}(y) subset A: True | t+FS_{-t}(y) subset A-t (paper): False`. As written the four pieces lie in $A$, $A$, $A-t$, $A-t$, so monochromaticity does not follow; the correct inclusion is $\\subseteq A$, a local repair. Also l.257 invokes Thm 3.4 with $\\oplus_t,\\odot_t$ although $h=h_{-t}$ (should be $\\oplus_{-t},\\odot_{-t}$). More fundamental: On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. So 'Let $p\\in cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$' picks from an empty set on $\\mathbb Z$; the argument is repairable by taking $p$ on $\\mathbb N$ (Bergelson-Hindman) and pushing it into $\\beta\\mathbb Z$, under which reading only the $A-t$ slip remains.",
+   "reasoning": "From A−t ∈ h̃(p) one gets (t+FS_{−t}(y)) ∪ (t+σ_{−t}(z)) ⊆ A, not ⊆ A−t, and Thm 3.4 is applied with ⊕_t, ⊙_t where ⊕_{−t}, ⊙_{−t} are meant. Moreover the p chosen at l. 257 does not exist on ℤ (C16).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_C33_a5_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C33",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.75,
+    "severity": "minor",
+    "category": "Invalid inference",
+    "defect_location": "proof of Theorem 4.7, l. 259 (second paragraph), and l. 257",
+    "exact_quote": "(t + FS_{-t}(\\langle y_n \\rangle_n)) \\cup (t + \\sigma_{-t}(\\langle z_n \\rangle_n)) \\subseteq A-t",
+    "evidence": "$\\tilde h(p)=p-t$ and $A-t=h(A)\\in\\tilde h(p)$. Idempotence of $\\tilde h(p)$ for $\\oplus_{-t}$ / $\\odot_{-t}$ gives $FS_{-t}(y)\\cup\\sigma_{-t}(z)\\subseteq A-t$, i.e. $(t+FS_{-t}(y))\\cup(t+\\sigma_{-t}(z))\\subseteq A$ - not $\\subseteq A-t$ as written (that would need $FS_{-t}(y)\\subseteq A-2t$). Script ($t=3$, $A=FS(1,2,4)$, $y=u-t$): `FS_{-t}(y) subset A-t: True | t+FS_{-t}(y) subset A: True | t+FS_{-t}(y) subset A-t (paper): False`. As written the four pieces lie in $A$, $A$, $A-t$, $A-t$, so monochromaticity does not follow; the correct inclusion is $\\subseteq A$, a local repair. Also l.257 invokes Thm 3.4 with $\\oplus_t,\\odot_t$ although $h=h_{-t}$ (should be $\\oplus_{-t},\\odot_{-t}$). More fundamental: On $\\mathbb Z$, $0$ is a zero of $(\\beta\\mathbb Z,\\cdot)$ ($\\hat0\\cdot p=p\\cdot\\hat0=\\hat0$) and $t$ is a zero of $(\\mathbb Z,\\odot_t)$ (script: `t is absorbing for odot_t`), so $K(\\beta\\mathbb Z,\\cdot)=E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ and $E(K(\\beta\\mathbb Z,\\odot_t))=\\{\\hat t\\}$; since $cl(E(K(\\beta\\mathbb Z,+)))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$, the set $cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$ is EMPTY on $\\mathbb Z$ (and so is its image under Thm 3.4). The results of [4], [2,13] invoked here are about $\\mathbb N$. So 'Let $p\\in cl(E(K(\\beta\\mathbb Z,+)))\\cap E(K(\\beta\\mathbb Z,\\cdot))$' picks from an empty set on $\\mathbb Z$; the argument is repairable by taking $p$ on $\\mathbb N$ (Bergelson-Hindman) and pushing it into $\\beta\\mathbb Z$, under which reading only the $A-t$ slip remains.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "t=3, A=FS(1,2,4), y_n=u_n-3: t+FS_{-t}(y)=A, not contained in A-3",
+    "checks": [
+     "checks/C30_C33_a5_checks.py"
+    ],
+    "passes": {
+     "restate": "From p (idempotent in both senses), q ∈ E(K(+)) with A∈q, t ∈ A*, derive FS(x) ⊆ A∩(A−t), (t+FS_{-t}(y)) ∪ (t+σ_{-t}(z)) ⊆ A−t, FP(w) ⊆ A.",
+     "attack": "Computed: inclusion into A−t is false; correct target is A.",
+     "proof_steps": "choose p: WRONG on Z (empty set) / OK on N; q with A∈q OK; A*∈q OK; h iso OK; Thm 3.4 index ⊕_t: WRONG sign (should be -t); A−t∈h~(p) OK; FS(x)⊆A∩(A−t) OK; (t+...)⊆A−t WRONG (should be ⊆A); FP(w)⊆A OK.",
+     "hypothesis_ledger": "t ∈ A* never actually used (any t works); q only used for FS(x).",
+     "cross_statement": "Relies on Thm 3.4 (C21) and on the non-emptiness from [4] asserted at l.165, which holds for N but not for Z."
+    },
+    "alternate_readings": [
+     "A−t meaning h(A)={a−t}: the step gives t+...⊆A, still not ⊆A−t"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute the written inclusion ⊆ A−t with t=3, A=FS(1,2,4); the corrected inclusion ⊆ A holds.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C35",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "minor",
+   "category": "Missing hypothesis",
+   "exact_quote": "1. If A is piecewise syndetic/syndetic in (ℤ,+), then n ⊙_{l,k} A is piecewise syndetic/syndetic in (ℤ,+).",
+   "evidence": "By C34, $n\\odot_{l,k}A = (kn+\\frac{k^2-k}{l}) + (ln+k)A$. Take $l=-1$ (allowed: $l\\ne1$, $-1\\mid k-1$), $k=0$, so $a\\odot b=-ab$, and $n=0$: $0\\odot\\mathbb Z=\\{0\\}$, while $\\mathbb Z$ is additively syndetic and $\\{0\\}$ is not. In general for $l=-1$, $n=k$ is absorbing: $k\\odot A=\\{k\\}$ for every nonempty $A$. For $|l|\\ge2$ the multiplier $ln+k$ never vanishes (gcd$(l,k)=1$) and the claim is true (gaps of $c+mA$ are at most $|m|$ times the gaps of $A$).\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "Theorem 4.8(1) (syndetic) fails for l = −1 (allowed: −1 ∣ k−1, −1 ≠ 1) and n = k, where ln+k = 0 and n ⊙ A = {k}. Lean refutes at l=−1, k=0, n=0, A=ℤ. True for |l| ≥ 2.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": "l ≠ −1 (equivalently ln + k ≠ 0; |l| ≥ 2)",
+   "deviations": [],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C35",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.9,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (1), l. 271; justification l. 236",
+    "exact_quote": "1. If A is piecewise syndetic/syndetic in (ℤ,+), then n ⊙_{l,k} A is piecewise syndetic/syndetic in (ℤ,+).",
+    "evidence": "By C34, $n\\odot_{l,k}A = (kn+\\frac{k^2-k}{l}) + (ln+k)A$. Take $l=-1$ (allowed: $l\\ne1$, $-1\\mid k-1$), $k=0$, so $a\\odot b=-ab$, and $n=0$: $0\\odot\\mathbb Z=\\{0\\}$, while $\\mathbb Z$ is additively syndetic and $\\{0\\}$ is not. In general for $l=-1$, $n=k$ is absorbing: $k\\odot A=\\{k\\}$ for every nonempty $A$. For $|l|\\ge2$ the multiplier $ln+k$ never vanishes (gcd$(l,k)=1$) and the claim is true (gaps of $c+mA$ are at most $|m|$ times the gaps of $A$).\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": "l ≠ −1 (equivalently ln + k ≠ 0, i.e. n ≠ −k/l)",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, k = 0, n = 0, A = ℤ: 0 ⊙_{−1,0} ℤ = {0}, not additively syndetic",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ l≠1, k, l|k−1, ∀ n, ∀ A ⊆ ℤ additively syndetic: n⊙_{l,k}A additively syndetic.",
+     "attack": "Boundary l = −1: k is a zero of ⊙_{−1,k}; n = k collapses A to a point. Fails.",
+     "proof_steps": "l.236 'n·A syndetic for n∈Z*' OK; applied with multiplier ln+k: WRONG when ln+k=0 (l=−1, n=k). Translation step OK.",
+     "hypothesis_ledger": "Hypotheses: l != 1, l | k-1 (hence l != 0, k = 1 mod l, gcd(l,k)=1). l = -1 is allowed: -1 | k-1 for every k. The proof (l.236, 'n·A is syndetic/PS for all n in Z*') needs the multiplier ln+k to be non-zero, which is never stated; ln+k = 0 has an integer solution (n = k) exactly when l = -1 (|l|>=2 with gcd(l,k)=1 excludes it).",
+     "cross_statement": "Thms 3.3/4.3 restrict to βℤ* / βℤ∖ℤ to avoid the absorbing element t; Thm 4.8 excludes l=1 but not l=−1. l.133 asserts (ℤ,⊙_{l,k}) is a group, false for l=−1 (isomorphic to (ℤ,·) via x↦k−x)."
+    },
+    "alternate_readings": [
+     "If l = −1 is (implicitly) excluded, or n ≠ −k/l, the claim holds."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute at l=−1,k=0,n=0,A=univ: image is {0}; {0} not syndetic (for finite F take y = 1 + max|F|).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C36",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "minor",
+   "category": "Missing hypothesis",
+   "exact_quote": "1. If A is piecewise syndetic/syndetic in (ℤ,+), then n ⊙_{l,k} A is piecewise syndetic/syndetic in (ℤ,+).",
+   "evidence": "Same witness as C35: $l=-1,k=0,n=0$, $A=\\mathbb Z$ (additively PS), $0\\odot_{-1,0}A=\\{0\\}$; a singleton is not additively PS (a finite union of translates of $\\{0\\}$ is finite, hence not thick). For $|l|\\ge2$, $m=ln+k\\ne0$ and $c+mA$ is PS: if $\\bigcup_{x\\in F}(A-x)$ is thick then $\\bigcup_{x\\in F,0\\le r<|m|}(mA-mx-r)$ contains long intervals.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "Piecewise-syndetic half of Theorem 4.8(1): same witness (Lean, l=−1, k=0, n=0, A=ℤ → {0}).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": "l ≠ −1 (|l| ≥ 2)",
+   "deviations": [],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C36",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.9,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (1), l. 271; justification l. 236",
+    "exact_quote": "1. If A is piecewise syndetic/syndetic in (ℤ,+), then n ⊙_{l,k} A is piecewise syndetic/syndetic in (ℤ,+).",
+    "evidence": "Same witness as C35: $l=-1,k=0,n=0$, $A=\\mathbb Z$ (additively PS), $0\\odot_{-1,0}A=\\{0\\}$; a singleton is not additively PS (a finite union of translates of $\\{0\\}$ is finite, hence not thick). For $|l|\\ge2$, $m=ln+k\\ne0$ and $c+mA$ is PS: if $\\bigcup_{x\\in F}(A-x)$ is thick then $\\bigcup_{x\\in F,0\\le r<|m|}(mA-mx-r)$ contains long intervals.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": "l ≠ −1 (equivalently ln + k ≠ 0)",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, k = 0, n = 0, A = ℤ: 0 ⊙ ℤ = {0}, not additively piecewise syndetic",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ l≠1, k, l|k−1, ∀ n, A additively PS ⇒ n⊙_{l,k}A additively PS.",
+     "attack": "l=−1, n=k: image is {k}. Fails.",
+     "proof_steps": "Multiplication by a nonzero integer preserves PS: OK; nonzero-ness of ln+k: WRONG at l=−1, n=k.",
+     "hypothesis_ledger": "Hypotheses: l != 1, l | k-1 (hence l != 0, k = 1 mod l, gcd(l,k)=1). l = -1 is allowed: -1 | k-1 for every k. The proof (l.236, 'n·A is syndetic/PS for all n in Z*') needs the multiplier ln+k to be non-zero, which is never stated; ln+k = 0 has an integer solution (n = k) exactly when l = -1 (|l|>=2 with gcd(l,k)=1 excludes it).",
+     "cross_statement": "As C35."
+    },
+    "alternate_readings": [
+     "With l ∉ {±1} the claim is true."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute at l=−1,k=0,n=0,A=univ; {0} not PS: for finite F, {y | ∃x∈F, x+y=0} is finite, not thick.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C37",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "(a) cl(K(βℤ,+)) is a left ideal in (βℤ, ⊙_{l,k})",
+   "evidence": "For $l=-1$ and any $k$, $k\\odot y=k$ for all $y$ (script). With $p=e_k$ (principal) and any $q\\in cl(K(\\beta\\mathbb Z,+))$: $A\\in e_k\\odot q\\iff k^{-1}A\\in q$, and $k^{-1}A\\in\\{\\emptyset,\\mathbb Z\\}$ according as $k\\in A$; so $e_k\\odot q=e_k$. But $cl(K(\\beta\\mathbb Z,+))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$ (closed, contains K), so $e_k\\notin cl(K)$. Hence $\\beta\\mathbb Z\\odot cl(K)\\not\\subseteq cl(K)$. Thm 3.3 avoided the zero by working in $\\beta\\mathbb Z^*$; Thm 4.8 uses all of $\\beta\\mathbb Z$. For $|l|\\ge2$ the argument goes through.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "For l = −1, e_k is a left zero of (βℤ,⊙_{l,k}), e_k ⊙ q = e_k ∉ cl K(βℤ,+); Thm 4.8 uses all of βℤ, unlike Thm 3.3. Rests on C36 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": "l ≠ −1",
+   "deviations": [],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C37",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (1)(a), l. 272",
+    "exact_quote": "(a) cl(K(βℤ,+)) is a left ideal in (βℤ, ⊙_{l,k})",
+    "evidence": "For $l=-1$ and any $k$, $k\\odot y=k$ for all $y$ (script). With $p=e_k$ (principal) and any $q\\in cl(K(\\beta\\mathbb Z,+))$: $A\\in e_k\\odot q\\iff k^{-1}A\\in q$, and $k^{-1}A\\in\\{\\emptyset,\\mathbb Z\\}$ according as $k\\in A$; so $e_k\\odot q=e_k$. But $cl(K(\\beta\\mathbb Z,+))\\subseteq\\beta\\mathbb Z\\setminus\\mathbb Z$ (closed, contains K), so $e_k\\notin cl(K)$. Hence $\\beta\\mathbb Z\\odot cl(K)\\not\\subseteq cl(K)$. Thm 3.3 avoided the zero by working in $\\beta\\mathbb Z^*$; Thm 4.8 uses all of $\\beta\\mathbb Z$. For $|l|\\ge2$ the argument goes through.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": "l ≠ −1, or restrict the left factor to βℤ ∖ {e_k} (as Thm 3.3 does with βℤ*)",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, any k, p = principal ultrafilter at k, q ∈ cl(K(βℤ,+)): p ⊙ q = e_k ∉ cl(K(βℤ,+))",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ p ∈ βℤ, q ∈ cl K(βℤ,+): p ⊙_{l,k} q ∈ cl K(βℤ,+).",
+     "attack": "Principal p at the absorbing element (l=−1). Fails.",
+     "proof_steps": "A∈p⊙q ⇒ {n: n^{-1}A∈q}∈p OK; pick n, n^{-1}A PS OK; n⊙(n^{-1}A) ⊆ A PS: WRONG when n=k, l=−1 (depends on C36).",
+     "hypothesis_ledger": "Hypotheses: l != 1, l | k-1 (hence l != 0, k = 1 mod l, gcd(l,k)=1). l = -1 is allowed: -1 | k-1 for every k. The proof (l.236, 'n·A is syndetic/PS for all n in Z*') needs the multiplier ln+k to be non-zero, which is never stated; ln+k = 0 has an integer solution (n = k) exactly when l = -1 (|l|>=2 with gcd(l,k)=1 excludes it).",
+     "cross_statement": "Depends on C36, which fails at the same instance. Thm 3.3 states the t-version only for βℤ*."
+    },
+    "alternate_readings": [
+     "If βℤ is read as βℤ∖ℤ or βℤ* (as in Thms 3.3, 4.3), the failure disappears and the claim holds."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Informal: e_k is a left zero for l=−1; e_k ∉ βℤ∖ℤ ⊇ cl K(βℤ,+).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C38",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "(b) if A is a syndetic set in (ℤ, ⊙_{l,k}), then A is syndetic in (ℤ,+).",
+   "evidence": "False for every admissible $l$, not only $l=-1$.\n\n(i) $l=-1$: $A=\\{k\\}$ is $\\odot$-syndetic with $F=\\{k\\}$ ($k\\odot y=k\\in A$ for all $y$) but not additively syndetic.\n\n(ii) $l=2,k=3$ ($2\\mid2$): $(-1)\\odot y=y$, $0\\odot y=3y+3$. Let $D=\\bigcup_{j\\ge1}[a_j,a_j+j]$, $a_j=10^{j+2}$, $A=\\mathbb Z\\setminus D$. For $y\\notin D$, $(-1)\\odot y=y\\in A$; for $y\\in[a_j,a_j+j]$, $0\\odot y\\in[3a_j+3,3a_j+3j+3]\\subset(a_j+j,a_{j+1})$, so $0\\odot y\\in A$. Thus $\\mathbb Z=(-1)^{-1}A\\cup0^{-1}A$: $A$ is $\\odot_{2,3}$-syndetic; but $A$ misses intervals of every length, so it is not additively syndetic. Script: no $y\\in D$ with $0\\odot y\\in D$ for $j\\le9$.\n\nThe cited proof (Thm 3.5) only yields additively *piecewise* syndetic (one of finitely many $t_i^{-1}A$ covering $\\mathbb Z$ is central, not syndetic), and the paper itself calls 3.5 the 'weaker result'. The conclusion of (b) should read 'piecewise syndetic'.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "Theorem 4.8(1)(b) fails: for l=−1, k=0 (a⊙b = −ab) the set {0} is ⊙-syndetic but not additively syndetic (Lean). The adversary also gives a counterexample for l=2, k=3 (a ⊙-syndetic set with unbounded gaps). The proof cites Thm 3.5, which only claims piecewise syndetic. Rests on C35, C22 (error found there).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C38",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.92,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (1)(b), l. 273; proof l. 280 ('similar to ... 3.5')",
+    "exact_quote": "(b) if A is a syndetic set in (ℤ, ⊙_{l,k}), then A is syndetic in (ℤ,+).",
+    "evidence": "False for every admissible $l$, not only $l=-1$.\n\n(i) $l=-1$: $A=\\{k\\}$ is $\\odot$-syndetic with $F=\\{k\\}$ ($k\\odot y=k\\in A$ for all $y$) but not additively syndetic.\n\n(ii) $l=2,k=3$ ($2\\mid2$): $(-1)\\odot y=y$, $0\\odot y=3y+3$. Let $D=\\bigcup_{j\\ge1}[a_j,a_j+j]$, $a_j=10^{j+2}$, $A=\\mathbb Z\\setminus D$. For $y\\notin D$, $(-1)\\odot y=y\\in A$; for $y\\in[a_j,a_j+j]$, $0\\odot y\\in[3a_j+3,3a_j+3j+3]\\subset(a_j+j,a_{j+1})$, so $0\\odot y\\in A$. Thus $\\mathbb Z=(-1)^{-1}A\\cup0^{-1}A$: $A$ is $\\odot_{2,3}$-syndetic; but $A$ misses intervals of every length, so it is not additively syndetic. Script: no $y\\in D$ with $0\\odot y\\in D$ for $j\\le9$.\n\nThe cited proof (Thm 3.5) only yields additively *piecewise* syndetic (one of finitely many $t_i^{-1}A$ covering $\\mathbb Z$ is central, not syndetic), and the paper itself calls 3.5 the 'weaker result'. The conclusion of (b) should read 'piecewise syndetic'.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "l=2, k=3, A = ℤ ∖ ⋃_{j≥1}[10^{j+2}, 10^{j+2}+j], witness F = {−1, 0}. Also l=−1, A={k}.",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ l≠1, k, l|k−1, A ⊆ ℤ: (∃ finite F, ∀y ∃x∈F, x⊙y∈A) ⇒ A additively syndetic.",
+     "attack": "Via x↦lx+k, (ℤ,⊙)≅(1+lℤ,·). Complement additively thick but not multiplicatively thick ⇒ counterexample; constructed explicitly.",
+     "proof_steps": "'similar to Thm 3.5': 3.5's argument gives some s^{-1}A central ⇒ A ⊇ affine image of it, PS only. Upgrade to syndetic: WRONG (no argument; false).",
+     "hypothesis_ledger": "No extra hypothesis rescues it; fails for |l|≥2 as well.",
+     "cross_statement": "Inconsistent with the paper's own Thm 3.5 (C22), presented as the weaker (PS) conclusion for ⊙_t; 'Hence' suggests (b) follows from (1), but (1) is additive→additive and cannot yield it."
+    },
+    "alternate_readings": [
+     "If the conclusion is read as 'piecewise syndetic in (ℤ,+)', the claim is true for |l|≥2 (still false for l=−1 via A={k})."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Easiest Lean witness: l=−1, k=0 (a⊙b=−ab), A={0}, F={0}; {0} not additively syndetic.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C39",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": true,
+   "confidence": 0.82,
+   "severity": "minor",
+   "category": "Missing hypothesis",
+   "exact_quote": "2. Every ⊙_{l,k}-piecewise syndetic set contains A.P. of arbitrary length.",
+   "evidence": "$l=-1$, any $k$: $A=\\{k\\}$ is $\\odot$-PS by Def 2.3 with $F=\\{k\\}$, since $k^{-1}A=\\{y:k\\odot y=k\\}=\\mathbb Z$ is thick. $A$ contains no non-degenerate 2-term A.P. Equivalently $K(\\beta\\mathbb Z,\\odot_{-1,k})=\\{e_k\\}$. The proof step 'for each $n\\in\\mathbb Z$, $n\\odot_{l,k}p\\in AP$' fails at $n=k$: $k\\odot p=e_k\\notin AP$. For $|l|\\ge2$ the claim is true: $(\\mathbb Z,\\odot)\\cong(1+l\\mathbb Z,\\cdot)$ affinely, which has no zero; a thick set there contains $y\\{1,1+l,\\dots,1+Nl\\}$, an A.P.; van der Waerden on the finite cover by the $x^{-1}A$ and multiplication by $x\\ne0$ give A.P.s in $A$.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "Theorem 4.8(2) fails for l = −1: k is absorbing, {k} is ⊙-PS and has no non-degenerate A.P. (Lean at l=−1, k=0, A={0}). True for |l| ≥ 2.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": "l ≠ −1 (|l| ≥ 2)",
+   "deviations": [
+    "l ≠ 0 made explicit (needed for Def 2.6 to be defined)",
+    "A.P. read as non-degenerate, d ≠ 0 (either sign; equivalent to d > 0 by reversal)"
+   ],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C39",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (2), l. 275; proof l. 282",
+    "exact_quote": "2. Every ⊙_{l,k}-piecewise syndetic set contains A.P. of arbitrary length.",
+    "evidence": "$l=-1$, any $k$: $A=\\{k\\}$ is $\\odot$-PS by Def 2.3 with $F=\\{k\\}$, since $k^{-1}A=\\{y:k\\odot y=k\\}=\\mathbb Z$ is thick. $A$ contains no non-degenerate 2-term A.P. Equivalently $K(\\beta\\mathbb Z,\\odot_{-1,k})=\\{e_k\\}$. The proof step 'for each $n\\in\\mathbb Z$, $n\\odot_{l,k}p\\in AP$' fails at $n=k$: $k\\odot p=e_k\\notin AP$. For $|l|\\ge2$ the claim is true: $(\\mathbb Z,\\odot)\\cong(1+l\\mathbb Z,\\cdot)$ affinely, which has no zero; a thick set there contains $y\\{1,1+l,\\dots,1+Nl\\}$, an A.P.; van der Waerden on the finite cover by the $x^{-1}A$ and multiplication by $x\\ne0$ give A.P.s in $A$.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": "l ≠ −1 (no absorbing element)",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, k = 0, A = {0}: ⊙-PS (0^{-1}{0} = ℤ thick), contains no A.P. {a, a+d}, d ≠ 0",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ l≠1, k, l|k−1, A ⊙-PS ⇒ ∀m ∃a, d≠0, {a,…,a+md} ⊆ A.",
+     "attack": "Absorbing element at l=−1 makes singletons PS. Fails.",
+     "proof_steps": "n⊙p ∈ AP for all n: WRONG at n=k, l=−1; closure step OK; AP⊙βℤ ⊆ AP: GAP ('easy to verify'), fine for |l|≥2; K ⊆ two-sided ideal: OK.",
+     "hypothesis_ledger": "Hypotheses: l != 1, l | k-1 (hence l != 0, k = 1 mod l, gcd(l,k)=1). l = -1 is allowed: -1 | k-1 for every k. The proof (l.236, 'n·A is syndetic/PS for all n in Z*') needs the multiplier ln+k to be non-zero, which is never stated; ln+k = 0 has an integer solution (n = k) exactly when l = -1 (|l|>=2 with gcd(l,k)=1 excludes it).",
+     "cross_statement": "Same defect afflicts Thm 4.2 (t-version, absorbing element t), outside this batch."
+    },
+    "alternate_readings": [
+     "If A.P.s may be degenerate (d=0), the claim is trivially true for nonempty A; the non-degenerate reading (notation.md) fails at l=−1."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute at l=−1,k=0,A={0}: PS via F={0}; a, a+d ∈ {0} forces d=0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C40",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.8,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "3. L is a left ideal in (βℤ, ⊙_{l,k}).",
+   "evidence": "$l=-1$: for $q\\in L$ ($L\\neq\\emptyset$ by [5]) and $p=e_k$, $e_k\\odot q=e_k$ (as in C37). $e_k\\notin L$ under the non-degenerate reading: with $A=\\{k\\}$ and $F=\\{x,2x\\}$, $a+d=a+2d=k$ forces $d=0$. Thm 4.3 states the $t$-version only for $\\beta\\mathbb Z\\setminus\\mathbb Z$ and picks $n\\ne t$ to avoid the zero; Thm 4.8(3) claims all of $\\beta\\mathbb Z$, where principal $p$ forces $n=k$. For $|l|\\ge2$: $n\\odot x=c+mx$, $m\\neq0$; given $F$ use $F'=\\{x\\mapsto P(mx)/m\\}$ and $d'=md$, so the claim holds.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+   "reasoning": "For l = −1, e_k ⊙ q = e_k, which is not in L (non-degenerate patterns). Thm 4.3 restricted the left factor to βℤ∖ℤ; Thm 4.8(3) does not.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": "l ≠ −1",
+   "deviations": [],
+   "checks": [
+    "checks/C35_C40_odot_lk.py"
+   ],
+   "informal_review": {
+    "claim_id": "C40",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Thm 4.8 (3), l. 277; proof l. 284 ('similar to ... 4.3')",
+    "exact_quote": "3. L is a left ideal in (βℤ, ⊙_{l,k}).",
+    "evidence": "$l=-1$: for $q\\in L$ ($L\\neq\\emptyset$ by [5]) and $p=e_k$, $e_k\\odot q=e_k$ (as in C37). $e_k\\notin L$ under the non-degenerate reading: with $A=\\{k\\}$ and $F=\\{x,2x\\}$, $a+d=a+2d=k$ forces $d=0$. Thm 4.3 states the $t$-version only for $\\beta\\mathbb Z\\setminus\\mathbb Z$ and picks $n\\ne t$ to avoid the zero; Thm 4.8(3) claims all of $\\beta\\mathbb Z$, where principal $p$ forces $n=k$. For $|l|\\ge2$: $n\\odot x=c+mx$, $m\\neq0$; given $F$ use $F'=\\{x\\mapsto P(mx)/m\\}$ and $d'=md$, so the claim holds.\n\nScript output:\n```\nl values with some n: l*n+k == 0 : [-1]\nl=-1: k is absorbing for k in -5..5\nl=-1,k=0: 0 (.) Z-window = [0]\nC38: y in D with 0(.)y in D (should be empty): []\nidentity n(.)x = kn+(k^2-k)/l + (ln+k)x verified on samples\n```",
+    "missing_hypothesis": "l ≠ −1, or left factor restricted to βℤ ∖ ℤ as in Thm 4.3",
+    "stated_elsewhere": null,
+    "counterexample": "l = −1, any k, p = e_k, q ∈ L: p ⊙ q = e_k ∉ L ({k} ∈ e_k contains no a+P(d), P ∈ {x,2x}, d≠0)",
+    "checks": [
+     "checks/C35_C40_odot_lk.py"
+    ],
+    "passes": {
+     "restate": "∀ p ∈ βℤ, q ∈ L: p ⊙_{l,k} q ∈ L, L = ultrafilters each member of which contains {a+P(d): P∈F} for every finite F ⊆ P (some a, d≠0).",
+     "attack": "Principal p at the absorbing element k for l=−1. Fails.",
+     "proof_steps": "Pick n with n^{-1}A ∈ q: OK; rescale polynomials by 1/(ln+k): WRONG when ln+k=0.",
+     "hypothesis_ledger": "Hypotheses: l != 1, l | k-1 (hence l != 0, k = 1 mod l, gcd(l,k)=1). l = -1 is allowed: -1 | k-1 for every k. The proof (l.236, 'n·A is syndetic/PS for all n in Z*') needs the multiplier ln+k to be non-zero, which is never stated; ln+k = 0 has an integer solution (n = k) exactly when l = -1 (|l|>=2 with gcd(l,k)=1 excludes it).",
+     "cross_statement": "C34 (affine form) correct; C28 (Thm 4.3) is the βℤ∖ℤ version; the generalisation silently enlarges the domain to βℤ."
+    },
+    "alternate_readings": [
+     "Literal reading of L (d ∈ ℤ, d = 0 allowed) gives L = βℤ and the claim is trivially true; under the intended d ≠ 0 reading it fails at l = −1."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Informal: left zero e_k for l=−1 is not in L (non-degenerate reading).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C51",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.75,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "If \\( (S, +) \\) is a commutative semigroup, then for every finite coloring of \\( S \\), there exists a monochromatic IP set.",
+   "evidence": "Def 2.1 requires an injective sequence. (i) Finite $S$, e.g. $\\{0\\}$: no injective sequence exists, so no IP set. (ii) Infinite: null semigroup $x+y=0$ on $\\mathbb N_0$, colour $0$ red and the rest blue; FS of any injective sequence contains its terms and $0$. Script: `FS prefix: [0, 3, 5, 7, 11] colours: {'red', 'blue'}`. Hindman's theorem for general commutative semigroups yields FS of a (not necessarily injective) sequence. Harmless for $(\\mathbb Z,+)$ and $(\\mathbb Z^*,\\cdot)$ where the paper uses it.",
+   "reasoning": "With Def 2.1's injective sequences Hindman's theorem fails for finite (or null) semigroups; the cited theorem needs repetition allowed or S suitable.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C51_null_semigroup.py"
+   ],
+   "informal_review": {
+    "claim_id": "C51",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Theorem 2.2 (l. 71) read with Definition 2.1 (injective sequences)",
+    "exact_quote": "If \\( (S, +) \\) is a commutative semigroup, then for every finite coloring of \\( S \\), there exists a monochromatic IP set.",
+    "evidence": "Def 2.1 requires an injective sequence. (i) Finite $S$, e.g. $\\{0\\}$: no injective sequence exists, so no IP set. (ii) Infinite: null semigroup $x+y=0$ on $\\mathbb N_0$, colour $0$ red and the rest blue; FS of any injective sequence contains its terms and $0$. Script: `FS prefix: [0, 3, 5, 7, 11] colours: {'red', 'blue'}`. Hindman's theorem for general commutative semigroups yields FS of a (not necessarily injective) sequence. Harmless for $(\\mathbb Z,+)$ and $(\\mathbb Z^*,\\cdot)$ where the paper uses it.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "S = {0}; or the null semigroup on N0 coloured {0} | N",
+    "checks": [
+     "checks/C51_null_semigroup.py"
+    ],
+    "passes": {
+     "restate": "For all commutative S and finite colourings, exists injective <x_n> with FS monochromatic.",
+     "attack": "finite and null semigroups.",
+     "proof_steps": "cited, no proof",
+     "hypothesis_ledger": "needs e.g. S infinite and cancellative, or drop injectivity.",
+     "cross_statement": "Same injectivity issue at l.73 ('every idempotent member contains an IP set' fails for principal idempotents)."
+    },
+    "alternate_readings": [
+     "Without the injectivity clause of Def 2.1: true (Hindman)."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "S = Unit: no injective ℕ → S, hence no IP set.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C52",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.7,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "every member of the idempotents of \\((\\beta S, \\cdot)\\) contains an \\(IP\\) set",
+   "evidence": "Def 2.1 (l.63) requires an IP set to be $FS$ of an **injective** sequence. Principal idempotents: in $(\\mathbb Z,+)$ the principal ultrafilter $\\hat0$ is idempotent and $\\{0\\}\\in\\hat0$ contains no IP set; in $(\\mathbb Z,\\cdot)$ the same holds for $\\hat0$ and $\\hat1$. This is load-bearing in this paper: on $\\mathbb Z$, $0$ is a multiplicative zero, so $E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ - the very idempotent class used in Thm 4.7 ('there exists $\\langle w_n\\rangle$ with $FP(\\langle w_n\\rangle)\\subseteq A$'). The standard fact (Hindman-Strauss Thm 5.8) gives $FP$ of a possibly non-injective sequence, or an injective one for nonprincipal idempotents. Correct statement: every member of a nonprincipal idempotent contains an IP set.",
+   "reasoning": "The principal ultrafilter at 0 is idempotent in (βℤ,+) and (βℤ,·), and its member {0} contains no IP set of an injective sequence; needs nonprincipal idempotents. Rests on C51 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": "nonprincipal idempotent",
+   "deviations": [],
+   "checks": [
+    "checks/C30_C33_a5_checks.py"
+   ],
+   "informal_review": {
+    "claim_id": "C52",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.7,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Section 2.1, l. 73",
+    "exact_quote": "every member of the idempotents of \\((\\beta S, \\cdot)\\) contains an \\(IP\\) set",
+    "evidence": "Def 2.1 (l.63) requires an IP set to be $FS$ of an **injective** sequence. Principal idempotents: in $(\\mathbb Z,+)$ the principal ultrafilter $\\hat0$ is idempotent and $\\{0\\}\\in\\hat0$ contains no IP set; in $(\\mathbb Z,\\cdot)$ the same holds for $\\hat0$ and $\\hat1$. This is load-bearing in this paper: on $\\mathbb Z$, $0$ is a multiplicative zero, so $E(K(\\beta\\mathbb Z,\\cdot))=\\{\\hat0\\}$ - the very idempotent class used in Thm 4.7 ('there exists $\\langle w_n\\rangle$ with $FP(\\langle w_n\\rangle)\\subseteq A$'). The standard fact (Hindman-Strauss Thm 5.8) gives $FP$ of a possibly non-injective sequence, or an injective one for nonprincipal idempotents. Correct statement: every member of a nonprincipal idempotent contains an IP set.",
+    "missing_hypothesis": "idempotent nonprincipal (or IP sets without injectivity)",
+    "stated_elsewhere": null,
+    "counterexample": "S=(Z,+), p = principal ultrafilter at 0, A={0}",
+    "checks": [
+     "checks/C30_C33_a5_checks.py"
+    ],
+    "passes": {
+     "restate": "For every idempotent p of beta S and every A in p, A contains FS/FP of an injective sequence.",
+     "attack": "Principal idempotents at idempotent elements of S.",
+     "proof_steps": "no proof (cited folklore)",
+     "hypothesis_ledger": "nonprincipality missing",
+     "cross_statement": "Def 2.1 injectivity vs l.73; E(K(betaZ,·))={0^}."
+    },
+    "alternate_readings": [
+     "IP without injectivity: true",
+     "idempotents read as nonprincipal: true"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness: S=(Z,+), p = principal ultrafilter at 0, A={0}; an injective FS set cannot fit in a singleton.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C53",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "(i) PS iff in some $p\\in K(\\beta S)$: Hindman-Strauss Thm 4.40. (ii) thick iff $\\overline A$ contains a left ideal of $\\beta S$, (iii) syndetic iff $\\overline A$ meets every left ideal: HS Thm 4.48, with exactly the paper's Def 2.3 conventions ($Fx\\subseteq A$, $x^{-1}A=\\{y:xy\\in A\\}$). '$L\\subseteq A$' / '$L\\cap A$' must be read with $\\overline A$ (notation). The $p$-lim description of $\\tilde f$ is correct. Sanity on $(\\mathbb Z,\\cdot)$: $\\{0\\}$ is thick, syndetic and PS, $K=\\{\\hat0\\}$, every left ideal contains $\\hat0$ - consistent.",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C53",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "(i) PS iff in some $p\\in K(\\beta S)$: Hindman-Strauss Thm 4.40. (ii) thick iff $\\overline A$ contains a left ideal of $\\beta S$, (iii) syndetic iff $\\overline A$ meets every left ideal: HS Thm 4.48, with exactly the paper's Def 2.3 conventions ($Fx\\subseteq A$, $x^{-1}A=\\{y:xy\\in A\\}$). '$L\\subseteq A$' / '$L\\cap A$' must be read with $\\overline A$ (notation). The $p$-lim description of $\\tilde f$ is correct. Sanity on $(\\mathbb Z,\\cdot)$: $\\{0\\}$ is thick, syndetic and PS, $K=\\{\\hat0\\}$, every left ideal contains $\\hat0$ - consistent.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "Standard characterisations of PS/thick/syndetic via beta S.",
+     "attack": "Checked degenerate (Z,·) with zero: consistent.",
+     "proof_steps": "cited [15]",
+     "hypothesis_ledger": "none",
+     "cross_statement": "Consistent with Def 2.3."
+    },
+    "alternate_readings": [
+     "L ⊆ A read as L ⊆ cl(A)"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "HS Thms 4.40 and 4.48.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C41",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Reading $U\\models\\varphi$ as 'every $A\\in U$ contains a solution' (equivalent to the nonstandard definition of [8] by saturation). Proof: given $A\\in U$ let $C=\\{a\\in A:\\exists y\\in A^m,\\ y_1=a,\\ g(y)=0\\}$. If $C\\notin U$ then $A\\setminus C\\in U$ contains a $g$-solution $y$, whose $y_1\\in C$ by definition - contradiction. So $C\\in U$, and $C$ contains an $f$-solution $x$; $x_1\\in C$ yields $y$ in $A$ with $y_1=x_1$. Hence the lemma holds. Notational only: $f_1$ vs $f$, $\\models$ undefined in the paper, stated for $\\beta\\mathbb N$ but used on $\\beta\\mathbb Z$ (same argument).",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C41",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Reading $U\\models\\varphi$ as 'every $A\\in U$ contains a solution' (equivalent to the nonstandard definition of [8] by saturation). Proof: given $A\\in U$ let $C=\\{a\\in A:\\exists y\\in A^m,\\ y_1=a,\\ g(y)=0\\}$. If $C\\notin U$ then $A\\setminus C\\in U$ contains a $g$-solution $y$, whose $y_1\\in C$ by definition - contradiction. So $C\\in U$, and $C$ contains an $f$-solution $x$; $x_1\\in C$ yields $y$ in $A$ with $y_1=x_1$. Hence the lemma holds. Notational only: $f_1$ vs $f$, $\\models$ undefined in the paper, stated for $\\beta\\mathbb N$ but used on $\\beta\\mathbb Z$ (same argument).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "If every member of U contains a solution of f=0 and every member contains a solution of g=0, then every member contains solutions of both sharing x1=y1.",
+     "attack": "Tried the weak combinatorial reading; the short proof above shows it holds.",
+     "proof_steps": "cited; independent proof given",
+     "hypothesis_ledger": "ultrafilter dichotomy (A or complement) is the key",
+     "cross_statement": "Used in Thm 4.10 with U from a set that is empty on Z (see C33) - not this claim's defect."
+    },
+    "alternate_readings": [
+     "nonstandard (u-equivalent generators) and combinatorial readings coincide"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Set C of first coordinates of g-solutions in A; ultrafilter dichotomy.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C42",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.72,
+   "severity": "minor",
+   "category": "Misapplied result",
+   "exact_quote": "From Theorem 4.8, let p ∈ cl(K(βℤ,+)) ∩ E(K(βℤ, ⊙_{l,k})), and A ∈ p.",
+   "evidence": "Thm 4.10 is stated for every $l\\mid k-1$ and its 'in particular' uses $l=1$; the proof invokes Thm 4.8, whose hypothesis is $l\\neq1$. For $l=\\pm1$ and any $k$ (both satisfy $l\\mid k-1$), $-k/l\\in\\mathbb Z$ is an absorbing element of $(\\mathbb Z,\\odot_{l,k})$ (since $la+k=0$ there). The principal ultrafilter at $-k/l$ is then a two-sided ideal of $(\\beta\\mathbb Z,\\odot_{l,k})$, so $K(\\beta\\mathbb Z,\\odot_{l,k})=\\{\\widehat{-k/l}\\}$; since $cl(K(\\beta\\mathbb Z,+))$ contains no principal ultrafilter, $cl(K(\\beta\\mathbb Z,+))\\cap E(K(\\beta\\mathbb Z,\\odot_{l,k}))=\\emptyset$. Thm 4.8 assumes $l\\neq1$ (and silently also needs $l\\neq-1$: at $n=k$, $n\\odot_{-1,k}A=\\{k\\}$ is not syndetic). Script checks/C43_C46_specialisation.py: `l=1,k=-1: ... absorbing integer element -k/l=1: True`, `l=-1,k=0: ... absorbing 0: True`, `l=2,k=3: ... -3/2: False`. So for $l=\\pm1$ the ultrafilter $p$ of the proof does not exist. The **statement** survives: under the literal PR definition (l. 7) the identity $e=(1-k)/l\\in\\mathbb Z$ gives the trivial monochromatic solution $a=b=c=d=e$ for every $l\\mid k-1$ (script: `trivial sol at e: True` for all tested $(l,k)$); for $|l|\\ge2$ the proof is fine (Thm 4.8(1a) gives a left ideal, which contains minimal idempotents).",
+   "reasoning": "The proof cites Thm 4.8 (which assumes l ≠ 1) for all l ∣ k−1, including its own special case l = 1. For l = ±1 the ultrafilter p ∈ cl K(βℤ,+) ∩ E(K(βℤ,⊙)) does not exist (absorbing element). The statement itself remains true. Rests on C37 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C43_C46_specialisation.py"
+   ],
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.72,
+    "severity": "minor",
+    "category": "Misapplied result",
+    "defect_location": "proof of Thm 4.10 (l. 296), first sentence",
+    "exact_quote": "From Theorem 4.8, let p ∈ cl(K(βℤ,+)) ∩ E(K(βℤ, ⊙_{l,k})), and A ∈ p.",
+    "evidence": "Thm 4.10 is stated for every $l\\mid k-1$ and its 'in particular' uses $l=1$; the proof invokes Thm 4.8, whose hypothesis is $l\\neq1$. For $l=\\pm1$ and any $k$ (both satisfy $l\\mid k-1$), $-k/l\\in\\mathbb Z$ is an absorbing element of $(\\mathbb Z,\\odot_{l,k})$ (since $la+k=0$ there). The principal ultrafilter at $-k/l$ is then a two-sided ideal of $(\\beta\\mathbb Z,\\odot_{l,k})$, so $K(\\beta\\mathbb Z,\\odot_{l,k})=\\{\\widehat{-k/l}\\}$; since $cl(K(\\beta\\mathbb Z,+))$ contains no principal ultrafilter, $cl(K(\\beta\\mathbb Z,+))\\cap E(K(\\beta\\mathbb Z,\\odot_{l,k}))=\\emptyset$. Thm 4.8 assumes $l\\neq1$ (and silently also needs $l\\neq-1$: at $n=k$, $n\\odot_{-1,k}A=\\{k\\}$ is not syndetic). Script checks/C43_C46_specialisation.py: `l=1,k=-1: ... absorbing integer element -k/l=1: True`, `l=-1,k=0: ... absorbing 0: True`, `l=2,k=3: ... -3/2: False`. So for $l=\\pm1$ the ultrafilter $p$ of the proof does not exist. The **statement** survives: under the literal PR definition (l. 7) the identity $e=(1-k)/l\\in\\mathbb Z$ gives the trivial monochromatic solution $a=b=c=d=e$ for every $l\\mid k-1$ (script: `trivial sol at e: True` for all tested $(l,k)$); for $|l|\\ge2$ the proof is fine (Thm 4.8(1a) gives a left ideal, which contains minimal idempotents).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C43_C46_specialisation.py"
+    ],
+    "passes": {
+     "restate": "∀ l,k∈ℤ, l≠0, l|k−1: ∀ finite colouring of ℤ ∃ monochromatic a,b,c,d with a+b=2(c⊙_{l,k}d).",
+     "attack": "Trivially true via a=b=c=d=e (identity). No counterexample to the statement.",
+     "proof_steps": "pick p from Thm 4.8: WRONG for l=±1 (empty set), OK for |l|≥2 | PS⇒3-AP: OK | central⇒z=c⊙d: OK | Thm 4.9 join: OK (stated for βℕ, used on βℤ: GAP, standard)",
+     "hypothesis_ledger": "l|k−1 used for integrality/identity; |l|≥2 needed by the proof but not stated; l≠0 implicit.",
+     "cross_statement": "Thm 4.8 hypothesis l≠1 vs Thm 4.10 'every l' and its l=1 special case: inconsistent."
+    },
+    "alternate_readings": [
+     "Non-trivial PR (distinct variables): for l=±1 still true via the ℕ result transported by a↦la+k, but not by the paper's argument."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Witness a=b=c=d=(1−k)/l for the literal statement; the l=±1 gap is in the proof only.",
+    "new_claim_suggested": null,
+    "claim_id": "C42"
+   }
+  },
+  {
+   "claim_id": "C43",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "minor",
+   "category": "Sign/arithmetic error",
+   "exact_quote": "In particular, for l = 1; k = −1, a + b = 2(cd + c + d) is P.R.",
+   "evidence": "By Def 2.6, $c\\odot_{1,-1}d = cd-(c+d)+\\frac{(-1)^2-(-1)}{1}=cd-c-d+2$, so the specialisation is $a+b=2(cd-c-d+2)$, not $a+b=2(cd+c+d)$. Script: `l=1,k=-1: c odot d = c*d - c - d + 2`; residual `2*odot_{1,-1}-2(cd+c+d) = -4*c - 4*d + 4` (c=d=0: 4 vs 0). The displayed equation corresponds to $k=+1$: `l=1,k=1: c odot d = c*d + c + d`. That equation is still PR (k=1; also trivially a=b=c=d=0), but the stated specialisation is false.",
+   "reasoning": "Lean refutes: c ⊙_{1,−1} d = cd − c − d + 2, not cd + c + d (at a=b=c=d=0 the two equations differ). The equation a+b = 2(cd+c+d) is the case l = 1, k = +1, which the theorem also covers, so the stated PR conclusion survives; the specialisation is wrong. Rests on C42 (error found there).",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C43_C46_specialisation.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.95,
+    "severity": "critical",
+    "category": "Sign/Arithmetic error",
+    "defect_location": "Thm 4.10, 'In particular' clause (l. 294)",
+    "exact_quote": "In particular, for l = 1; k = −1, a + b = 2(cd + c + d) is P.R.",
+    "evidence": "By Def 2.6, $c\\odot_{1,-1}d = cd-(c+d)+\\frac{(-1)^2-(-1)}{1}=cd-c-d+2$, so the specialisation is $a+b=2(cd-c-d+2)$, not $a+b=2(cd+c+d)$. Script: `l=1,k=-1: c odot d = c*d - c - d + 2`; residual `2*odot_{1,-1}-2(cd+c+d) = -4*c - 4*d + 4` (c=d=0: 4 vs 0). The displayed equation corresponds to $k=+1$: `l=1,k=1: c odot d = c*d + c + d`. That equation is still PR (k=1; also trivially a=b=c=d=0), but the stated specialisation is false.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "c=d=0: c ⊙_{1,-1} d = 2 while cd+c+d = 0",
+    "checks": [
+     "checks/C43_C46_specialisation.py"
+    ],
+    "passes": {
+     "restate": "(a+b)/2 = c⊙_{1,−1}d is the equation a+b=2(cd+c+d).",
+     "attack": "Direct expansion refutes.",
+     "proof_steps": "No proof; expansion WRONG (sign of k).",
+     "hypothesis_ledger": "1 | −2 holds.",
+     "cross_statement": "Same slip recurs in Cor 4.12 (C46); l=1 also lies outside Thm 4.8 (C42)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Instantiate c=d=0: 2*(0 - 0 + 2) = 4 ≠ 0 = 2*(0+0+0).",
+    "new_claim_suggested": null,
+    "claim_id": "C43"
+   }
+  },
+  {
+   "claim_id": "C44",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.8,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "From Theorem 3.3, pick p ∈ cl(K(βℤ,+)) ∩ E(K(βℤ, ⊙_{l,k})).",
+   "evidence": "For $l=\\pm1$ and any $k$ (both satisfy $l\\mid k-1$), $-k/l\\in\\mathbb Z$ is an absorbing element of $(\\mathbb Z,\\odot_{l,k})$ (since $la+k=0$ there). The principal ultrafilter at $-k/l$ is then a two-sided ideal of $(\\beta\\mathbb Z,\\odot_{l,k})$, so $K(\\beta\\mathbb Z,\\odot_{l,k})=\\{\\widehat{-k/l}\\}$; since $cl(K(\\beta\\mathbb Z,+))$ contains no principal ultrafilter, $cl(K(\\beta\\mathbb Z,+))\\cap E(K(\\beta\\mathbb Z,\\odot_{l,k}))=\\emptyset$. Thm 4.8 assumes $l\\neq1$ (and silently also needs $l\\neq-1$: at $n=k$, $n\\odot_{-1,k}A=\\{k\\}$ is not syndetic). Script checks/C43_C46_specialisation.py: `l=1,k=-1: ... absorbing integer element -k/l=1: True`, `l=-1,k=0: ... absorbing 0: True`, `l=2,k=3: ... -3/2: False`. Counterexample at $l=-1,k=0$ ($l\\mid k-1=-1$; $a\\odot b=-ab$) — equally $l=1,k=0$, which the paper itself allows in its special cases: central sets of $(\\mathbb Z,\\odot)$ are exactly the sets containing 0. Take $H(z_2,y_1)=z_2$ (every central set contains the solution $z_2=0$) and $G(z_1,x_1,x_2)=z_1-2x_2+x_1$ with $x_1\\ne x_2$ (every additively PS set contains a non-trivial 3-AP; side condition as in Cor 4.12). The joined system forces $z=0$, $x_1=2x_2$, $x_1\\neq x_2$; under the 2-colouring $\\{0\\}\\mid\\mathbb Z\\setminus\\{0\\}$ $z=0$ forces $x_1=x_2=0$, so no monochromatic solution. Script checks/C44_absorbing_counterexample.py: `monochromatic joined solutions in [-60,60]^2: []`. For $|l|\\ge2$ ($-k/l\\notin\\mathbb Z$) theorem and proof are fine. The proof also cites Thm 3.3 (about ⊙_t) where Thm 4.8 is meant.",
+   "reasoning": "Theorem 4.11 fails for l = ±1, where ⊙_{l,k}-central sets are exactly the sets containing the absorbing element; the adversary gives G, H and a 2-colouring with no monochromatic joined solution (l=−1, k=0; same for l=1, k=0). The proof picks p from an empty set (C17). Rests on C17, C37 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": "informal",
+   "missing_hypothesis": "|l| ≥ 2",
+   "deviations": [],
+   "checks": [
+    "checks/C44_absorbing_counterexample.py",
+    "checks/C43_C46_specialisation.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "statement of Thm 4.11 (l. 300) admits l=±1; proof (l. 302), first sentence, picks a non-existent p",
+    "exact_quote": "From Theorem 3.3, pick p ∈ cl(K(βℤ,+)) ∩ E(K(βℤ, ⊙_{l,k})).",
+    "evidence": "For $l=\\pm1$ and any $k$ (both satisfy $l\\mid k-1$), $-k/l\\in\\mathbb Z$ is an absorbing element of $(\\mathbb Z,\\odot_{l,k})$ (since $la+k=0$ there). The principal ultrafilter at $-k/l$ is then a two-sided ideal of $(\\beta\\mathbb Z,\\odot_{l,k})$, so $K(\\beta\\mathbb Z,\\odot_{l,k})=\\{\\widehat{-k/l}\\}$; since $cl(K(\\beta\\mathbb Z,+))$ contains no principal ultrafilter, $cl(K(\\beta\\mathbb Z,+))\\cap E(K(\\beta\\mathbb Z,\\odot_{l,k}))=\\emptyset$. Thm 4.8 assumes $l\\neq1$ (and silently also needs $l\\neq-1$: at $n=k$, $n\\odot_{-1,k}A=\\{k\\}$ is not syndetic). Script checks/C43_C46_specialisation.py: `l=1,k=-1: ... absorbing integer element -k/l=1: True`, `l=-1,k=0: ... absorbing 0: True`, `l=2,k=3: ... -3/2: False`. Counterexample at $l=-1,k=0$ ($l\\mid k-1=-1$; $a\\odot b=-ab$) — equally $l=1,k=0$, which the paper itself allows in its special cases: central sets of $(\\mathbb Z,\\odot)$ are exactly the sets containing 0. Take $H(z_2,y_1)=z_2$ (every central set contains the solution $z_2=0$) and $G(z_1,x_1,x_2)=z_1-2x_2+x_1$ with $x_1\\ne x_2$ (every additively PS set contains a non-trivial 3-AP; side condition as in Cor 4.12). The joined system forces $z=0$, $x_1=2x_2$, $x_1\\neq x_2$; under the 2-colouring $\\{0\\}\\mid\\mathbb Z\\setminus\\{0\\}$ $z=0$ forces $x_1=x_2=0$, so no monochromatic solution. Script checks/C44_absorbing_counterexample.py: `monochromatic joined solutions in [-60,60]^2: []`. For $|l|\\ge2$ ($-k/l\\notin\\mathbb Z$) theorem and proof are fine. The proof also cites Thm 3.3 (about ⊙_t) where Thm 4.8 is meant.",
+    "missing_hypothesis": "|l| ≥ 2 (equivalently l ∤ k, i.e. (ℤ,⊙_{l,k}) has no absorbing element)",
+    "stated_elsewhere": "l ≠ 1 appears only as a hypothesis of Thm 4.8 / §4.2 (l. 234-236); l ≠ −1 nowhere; §4.3 explicitly uses l = 1.",
+    "counterexample": "l=-1,k=0; H(z2,y1)=z2; G=z1-2x2+x1 with x1≠x2; colouring {0} | Z\\{0}",
+    "checks": [
+     "checks/C44_absorbing_counterexample.py",
+     "checks/C43_C46_specialisation.py"
+    ],
+    "passes": {
+     "restate": "l|k−1; if every +PS set contains a G-solution and every ⊙-central set an H-solution then G(z,x)=0 ∧ H(z,y)=0 is PR.",
+     "attack": "Absorbing element for l=±1 makes ⊙-central = 'contains −k/l', so the H-hypothesis is almost vacuous; explicit counterexample.",
+     "proof_steps": "pick p: WRONG for l=±1, OK |l|≥2 | members PS ⇒ G: OK | p∈E(K(⊙)) ⇒ H: OK | Thm 4.9 join: OK",
+     "hypothesis_ledger": "l|k−1 used for left-ideal property; |l|≥2 used but not stated.",
+     "cross_statement": "Thm 4.8 needs l≠1; Thm 4.11 states no such restriction; Cor 4.12 special case uses l=1."
+    },
+    "alternate_readings": [
+     "If 'central' is meant in βℤ\\ℤ or ℤ minus the absorbing element, l=±1 is repairable via the ℕ theory; the paper does not say so."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refutation needs ultrafilter API; otherwise prove the |l|≥2 version and record the missing hypothesis.",
+    "new_claim_suggested": null,
+    "claim_id": "C44"
+   }
+  },
+  {
+   "claim_id": "C45",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "For rational/integer-valued P with P(0)=0 and |l|≥2 the route C47 + Thm 4.11 is valid. For l=±1 the proof inherits C44's defect (no such p), but the conclusion still holds by transporting the ℕ result (cl K(βℕ,+)∩E(K(βℕ,·))≠∅; members contain {a,a+d,a+P(d)} and {c,e,ce}, joined by Thm 4.9) via a↦la+k. The proof writes ⊕_{l,k} for ⊙_{l,k} (typo). Real coefficients (P(d)=√2·d) would force y=x, but the paper's class P (l. 214) has rational coefficients, so not a finding.",
+   "reasoning": "Adversarial review found no defect in the statement. Conclusion survives by transport from ℕ; the proof via Thm 4.11 breaks for l = ±1 (C44). Rests on C44 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.62,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "For rational/integer-valued P with P(0)=0 and |l|≥2 the route C47 + Thm 4.11 is valid. For l=±1 the proof inherits C44's defect (no such p), but the conclusion still holds by transporting the ℕ result (cl K(βℕ,+)∩E(K(βℕ,·))≠∅; members contain {a,a+d,a+P(d)} and {c,e,ce}, joined by Thm 4.9) via a↦la+k. The proof writes ⊕_{l,k} for ⊙_{l,k} (typo). Real coefficients (P(d)=√2·d) would force y=x, but the paper's class P (l. 214) has rational coefficients, so not a finding.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "∀ l|k−1, P∈ℚ[X], P(0)=0: ∀ finite colouring ∃ monochromatic x≠y, z, w with x+P(y−x)=z⊙_{l,k}w.",
+     "attack": "Real-coefficient reading fails; l=±1 proof route fails but conclusion survives.",
+     "proof_steps": "C47: OK | Thm 4.11: OK for |l|≥2, WRONG for l=±1 (see C44)",
+     "hypothesis_ledger": "P(0)=0 used so d≠0 pattern yields x≠y; coefficient ring implicit.",
+     "cross_statement": "Defect sits in C44; special case C46 wrong."
+    },
+    "alternate_readings": [
+     "P real-coefficient: false.",
+     "P rational / integer-valued: true."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Needs polynomial vdW for PS sets plus ultrafilter join; not elementary.",
+    "new_claim_suggested": null,
+    "claim_id": "C45"
+   }
+  },
+  {
+   "claim_id": "C46",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "minor",
+   "category": "Sign/arithmetic error",
+   "exact_quote": "In particular for l = 1; k = −1, x + P(y − x) = z + w + zw (x ≠ y) is P.R.",
+   "evidence": "$z\\odot_{1,-1}w = zw-z-w+2\\neq z+w+zw$. Script: `C46 residual odot_{1,-1}-(z+w+zw) = -2*w - 2*z + 2  at z=w=0: 2 vs 0`. $z+w+zw$ is $\\odot_{1,1}$ (k=+1), which is the abstract's headline equation; so the headline result is not the k=−1 case of Cor 4.12 as claimed, but the k=+1 case, which in addition has l=1 outside Thm 4.8 (see C44).",
+   "reasoning": "Lean refutes z ⊙_{1,−1} w = z + w + zw (z=w=0: 2 ≠ 0). The headline equation of the abstract corresponds to l = 1, k = +1, not k = −1. The PR conclusion for z + w + zw is still covered by k = 1.",
+   "channels": [
+    "adversary",
+    "lean"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C43_C46_specialisation.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.95,
+    "severity": "critical",
+    "category": "Sign/Arithmetic error",
+    "defect_location": "Cor 4.12, 'In particular' line (l. 307)",
+    "exact_quote": "In particular for l = 1; k = −1, x + P(y − x) = z + w + zw (x ≠ y) is P.R.",
+    "evidence": "$z\\odot_{1,-1}w = zw-z-w+2\\neq z+w+zw$. Script: `C46 residual odot_{1,-1}-(z+w+zw) = -2*w - 2*z + 2  at z=w=0: 2 vs 0`. $z+w+zw$ is $\\odot_{1,1}$ (k=+1), which is the abstract's headline equation; so the headline result is not the k=−1 case of Cor 4.12 as claimed, but the k=+1 case, which in addition has l=1 outside Thm 4.8 (see C44).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "z=w=0: z ⊙_{1,-1} w = 2 while z+w+zw = 0",
+    "checks": [
+     "checks/C43_C46_specialisation.py"
+    ],
+    "passes": {
+     "restate": "z⊙_{1,−1}w = z+w+zw.",
+     "attack": "Expansion refutes.",
+     "proof_steps": "No proof; WRONG.",
+     "hypothesis_ledger": "1 | −2 holds.",
+     "cross_statement": "Same slip as C43."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "z=w=0 gives 2 ≠ 0 by norm_num.",
+    "new_claim_suggested": null,
+    "claim_id": "C46"
+   }
+  },
+  {
+   "claim_id": "C47",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Additively PS subsets of ℤ have positive upper Banach density; Bergelson–Leibman (polynomials d and P(d), zero constant term, integer-valued) gives a and d≠0 with {a,a+d,a+P(d)}⊆A. For rational non-integer-valued P restrict d to Mℤ. Then x=a, y=a+d≠x, z=a+P(d) solve z=x+P(y−x). The statement omits d≠0, but the cited theorem supplies it.",
+   "reasoning": "Adversarial review found no defect in the statement.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Additively PS subsets of ℤ have positive upper Banach density; Bergelson–Leibman (polynomials d and P(d), zero constant term, integer-valued) gives a and d≠0 with {a,a+d,a+P(d)}⊆A. For rational non-integer-valued P restrict d to Mℤ. Then x=a, y=a+d≠x, z=a+P(d) solve z=x+P(y−x). The statement omits d≠0, but the cited theorem supplies it.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "∀ PS A⊆ℤ ∃ a, d≠0: a, a+d, a+P(d) ∈ A.",
+     "attack": "Real-coefficient reading fails; rational reading OK.",
+     "proof_steps": "Cited theorem; OK.",
+     "hypothesis_ledger": "P(0)=0 essential.",
+     "cross_statement": "Consistent with the class P of l. 214."
+    },
+    "alternate_readings": [
+     "d=0 allowed: trivial.",
+     "P real: false."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Deep cited theorem (Bergelson–Leibman); not in Mathlib.",
+    "new_claim_suggested": null,
+    "claim_id": "C47"
+   }
+  },
+  {
+   "claim_id": "C48",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.7,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "P(z)=z^n with n≥1 has P(0)=0. x+(y−x)^n=z+w+zw is the k=+1 (not k=−1, see C46) instance; since z+w+zw=(z+1)(w+1)−1, shifting by 1 makes it X+(Y−X)^n=ZW, PR on ℕ by the cl K(βℕ,+)∩E(K(βℕ,·)) argument. The equation is true; its stated derivation inherits C46's wrong parameter and C44's l=1 gap.",
+   "reasoning": "Adversarial review found no defect in the statement. Its derivation inherits the wrong parameter of C46 (valid as the k = +1 case). Rests on C46 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.7,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "P(z)=z^n with n≥1 has P(0)=0. x+(y−x)^n=z+w+zw is the k=+1 (not k=−1, see C46) instance; since z+w+zw=(z+1)(w+1)−1, shifting by 1 makes it X+(Y−X)^n=ZW, PR on ℕ by the cl K(βℕ,+)∩E(K(βℕ,·)) argument. The equation is true; its stated derivation inherits C46's wrong parameter and C44's l=1 gap.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "∀ n∈ℕ, x+(y−x)^n=z+w+zw with x≠y is PR over ℤ.",
+     "attack": "No counterexample; reduces to the ℕ result.",
+     "proof_steps": "From C46 (WRONG specialisation); conclusion survives via k=1.",
+     "hypothesis_ledger": "n≥1 needed for P(0)=0.",
+     "cross_statement": "Depends on C46/C44 defects."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Ultrafilter-level result; no finite route.",
+    "new_claim_suggested": null,
+    "claim_id": "C48"
+   }
+  },
+  {
+   "claim_id": "C49",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": false,
+   "confidence": null,
+   "severity": null,
+   "category": "Undefined notation",
+   "exact_quote": null,
+   "evidence": "Statement under-specified: ⊕_{l,k} is never defined (only ⊕_t and ⊙_{l,k}), l,k unquantified, x,y not listed variables, no x≠y side condition. Reading ⊕_{l,k} as ⊙_{l,k} (as in the typo in Cor 4.12's proof) with l|k−1, all variables equal to the identity e=(1−k)/l give a trivial monochromatic solution (x=y, P_i(0)=0, e⊙…⊙e=e), so the literal statement holds. With an intended x≠y the proof route (polynomial vdW for {a,a+d,a+P_i(d)} jointly; join via Thm 4.11) is valid for |l|≥2 and inherits C44's l=±1 defect. No specific defect beyond under-specification.",
+   "reasoning": "⊕_{l,k} is never defined, x and y are not among the system's variables, l and k are unquantified; the claim cannot be stated faithfully. Rests on C44 (error found there).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.55,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Statement under-specified: ⊕_{l,k} is never defined (only ⊕_t and ⊙_{l,k}), l,k unquantified, x,y not listed variables, no x≠y side condition. Reading ⊕_{l,k} as ⊙_{l,k} (as in the typo in Cor 4.12's proof) with l|k−1, all variables equal to the identity e=(1−k)/l give a trivial monochromatic solution (x=y, P_i(0)=0, e⊙…⊙e=e), so the literal statement holds. With an intended x≠y the proof route (polynomial vdW for {a,a+d,a+P_i(d)} jointly; join via Thm 4.11) is valid for |l|≥2 and inherits C44's l=±1 defect. No specific defect beyond under-specification.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "For l|k−1, P_i(0)=0: system x_i−P_i(y−x)=y_1⊙…⊙y_n (i≤m) PR.",
+     "attack": "Trivial solution at identity.",
+     "proof_steps": "PS ⇒ system with z_1: OK | central ⇒ z_2 product: OK | Thm 4.11: OK |l|≥2, WRONG l=±1",
+     "hypothesis_ledger": "l,k hypothesis missing from statement.",
+     "cross_statement": "⊕_{l,k} undefined; cf. ⊕_t (l. 137)."
+    },
+    "alternate_readings": [
+     "⊕_{l,k}=⊙_{l,k}: true (trivially; nontrivially for |l|≥2).",
+     "⊕ as an additive shift: trivially true."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Under-specified; trivial witness at the identity under the ⊙ reading.",
+    "new_claim_suggested": null,
+    "claim_id": "C49"
+   }
+  }
+ ],
+ "verdict": "CRITICAL_ERRORS",
+ "verdict_confidence": 0.9,
+ "summary": "53 claims inventoried; 26 formalised in Lean with independently audited statements. The recurring defect: the paper transfers results about (ℕ,·) to (ℤ,·) and (ℤ,⊙_t) without excluding the absorbing element (0, resp. t; for ⊙_{l,k} with l = −1, k). Consequences: Theorem 3.5 is false (Lean: {t} is ⊙_t-syndetic, not additively PS); the key step of Theorem 3.3 is false (Lean: n = t ∈ ℤ*), and Theorem 3.3 itself fails since K(βℤ,⊙_t) = {e_t}; the cited cl K(βℤ,+) ∩ K(βℤ,·) ≠ ∅ is false on ℤ; Theorem 4.2 fails; Theorem 4.8(1),(2) fail at l = −1 and 4.8(1)(b) fails outright; Theorem 4.11's proof picks an ultrafilter from an empty set for l = ±1. Also: (ℤ,⊙_{l,k}) is not a group (Lean); the l = 1, k = −1 specialisations in Thm 4.10 and Cor 4.12 (and the abstract) are sign errors (Lean; correct parameter k = +1); Def 2.4's display is wrong (Lean); the l. 106 integrality criterion is wrong for fixed n (Lean). Lean proved the algebraic identities (ring isomorphism h, closed form of ⊙_{l,k}, integrality for n = 2, n ⊙_t x formula), Thm 3.1(1),(2) and Thm 3.2 in their elementwise form. Ultrafilter-level claims were reviewed informally only."
+}

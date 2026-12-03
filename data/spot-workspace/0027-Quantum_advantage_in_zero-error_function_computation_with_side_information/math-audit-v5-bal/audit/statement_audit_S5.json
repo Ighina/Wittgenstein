@@ -1,0 +1,28 @@
+{"audits": [{
+  "claim_id": "C47",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For all n d : Nat, every simple graph G on Fin n, every family u : Fin n -> C^d (EuclideanSpace) and every c in C^d: if every u i has norm 1, distinct non-adjacent vertices get orthogonal vectors (inner (u i) (u j) = 0), ||c|| = 1, and inner c (u i) != 0 for every i, then for all i != j: -(1 - <u_i,u_j>/(<c,u_i><c,u_j>)) = <c - <c,u_i>^{-1} u_i, c - <c,u_j>^{-1} u_j>, where <x,y> is Mathlib's inner product (conjugate-linear in x, i.e. x^dagger y). No other definitions are involved.",
+  "binders": [
+    {"binder": "n d : Nat", "bin": "TYPING", "citation": "l. 457 (vertices [n]); l. 138 (C^m, m >= 1); d = 0 is excluded by ||c|| = 1"},
+    {"binder": "G : SimpleGraph (Fin n)", "bin": "SOURCE", "citation": "l. 457"},
+    {"binder": "u : Fin n -> EuclideanSpace C (Fin d), c", "bin": "TYPING", "citation": "l. 455 (c, phi); l. 152 (complex vectors)"},
+    {"binder": "forall i, ||u i|| = 1", "bin": "STANDING", "citation": "Definition 4, l. 138"},
+    {"binder": "forall i j, i != j -> not G.Adj i j -> <u i, u j> = 0", "bin": "STANDING", "citation": "Definition 4, l. 138 (non-adjacent vertices orthogonal)"},
+    {"binder": "||c|| = 1", "bin": "STANDING", "citation": "l. 158 (unit-norm handle)"},
+    {"binder": "forall i, <c, u i> != 0", "bin": "TYPING", "citation": "needed for the divisions in l. 462/464; implied by optimality (finite max of 1/|<c,phi(i)>|^2, l. 156)"},
+    {"binder": "dropped: (c, phi) optimal for theta_C(G)", "bin": "DECLARED", "citation": "l. 455; docstring declares the generalisation. It makes the claim harder, not easier; truth-equivalent because optimality is invariant under phases u_i -> e^{i t_i} u_i (e.g. K_2 with u_1 = e^{it} c, u_2 = c is optimal)"},
+    {"binder": "i j, i != j", "bin": "SOURCE", "citation": "l. 462"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 3, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["optimality of (c, phi) for theta_C(G) (l. 455) - declared and truth-equivalent, see binders"],
+  "deviations": ["Generalised from the optimal pair to every orthogonal representation and handle with <c,u_i> != 0 (declared in docstring)."],
+  "convention_risks": ["division by <c,u_i>: zero excluded by hypothesis, so Lean's x/0 = 0 never fires", "inner C x y is conjugate-linear in x, matching <v,u> := v^dagger u (l. 152); u_i/<c,u_i> encoded as <c,u_i>^{-1} • u_i, correct"],
+  "nonvacuity_witness": "n = 2, d = 1, G = complete graph, u 0 = u 1 = c = (1): all hypotheses hold",
+  "underspecified_source": false,
+  "first_mismatch": "The claim record spans lines 461-469 (restatement: A Hermitian, -a_ij = (c - u_i/<c,u_i>)^dagger(c - u_j/<c,u_j>), theta_C(G) - a_ii identity, and theta_C(G) I - A Hermitian PSD), but the Lean statement only asserts the off-diagonal identity of step 8. The diagonal identity (l. 466-467), Hermiticity of A, and the PSD / largest-eigenvalue conclusion (l. 469) are dropped.",
+  "suggested_fix": "Add a real parameter theta with hypothesis (forall i, 1/||<c,u i>||^2 <= theta) (the property of theta_C(G) at an optimal pair), define A : Matrix (Fin n) (Fin n) C := fun i j => if i = j then 1 else 1 - <u i,u j>/(<c,u i><c,u j>), and conclude A.IsHermitian ∧ (forall i j, i != j -> -A i j = <c - <c,u i>^{-1} • u i, c - <c,u j>^{-1} • u j>) ∧ (forall i, (theta:C) - A i i = <c - <c,u i>^{-1} • u i, c - <c,u i>^{-1} • u i> + (theta - 1/||<c,u i>||^2)) ∧ ((theta:C) • 1 - A).PosSemidef. Alternatively split the record so C47 is only the l. 464 identity.",
+  "rationale": "The off-diagonal identity is translated faithfully (correct conjugation convention, a declared and truth-equivalent generalisation from optimal pairs), but it is only one of the four assertions in the claim record's statement lines 461-469, so the scope is a weakened conclusion.",
+  "reviewer": "subagent"
+}]}

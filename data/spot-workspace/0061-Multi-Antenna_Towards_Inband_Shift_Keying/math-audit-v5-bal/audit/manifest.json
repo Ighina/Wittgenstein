@@ -1,0 +1,691 @@
+{
+  "schema_version": 1,
+  "claims": {
+    "C02": {
+      "claim_id": "C02",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C02.lean",
+      "statement_sha256": "ab050b44e9e06f6af4c4e2ba4fd10e16095fbab348f15831bd67a851f7120079",
+      "export": "PaperAudit.C02.claim",
+      "supporting_definitions": [],
+      "statement_audit": {
+        "claim_id": "C02",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "The real function snr |-> log_2(1+snr) / (snr / ln 2) tends to 1 as snr -> 0 from the right (filter nhdsWithin 0 (Ioi 0)). No hypotheses, no supporting definitions.",
+        "binders": [
+          {
+            "binder": "snr : R (bound by the lambda, ranging over the punctured right neighbourhood of 0)",
+            "bin": "SOURCE",
+            "citation": "l. 31 (SNR << 1, SNR a positive linear ratio, l. 27)"
+          },
+          {
+            "binder": "reading of '≈' as asymptotic equivalence (ratio -> 1) as SNR -> 0+",
+            "bin": "DECLARED",
+            "citation": "docstring; assumptions.md I2; l. 31-34"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 0,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "'R ≈ SNR/ln 2 for SNR << 1' formalised as lim_{SNR->0+} log2(1+SNR)/(SNR/ln 2) = 1 (first-order asymptotic equivalence), which is the standard precise meaning of the linear approximation."
+        ],
+        "convention_risks": [
+          "division by snr: snr = 0 excluded by the nhdsWithin (Ioi 0) filter",
+          "Real.log 2 > 0 so no x/0 junk",
+          "Real.logb 2 (1+snr) = log(1+snr)/log 2, 1+snr > 0 near 0+"
+        ],
+        "nonvacuity_witness": "no hypotheses; the filter nhdsWithin 0 (Ioi 0) is non-trivial (NeBot)",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (2) is a low-SNR linearisation of eq. (1); the ratio limit along SNR -> 0+ is exactly the claimed asymptotic equivalence with the paper's constant 1/ln 2, and the reading is declared.",
+        "reviewer": "subagent",
+        "statement_sha256": "ab050b44e9e06f6af4c4e2ba4fd10e16095fbab348f15831bd67a851f7120079"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 197.8,
+        "compiler_feedback": "'PaperAudit.C02.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "20840379c7b34d2cb24a834f1bf82122885b44cd2a9797931478fa42fa526343"
+    },
+    "C06": {
+      "claim_id": "C06",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C06.lean",
+      "statement_sha256": "938d614c37ff6ad7497479b49d33adc55b37167f9a69f1a212a5eae413dc84bd",
+      "export": "PaperAudit.C06.claim",
+      "supporting_definitions": [
+        "precode"
+      ],
+      "statement_audit": {
+        "claim_id": "C06",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Define precode b i := b(i+1) XOR b(i) for a bit stream b : N -> Bool. Claim: for every b and start s, if b i = true for all i with s <= i < s+148 (a block of 148 one-bits), then precode b i = false for every i with s <= i < s+147 (147 consecutive zero-symbols).",
+        "binders": [
+          {
+            "binder": "b : ℕ → Bool",
+            "bin": "TYPING",
+            "citation": "l. 39 (bit sequence; true = logical 1)"
+          },
+          {
+            "binder": "s : ℕ (block start)",
+            "bin": "TYPING",
+            "citation": "l. 39 (position of the 148-bit block within the stream)"
+          },
+          {
+            "binder": "∀ i, s ≤ i → i < s + 148 → b i = true",
+            "bin": "SOURCE",
+            "citation": "l. 39 ('a sequence of 148 1-bits')"
+          },
+          {
+            "binder": "def precode b i := xor (b (i+1)) (b i)",
+            "bin": "DECLARED",
+            "citation": "l. 39 'GSM uses differential precoding'; docstring; assumptions.md I1 (GSM d_i = b_i XOR b_{i-1})"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Differential precoding rule d_i = b_i XOR b_{i-1} supplied from the GSM convention (not written in the paper)."
+        ],
+        "convention_risks": [
+          "Indexing: symbol i uses bits i and i+1; the 147 symbols s..s+146 are exactly those with both inputs in the block, matching 'at least 147'",
+          "true = logical 1, false = 0-symbol"
+        ],
+        "nonvacuity_witness": "b = fun _ => true, s = 0",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The statement asserts exactly that the 147 internal precoded symbols of a 148-one block are zeros, which is the paper's 'at least 147 0-symbols'; the only addition is the declared GSM XOR precoding rule.",
+        "reviewer": "subagent",
+        "statement_sha256": "938d614c37ff6ad7497479b49d33adc55b37167f9a69f1a212a5eae413dc84bd"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 162.5,
+        "compiler_feedback": "'PaperAudit.C06.proved' depends on axioms: [propext, Quot.sound]"
+      },
+      "proof_sha256": "1a7c1fec51477e6147f71679337c9979bd982dccd25182d7d1e48c5eb6c60aef"
+    },
+    "C08": {
+      "claim_id": "C08",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C08.lean",
+      "statement_sha256": "3b4e2474e8d03fd977fa0544dca9006cf4a043459edc620f1f64ec46df18b752",
+      "export": "PaperAudit.C08.claim",
+      "supporting_definitions": [
+        "precode"
+      ],
+      "statement_audit": {
+        "claim_id": "C08",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "precode b i := b(i+1) XOR b(i). Claim: for every bit stream b, starting bit c and start s, if for all i in [s, s+148) b i = c XOR [(i-s) mod 2 = 1] (an alternating block of length 148, 1010... for c = true, 0101... for c = false), then precode b i = true for all i in [s, s+147).",
+        "binders": [
+          {
+            "binder": "b : ℕ → Bool",
+            "bin": "TYPING",
+            "citation": "l. 45"
+          },
+          {
+            "binder": "c : Bool (selects codeword 1010… or 0101…)",
+            "bin": "SOURCE",
+            "citation": "l. 45 (R_l = {1010…, 0101…})"
+          },
+          {
+            "binder": "s : ℕ",
+            "bin": "TYPING",
+            "citation": "l. 45 (block position)"
+          },
+          {
+            "binder": "∀ i, s ≤ i → i < s + 148 → b i = xor c (decide ((i - s) % 2 = 1))",
+            "bin": "SOURCE",
+            "citation": "l. 45 (codeword of R_l); length 148 from l. 39"
+          },
+          {
+            "binder": "block length 148",
+            "bin": "DECLARED",
+            "citation": "docstring; l. 39 (148-bit burst), implied by 'at least 147'"
+          },
+          {
+            "binder": "def precode b i := xor (b (i+1)) (b i)",
+            "bin": "DECLARED",
+            "citation": "assumptions.md I1; l. 39/45"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Differential precoding rule XOR of consecutive bits (GSM convention).",
+          "Codeword length 148 taken from l. 39."
+        ],
+        "convention_risks": [
+          "(i - s) is natural-number subtraction, safe because s <= i is assumed",
+          "c = true gives position 0 = 1 (1010…), c = false gives 0101…"
+        ],
+        "nonvacuity_witness": "c = true, s = 0, b i = decide (i % 2 = 0)",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Both R_l codewords are covered and the conclusion is exactly 147 consecutive 1-symbols after precoding; deviations are the declared, benign precoding rule and block length.",
+        "reviewer": "subagent",
+        "statement_sha256": "3b4e2474e8d03fd977fa0544dca9006cf4a043459edc620f1f64ec46df18b752"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 162.8,
+        "compiler_feedback": "'PaperAudit.C08.proved' depends on axioms: [propext, Quot.sound]"
+      },
+      "proof_sha256": "b1ffc5863965371d30a4518e7b74d3e57a288fe3128e4002da2913bf0d34e3a5"
+    },
+    "C09": {
+      "claim_id": "C09",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C09.lean",
+      "statement_sha256": "5fc8ebc33297e7c5cc298a8ab632cfbc9d13ca583d485bd8d388f0f18889e6a7",
+      "export": "PaperAudit.C09.claim",
+      "supporting_definitions": [
+        "precode",
+        "phi",
+        "alt"
+      ],
+      "statement_audit": {
+        "claim_id": "C09",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "precode b i := b(i+1) XOR b(i); phi false = π/2, phi true = -π/2; alt c j := c XOR [j mod 2 = 1]. Claim: for every bit stream b, every c : Bool and every index i, phi(precode (b XOR alt c) i) = -phi(precode b i), i.e. the modulator input of the R_l-type word b XOR alt c under mapping φ equals the modulator input of b under −φ.",
+        "binders": [
+          {
+            "binder": "b : ℕ → Bool (any stream, in particular any R_u codeword)",
+            "bin": "SOURCE",
+            "citation": "l. 51 (code R_u) — generalised to all streams, a strengthening of the conclusion"
+          },
+          {
+            "binder": "c : Bool (which alternating pattern)",
+            "bin": "SOURCE",
+            "citation": "l. 45 (R_l = {1010…, 0101…})"
+          },
+          {
+            "binder": "i : ℕ",
+            "bin": "TYPING",
+            "citation": "symbol index"
+          },
+          {
+            "binder": "def phi (false ↦ π/2, true ↦ −π/2)",
+            "bin": "SOURCE",
+            "citation": "eq. (3), l. 52-56; l. 45"
+          },
+          {
+            "binder": "def alt; R_l = R_u XOR alternating pattern",
+            "bin": "TYPING",
+            "citation": "l. 45 (1010… = 0000… XOR 1010…, etc.)"
+          },
+          {
+            "binder": "def precode := XOR of consecutive bits",
+            "bin": "DECLARED",
+            "citation": "assumptions.md I1; docstring"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 3,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Precoding rule from GSM convention.",
+          "Quantified over every bit stream rather than only the two R_u codewords (stronger; specialises to the paper's case)."
+        ],
+        "convention_risks": [
+          "Infinite streams: the statement holds at every index, so in particular on the finite codeword window",
+          "'same result' interpreted as equal modulator-input (phase-shift) sequences, matching 'the two codes just differ in the sign of the symbols fed into the modulator' (l. 58)"
+        ],
+        "nonvacuity_witness": "no hypotheses; e.g. b = fun _ => false, c = true, i = 0",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Lean states that R_l under φ and R_u under −φ feed identical symbols to the modulator, for both pairings and all streams; this is the paper's equivalence with only the declared precoding rule added.",
+        "reviewer": "subagent",
+        "statement_sha256": "5fc8ebc33297e7c5cc298a8ab632cfbc9d13ca583d485bd8d388f0f18889e6a7"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 237.1,
+        "compiler_feedback": "'PaperAudit.C09.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "3cccc8a10fd1b25564fbc33da90c6b80d5a098b44d12f1fef89c7ba744ac22e1"
+    },
+    "C10": {
+      "claim_id": "C10",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C10.lean",
+      "statement_sha256": "e4de7208abab1ed9ed375bb9d569ef39d9f5bc3fb2c0d1c78dce026a8df14d64",
+      "export": "PaperAudit.C10.claim",
+      "supporting_definitions": [
+        "phi"
+      ],
+      "statement_audit": {
+        "claim_id": "C10",
+        "verdict": "FAITHFUL",
+        "scope": "FULL_CLAIM",
+        "back_translation": "With phi false = π/2 and phi true = −π/2: phi false − π/2 = 0 and phi true − π/2 = −π.",
+        "binders": [
+          {
+            "binder": "def phi : Bool → ℝ (false ↦ π/2, true ↦ −π/2)",
+            "bin": "SOURCE",
+            "citation": "eq. (3), l. 52-56"
+          },
+          {
+            "binder": "encoding s = 0 ↦ false, s = 1 ↦ true",
+            "bin": "TYPING",
+            "citation": "l. 54-55"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 1,
+          "DECLARED": 0,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [],
+        "convention_risks": [
+          "none: pure real arithmetic with Real.pi"
+        ],
+        "nonvacuity_witness": "no hypotheses",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Exactly the two case values of φ_u(s) = φ(s) − π/2 displayed at l. 62-65, with φ as in eq. (3).",
+        "reviewer": "subagent",
+        "statement_sha256": "e4de7208abab1ed9ed375bb9d569ef39d9f5bc3fb2c0d1c78dce026a8df14d64"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 157.6,
+        "compiler_feedback": "'PaperAudit.C10.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "0d23da829011dff4c4ef5bccc7c6d17f8d5365b877cddd5f11cd96ed43d7d330"
+    },
+    "C11": {
+      "claim_id": "C11",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C11.lean",
+      "statement_sha256": "87a58a1b71d82676780ab6457e8903f7bae7cc907577651e6e1c38f111ff1b51",
+      "export": "PaperAudit.C11.claim",
+      "supporting_definitions": [
+        "phi"
+      ],
+      "statement_audit": {
+        "claim_id": "C11",
+        "verdict": "FAITHFUL",
+        "scope": "FULL_CLAIM",
+        "back_translation": "With phi false = π/2 and phi true = −π/2: π/2 − phi false = 0 and π/2 − phi true = π.",
+        "binders": [
+          {
+            "binder": "def phi : Bool → ℝ (false ↦ π/2, true ↦ −π/2)",
+            "bin": "SOURCE",
+            "citation": "eq. (3), l. 52-56"
+          },
+          {
+            "binder": "encoding s = 0 ↦ false, s = 1 ↦ true",
+            "bin": "TYPING",
+            "citation": "l. 69-70"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 1,
+          "DECLARED": 0,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [],
+        "convention_risks": [
+          "none: pure real arithmetic with Real.pi"
+        ],
+        "nonvacuity_witness": "no hypotheses",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Exactly the two case values of φ_l(s) = π/2 − φ(s) displayed in eq. (4), l. 68-71.",
+        "reviewer": "subagent",
+        "statement_sha256": "87a58a1b71d82676780ab6457e8903f7bae7cc907577651e6e1c38f111ff1b51"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 160.9,
+        "compiler_feedback": "'PaperAudit.C11.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "a0b8214401892941085c896d2d6359ac791543935e98c1e322998fda2694011a"
+    },
+    "C17": {
+      "claim_id": "C17",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C17.lean",
+      "statement_sha256": "8fda9be7cdd3a6776743e3fda0d7b01642cd5356675cc1b0701bce78dcfa8c54",
+      "export": "PaperAudit.C17.claim",
+      "supporting_definitions": [],
+      "statement_audit": {
+        "claim_id": "C17",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every natural M > 0: (i) for all k, l in Fin M there exist j in Fin M and an integer n with 2πl/M − 2πk/M = 2πj/M + 2πn (every difference of two M-PSK phases is congruent mod 2π to an element of P = {2πj/M}); (ii) for all k, j in Fin M there exist l in Fin M and an integer n with the same equation (every element of P is attained from any starting phase k); (iii) for every k, 2πk/M − 2πk/M = 0 (repeated symbol gives zero shift).",
+        "binders": [
+          {
+            "binder": "M : ℕ",
+            "bin": "SOURCE",
+            "citation": "l. 103 (M points)"
+          },
+          {
+            "binder": "0 < M",
+            "bin": "TYPING",
+            "citation": "l. 103 (a constellation with M points needs M >= 1); declared in docstring"
+          },
+          {
+            "binder": "constellation phases 2πk/M, k : Fin M (zero offset)",
+            "bin": "DECLARED",
+            "citation": "l. 103 'regular PSK'; docstring Translation. Offset θ0 is WLOG since only differences appear"
+          },
+          {
+            "binder": "phase shift = difference of consecutive constellation phases, compared mod 2π (∃ n : ℤ)",
+            "bin": "DECLARED",
+            "citation": "l. 103 'differential precoding converts phases into phase shifts'; assumptions.md I5; docstring"
+          },
+          {
+            "binder": "k, l, j : Fin M",
+            "bin": "TYPING",
+            "citation": "l. 106 index range 0..M−1"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "'mapped onto' made precise as into + onto modulo 2π.",
+          "Regular PSK taken with zero phase offset; the conclusion involves only differences, so any offset cancels.",
+          "Part (iii) is a ring identity, mirroring the paper's (trivial) sentence l. 109."
+        ],
+        "convention_risks": [
+          "division by M: M = 0 excluded by 0 < M",
+          "(k : ℝ) for k : Fin M elaborates through Fin.val then Nat.cast, values 0..M−1 as in the paper"
+        ],
+        "nonvacuity_witness": "M = 4 (QPSK)",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Lean says the set of mod-2π differences of regular M-PSK phases is exactly P, plus the trivial repeated-symbol statement; that is the paper's claim under the declared mod-2π reading.",
+        "reviewer": "subagent",
+        "statement_sha256": "8fda9be7cdd3a6776743e3fda0d7b01642cd5356675cc1b0701bce78dcfa8c54"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 204.1,
+        "compiler_feedback": "'PaperAudit.C17.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "629977f8629fe148292e762b6e30d138c7eb37c06fc208183911879aa2ce63e1"
+    },
+    "C18": {
+      "claim_id": "C18",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C18.lean",
+      "statement_sha256": "8012c34161b3068b0268f19d02e6cefb389da00bbe1161c1ccda9dbc3d181cfd",
+      "export": "PaperAudit.C18.claim",
+      "supporting_definitions": [],
+      "statement_audit": {
+        "claim_id": "C18",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every natural M > 0, every ω : Fin M → Bool and every k : Fin M: exp(i·(2πk/M − 2π·[ω k])) = exp(i·2πk/M) in ℂ, where [ω k] is 1 if ω k = true else 0.",
+        "binders": [
+          {
+            "binder": "M : ℕ",
+            "bin": "SOURCE",
+            "citation": "l. 117 (M-PSK)"
+          },
+          {
+            "binder": "0 < M",
+            "bin": "TYPING",
+            "citation": "l. 117 (M points, division by M)"
+          },
+          {
+            "binder": "ω : Fin M → Bool",
+            "bin": "SOURCE",
+            "citation": "l. 119 ω ∈ {0,1}^{M−1}; Lean adds a free ω_0 at index 0 (only adds the case exp(−2πi) = exp(0); strengthens, does not weaken)"
+          },
+          {
+            "binder": "k : Fin M",
+            "bin": "TYPING",
+            "citation": "l. 117 element index 0..M−1"
+          },
+          {
+            "binder": "'cannot be distinguished in discrete time' rendered as equality of exp(iθ)",
+            "bin": "DECLARED",
+            "citation": "l. 113; docstring"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Indistinguishability rendered as equality of the unit complex symbols exp(iθ).",
+          "The performance consequence (error/information rate unchanged, l. 113) is not separately formalised; it follows because the discrete-time symbols are identical.",
+          "Extra binary coordinate ω_0 quantified (harmless generalisation)."
+        ],
+        "convention_risks": [
+          "division by M: excluded by 0 < M",
+          "real-to-complex casts wrap the whole real phase before multiplication by I, as intended",
+          "the general sentence 'φ and φ+2π indistinguishable' is used only at the elements of P(ω), which is what the claim record asks"
+        ],
+        "nonvacuity_witness": "M = 4, ω = fun _ => true, k = 1",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Lean says each element of P(ω) gives the same discrete-time symbol as the matching element of P, for every binary ω; that is the paper's claim with the declared exp(iθ) rendering.",
+        "reviewer": "subagent",
+        "statement_sha256": "8012c34161b3068b0268f19d02e6cefb389da00bbe1161c1ccda9dbc3d181cfd"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 205.0,
+        "compiler_feedback": "C18.lean:46:18: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\n'PaperAudit.C18.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "a170ac9c7b7d5aa82d67acbb6b6945d8afbfbb4e74ec0629a0fabee2a09ec5fd"
+    },
+    "C24": {
+      "claim_id": "C24",
+      "version": 1,
+      "state": "REFUTED",
+      "statement_file": "Claims/C24.lean",
+      "statement_sha256": "c238c2168880416a62bc47f7aad3b656eb2b94ab48cd24ad6aefee63448f1c4c",
+      "export": "PaperAudit.C24.claim",
+      "supporting_definitions": [
+        "T",
+        "gainDB"
+      ],
+      "statement_audit": {
+        "claim_id": "C24",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "No bound variables or hypotheses. T is the natural number 70. gainDB is the real number 10 * log_10(70) (Real.logb 10 applied to the cast of T). claim: |10 * log_10(70) - 18.1| <= 0.05, i.e. 10 log10 70 lies in [18.05, 18.15].",
+        "binders": [
+          {
+            "binder": "def T : ℕ := 70",
+            "bin": "SOURCE",
+            "citation": "l. 147 'we set T = 70'; restated l. 171 'T = 70 > N = 64'"
+          },
+          {
+            "binder": "def gainDB := 10 * Real.logb 10 T (temporal combining gain = SNR factor T in dB)",
+            "bin": "STANDING",
+            "citation": "l. 11 'Coherent superposition within the receiver improves the SNR by a factor of T'; l. 171 attributes exceeding 18 dB to T = 70 > N = 64, i.e. gain is a function of T; assumptions.md I4"
+          },
+          {
+            "binder": "'is 18.1 dB' read as |gainDB - 18.1| <= 0.05 (one-decimal rounding tolerance)",
+            "bin": "DECLARED",
+            "citation": "docstring 'Deviations from the paper'; makes the rounding convention of a one-decimal figure explicit and is the most lenient reading, so it does not make the claim harder or easier than the paper's intended assertion"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 1,
+          "TYPING": 0,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "'18.1 dB' encoded as |10 log10 70 - 18.1| <= 0.05 (rounding to one decimal)"
+        ],
+        "convention_risks": [
+          "Real.logb 10 of 70: argument positive, base > 1, no junk value",
+          "ℕ -> ℝ cast of T = 70 is exact",
+          "Interpretive risk: one could read 'temporal combining gain' as 10 log10 N (only the N-symbol FFT window of l. 137 is combined), which gives 18.06 ~ 18.1. Rejected: l. 11 defines the coherent-superposition SNR factor as T, and l. 171 itself explains the excess over 18 dB by T = 70 > N = 64, which only makes sense if the gain is a function of T."
+        ],
+        "nonvacuity_witness": "No hypotheses; the proposition is a closed numerical statement whose truth value is decided by the value 10 log10 70, not by the encoding.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The claim is the closed numerical assertion that the temporal combining gain 10 log10 T with T = 70 (l. 11, l. 147) equals 18.1 dB to one decimal; Lean states exactly that with a declared, benign rounding tolerance. The second sentence ('can slightly exceed 18 dB') is implied by the encoded bound (gainDB >= 18.05 > 18).",
+        "reviewer": "subagent",
+        "statement_sha256": "c238c2168880416a62bc47f7aad3b656eb2b94ab48cd24ad6aefee63448f1c4c"
+      },
+      "lean": {
+        "lean_status": "REFUTED",
+        "axioms": {
+          "refuted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 167.7,
+        "compiler_feedback": "'PaperAudit.C24.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "5952888184c323e9f2a28a572bd052bcadc41ffa539c55d9e98d8f5cedf4e880"
+    }
+  }
+}

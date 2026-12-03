@@ -1,0 +1,125 @@
+{"audits": [
+{
+  "claim_id": "C19",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For every function f : R -> R, every natural n with n >= 1 such that f(1/n) = 0, and every complex zeta with |zeta| = 1, letting z = zeta / sqrt(n) (sqrt(n) cast to C): (a) 1/n = |z|^2 and (b) 1/n = |z|^2 + f(|z|^2) * Re z. No supporting definitions.",
+  "binders": [
+    {"binder": "f : ℝ → ℝ", "bin": "SOURCE", "citation": "l. 153-155 (f real-valued; smoothness and zero-set dropped, which only weakens the hypotheses)"},
+    {"binder": "n : ℕ", "bin": "TYPING", "citation": "l. 155, 157 (n ∈ ℕ indexes the discs)"},
+    {"binder": "1 ≤ n", "bin": "DECLARED", "citation": "docstring; paper uses 1/n so ℕ means positive integers"},
+    {"binder": "f (1 / n) = 0", "bin": "SOURCE", "citation": "l. 155 (f vanishes at t = 1/n)"},
+    {"binder": "ζ : ℂ, ‖ζ‖ = 1", "bin": "SOURCE", "citation": "l. 85 (attachment is a condition on ∂D)"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "n >= 1 made explicit (ℕ = positive integers, as 1/n requires)",
+    "holomorphy/continuity of φ_n not stated: φ_n is affine in ζ, declared trivial in the docstring",
+    "the 'only nonconstant attached discs' uniqueness assertion of l. 155-157 is not encoded; it is inventoried separately as C20"
+  ],
+  "convention_risks": ["1/(n:ℝ) with n = 0 would be 0; excluded by 1 ≤ n", "Real.sqrt n with n ≥ 1 is positive, so division by it is genuine"],
+  "nonvacuity_witness": "f = 0, n = 1, ζ = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean states exactly that the boundary of φ_n(ζ) = (ζ/√n, 1/n, 1/n) lies on the graph M of Example 3.11, which is the claim record's sub-step (eq. (7) attachment); the uniqueness half of the sentence is C20.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C22",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "Define for X ⊆ C×C: φ : C -> C×C is an attached disc if φ is continuous on the closed unit disc, complex-differentiable on the open unit disc, and maps the unit circle into X. DH(X) = {z | there is an attached disc φ and ζ with |ζ| <= 1 and φ(ζ) = z}. X = {|z1| = 1, |z2| = 1, Im z2 >= 0} ∪ {|z1| = 2, |z2| = 1, Im z2 < 0}. Claim: DH(X) = {|z1| <= 1, |z2| = 1, Im z2 >= 0} ∪ {|z1| <= 2, |z2| = 1, Im z2 <= 0}.",
+  "binders": [
+    {"binder": "ContinuousOn φ (closedBall 0 1)", "bin": "STANDING", "citation": "l. 85 (continuous φ on D, boundary values used)"},
+    {"binder": "DifferentiableOn ℂ φ (ball 0 1)", "bin": "STANDING", "citation": "l. 85 (holomorphic on D)"},
+    {"binder": "MapsTo φ (sphere 0 1) X", "bin": "STANDING", "citation": "l. 85 (φ(∂D) ⊂ X)"},
+    {"binder": "∃ ζ ∈ closedBall 0 1, φ ζ = z", "bin": "STANDING", "citation": "l. 85, 89 ('through z'); open vs closed is immaterial since φ(∂D) ⊂ X and constant discs put X in DH(X)"},
+    {"binder": "X := eq. (8)", "bin": "SOURCE", "citation": "l. 165-166, verbatim including the strict Im z2 < 0"},
+    {"binder": "RHS := eq. (9)", "bin": "SOURCE", "citation": "l. 170-171, verbatim including Im z2 ≤ 0"},
+    {"binder": "ℂ² as ℂ × ℂ, per-coordinate norms", "bin": "TYPING", "citation": "notation.md"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 4, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["Prod norm on ℂ×ℂ is the sup norm, but the file only uses coordinate norms ‖z.1‖, ‖z.2‖", "φ is total on ℂ; only its restriction to the closed disc is constrained"],
+  "nonvacuity_witness": "Equality of explicit sets; not vacuous. (Note: the printed (9) with Im z2 ≤ 0 vs (8) with Im z2 < 0 is reproduced exactly, so the statement may be false as printed — that is the paper's issue, not an encoding issue.)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Definitions of attached disc and DH match l. 85/(2), X and the right-hand side are (8) and (9) verbatim, so the Lean equality is exactly the paper's displayed claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C23",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "With attached disc and DH defined as in C22 (continuous on closed unit disc, holomorphic on open disc, circle mapped into the set; DH = images of closed discs), and T2 = {|z1| = 1, |z2| = 1} ⊆ C×C, the claim is DH(T2) = {|z1| <= 1, |z2| <= 1} (closed bidisc).",
+  "binders": [
+    {"binder": "ContinuousOn φ (closedBall 0 1)", "bin": "STANDING", "citation": "l. 85"},
+    {"binder": "DifferentiableOn ℂ φ (ball 0 1)", "bin": "STANDING", "citation": "l. 85"},
+    {"binder": "MapsTo φ (sphere 0 1) T2", "bin": "STANDING", "citation": "l. 85"},
+    {"binder": "∃ ζ ∈ closedBall 0 1, φ ζ = z", "bin": "STANDING", "citation": "l. 85, 89"},
+    {"binder": "T2 := {‖z.1‖ = 1 ∧ ‖z.2‖ = 1}", "bin": "SOURCE", "citation": "l. 173"},
+    {"binder": "𝔻² := closed bidisc {‖z.1‖ ≤ 1 ∧ ‖z.2‖ ≤ 1}", "bin": "DECLARED", "citation": "docstring + assumptions.md; under the open reading the equality is trivially false since T2 ⊂ DH(T2) via constant discs"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 4, "TYPING": 0, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["𝔻² read as the closed bidisc (the only reading under which the equality can hold; declared)"],
+  "convention_risks": ["coordinate norms only; no sup-norm confusion"],
+  "nonvacuity_witness": "Equality of explicit sets; not vacuous.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean states the full equality DH(T²) = 𝔻² of l. 173 (stronger than the record's ⊇ restatement) with the declared, necessary closed-bidisc reading.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C25",
+  "verdict": "FAITHFUL",
+  "scope": "SUB_STEP",
+  "back_translation": "X ⊆ C×C×C is the union of {(tζ, 0, exp(iπt)) : t ∈ [0,1], |ζ| = 1} and {(0, tζ, exp(-iπt)) : t ∈ [0,1], |ζ| = 1}. Claim: (0, 0, -1) ∉ X.",
+  "binders": [
+    {"binder": "X := eq. (11), first piece (tζ, 0, e^{iπt})", "bin": "SOURCE", "citation": "l. 184"},
+    {"binder": "X := eq. (11), second piece (0, tζ, e^{-iπt})", "bin": "SOURCE", "citation": "l. 185"},
+    {"binder": "t ∈ Icc 0 1, ‖ζ‖ = 1", "bin": "SOURCE", "citation": "l. 184-185 (ζ ∈ ∂𝔻, t ∈ [0,1])"},
+    {"binder": "ℂ³ as ℂ × ℂ × ℂ", "bin": "TYPING", "citation": "convention"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["only the 'not in X' half of l. 192's sentence; the SADH-membership half is covered by C26/C27 per the claim inventory"],
+  "convention_risks": ["e^{iπt} rendered as Complex.exp (↑(π t) * I) — correct"],
+  "nonvacuity_witness": "Non-membership of a fixed point; not vacuous (X nonempty, e.g. (0,0,1) ∈ X).",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "X is eq. (11) verbatim and the conclusion is exactly the record's sub-step '(0,0,−1) ∉ X'.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C26",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "Conjunction of: (1) t ↦ |exp(iπt) − 1| is strictly increasing on [0,1]; (2) t ↦ |exp(−iπt) − 1| is strictly increasing on [0,1]; (3) exp(iπ·0) = 1; (4) exp(−iπ·0) = 1. No binders, no supporting definitions.",
+  "binders": [
+    {"binder": "domain Set.Icc 0 1", "bin": "SOURCE", "citation": "l. 101-103 (t ∈ [0,1])"},
+    {"binder": "distance function |e^{±iπt} − 1| standing for ‖φ_t(0) − q‖", "bin": "SOURCE", "citation": "l. 103, 187 (φ_t(0) = (0,0,e^{±iπt}), q = (0,0,1))"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["φ_0 ≡ q is checked only through e^0 = 1; the first coordinate 0·ζ = 0 is left implicit (harmless)"],
+  "nonvacuity_witness": "No hypotheses; conclusion is a concrete monotonicity statement, not forced by encoding.",
+  "underspecified_source": false,
+  "first_mismatch": "l. 187 asserts the discs ζ ↦ (tζ, 0, e^{iπt}) and ζ ↦ (0, tζ, e^{−iπt}) are attached to X and form admissible families in the sense of Definition 3.3 (the record's restatement concludes 'so these are admissible families in Definition 3.3'); the Lean encodes only the strict monotonicity of ‖φ_t(0) − q‖ and φ_0(0)-coordinate = q, omitting attachment φ_t(∂𝔻) ⊂ X (⊂ X_ε), continuity of the family in t, and holomorphy of each φ_t.",
+  "suggested_fix": "Import X from C25 (eq. (11)) and add conjuncts: ∀ t ∈ Icc 0 1, ∀ ζ, ‖ζ‖ = 1 → ((t:ℂ)*ζ, 0, exp(↑(π t) I)) ∈ X ∧ (0, (t:ℂ)*ζ, exp(−↑(π t) I)) ∈ X; Continuous on Icc 0 1 ×ˢ closedBall 0 1 of (t,ζ) ↦ each family; and ∀ ζ, φ_0 ζ = (0,0,1) for both families. Alternatively narrow the claim record's restatement and statement span to the monotonicity sub-step only.",
+  "rationale": "The monotonicity part is encoded correctly, but the record (and l. 187) claim full admissibility/attachment of the families, which the Lean statement does not contain.",
+  "reviewer": "subagent"
+}
+]}

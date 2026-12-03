@@ -1,0 +1,144 @@
+{"audits": [
+{
+  "claim_id": "C10",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "psk M c is the finite set {c * w^k : k = 0..M-1} with w = exp(2*pi*i/M) (M cast to C). jumps A is the finite set {a'/a : (a, a') in A x A}. claim: for every natural M and complex c, if 0 < M and |c| = 1 then the number of distinct ratios a'/a over the constellation psk M c equals the number of distinct points of psk M c.",
+  "binders": [
+    {"binder": "M : N", "bin": "TYPING", "citation": "l. 82 (constellation size |A|)"},
+    {"binder": "c : C", "bin": "TYPING", "citation": "l. 82 (regular PSK = rotated equally spaced points)"},
+    {"binder": "0 < M", "bin": "TYPING", "citation": "a constellation is nonempty"},
+    {"binder": "||c|| = 1", "bin": "STANDING", "citation": "l. 72 (data symbols on the complex unit circle, PSK)"},
+    {"binder": "def psk: points c*w^k, k < M", "bin": "SOURCE", "citation": "l. 82 'regular PSK constellation'"},
+    {"binder": "def jumps: ratios a'/a", "bin": "SOURCE", "citation": "l. 80-82 phase jump between consecutive symbols = phase of a'/a for unit-modulus symbols"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 3, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+  "convention_risks": [
+    "division a'/a: a = 0 impossible since |c| = 1 and |w| = 1",
+    "M = 1: w = exp(2*pi*i) = 1, psk = {c}, jumps = {1}; consistent",
+    "conclusion is equality, which is at least as strong as the paper's 'only as many'"
+  ],
+  "nonvacuity_witness": "M = 4, c = 1 (QPSK)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Regular M-PSK with unit-modulus rotation and phase jumps as symbol ratios is the paper's object; the conclusion |jumps| = |A| is exactly the stated count.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C11",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "With psk and jumps as in C10: for every natural M and complex c with 0 < M and |c| = 1, the number of ordered pairs (j1, j2) of phase jumps of psk M c equals |psk M c|^2.",
+  "binders": [
+    {"binder": "M : N", "bin": "TYPING", "citation": "l. 82, 99"},
+    {"binder": "c : C", "bin": "TYPING", "citation": "l. 82"},
+    {"binder": "0 < M", "bin": "TYPING", "citation": "nonempty constellation"},
+    {"binder": "||c|| = 1", "bin": "STANDING", "citation": "l. 72"},
+    {"binder": "transition pattern := pair (jump b-1->b, jump b->b+1), counted as jumps x jumps", "bin": "DECLARED", "citation": "docstring; l. 82 (dependence on blocks b-1, b, b+1 via phase jumps, which motivates d in {1..|A|^2} at l. 99)"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [],
+  "deviations": ["The transition-pattern set is modelled directly as jumps x jumps (dependence of f_{b,n} on the data of b-1, b, b+1 only through the two adjacent phase jumps). Declared; it is the paper's implicit reasoning at l. 82 and does not make the count easier beyond that modelling choice. A slightly more literal variant would count the image of (a_{b-1}, a_b, a_{b+1}) -> (a_b/a_{b-1}, a_{b+1}/a_b)."],
+  "convention_risks": ["same as C10; Finset product card = card * card"],
+  "nonvacuity_witness": "M = 4, c = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The claim record is a PROOF_STEP (l. 82-99: d ranges over |A|^2 patterns); the Lean statement encodes exactly that count under the declared phase-jump dependence.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C14",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all real D, tau: if 2*pi*(-D)*tau = -pi/2 (lowering the frequency by D for duration tau gives phase shift -pi/2), then 2*pi*(-3D)*tau = -3*pi/2 and exp(i * 2*pi*(-3D)*tau) = exp(i * pi/2).",
+  "binders": [
+    {"binder": "D tau : R", "bin": "TYPING", "citation": "l. 128-130 frequency deviation and transition duration"},
+    {"binder": "phase shift = 2*pi * (constant deviation) * duration", "bin": "DECLARED", "citation": "docstring; l. 128-130 'phase shift is the integral of the temporary deviation'"},
+    {"binder": "2*pi*(-D)*tau = -pi/2", "bin": "SOURCE", "citation": "l. 128, 134 (lowering gives -pi/2)"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [],
+  "deviations": ["Constant frequency deviation instead of a general deviation profile. Benign: only the integral value enters, and scaling any profile by 3 scales the integral by 3 (set D*tau := integral/(2*pi)), so the general claim reduces to this one."],
+  "convention_risks": ["none: no division by variables, real-to-complex casts are explicit"],
+  "nonvacuity_witness": "D = 1/4, tau = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Both mathematical assertions of l. 134 (tripled lowering gives -3pi/2; -3pi/2 is the same symbol rotation as +pi/2 modulo 2pi) are stated with matching signs and constants.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C15",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every natural k < 4, the image of j in {0,1,2,3} under j -> exp(i * (k - j) * pi/2) (integer subtraction, cast to R) equals the finite set {1, i, -1, -i}.",
+  "binders": [
+    {"binder": "k : N, k < 4", "bin": "SOURCE", "citation": "l. 134 the four listed sets; k-th set = {(k-j)pi/2 : j=0..3}: k=0 {0,-pi/2,-pi,-3pi/2}, k=1 {pi/2,0,-pi/2,-pi}, k=2 {pi,pi/2,0,-pi/2}, k=3 {3pi/2,pi,pi/2,0} (checked against text)"},
+    {"binder": "QPSK transitions = {1, i, -1, -i}", "bin": "SOURCE", "citation": "l. 134 'For a QPSK constellation'"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+  "convention_risks": ["subtraction done in Z, so no truncated natural subtraction", "Finset.range 4 = {0,1,2,3}, matching four elements per set"],
+  "nonvacuity_witness": "k = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The mathematical content of l. 134 is that each listed one-sided shift set realises every QPSK transition; image equality onto the 4-element set (hence bijection) states exactly that. Which subcarrier uses which set is a design statement, not a mathematical one.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C16",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all naturals S, T, L, N with L*N <= S*T there is a start index start(n) for each antenna n in Fin N such that each window [start(n), start(n)+L) lies inside [0, S*T) and windows of distinct antennas are disjoint.",
+  "binders": [
+    {"binder": "S T : N", "bin": "DECLARED", "citation": "docstring; l. 84 (S oversampling), §V T may be non-integer but only S*T (a sample count) enters; S = 1, T = ST recovers any sample count"},
+    {"binder": "L N : N", "bin": "TYPING", "citation": "l. 99 (L = L_s + L_e samples), l. 32 (N antennas)"},
+    {"binder": "L*N <= S*T", "bin": "SOURCE", "citation": "l. 138 'If ST >= LN'"},
+    {"binder": "model: one converter serves one L-sample transition window per antenna per symbol period, windows must not overlap", "bin": "SOURCE", "citation": "l. 138 'transitions occur one after the other ... round-robin'"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [],
+  "deviations": [
+    "S, T as naturals (declared, benign: only the product is used).",
+    "Standing l. 99 condition L < ST is not assumed (undeclared); this only generalises the statement and the conclusion stays true, so a proof still yields the paper's claim.",
+    "Windows are required to be non-wrapping inside one period, whereas per-antenna transitions in a staggered schedule are cyclic modulo ST; the Lean conclusion is stronger (implies the cyclic placement)."
+  ],
+  "convention_risks": ["N = 0: Fin 0 makes the existential trivial, consistent with the paper", "L = 0: empty windows, trivially disjoint"],
+  "nonvacuity_witness": "S = 1, T = 4, L = 2, N = 2 (start = 0, 2)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Hypothesis ST >= LN and the conclusion 'N non-overlapping L-sample converter slots fit in one symbol period' are the paper's round-robin claim; deviations only strengthen the Lean statement.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C28",
+  "verdict": "UNFAITHFUL",
+  "scope": "STRENGTHENED_HYPOTHESES",
+  "back_translation": "diagNT x is the N x T matrix with x n at (n, n) and 0 elsewhere. For all naturals N <= T, every x : Fin N -> C and every T x T complex matrix F in the unitary group, if every x n is nonzero then rank(diagNT x * F) = N.",
+  "binders": [
+    {"binder": "N T : N", "bin": "TYPING", "citation": "l. 32, 54"},
+    {"binder": "hNT : N <= T", "bin": "STANDING", "citation": "l. 54-60 (rows f_{b,n}, n < N, of a T x T matrix; §V T >= N)"},
+    {"binder": "x : Fin N -> C", "bin": "TYPING", "citation": "l. 32 x_b in C^{1xN}"},
+    {"binder": "F : Matrix (Fin T) (Fin T) C", "bin": "TYPING", "citation": "l. 54"},
+    {"binder": "F in unitaryGroup", "bin": "EXCESS", "citation": "l. 68 states unitarity only as a sufficient condition in the generic framework ('If the matrix F_b is unitary'); the conclusion at l. 274 is about MA-TISK, whose F_b (l. 82-99, eqs. 6-7) is a DFT-like waveform with data-dependent transition segments q_{n,s,d} and is never claimed to be unitary"},
+    {"binder": "forall n, x n != 0", "bin": "STANDING", "citation": "l. 72 (PSK symbols on unit circle)"},
+    {"binder": "def diagNT", "bin": "SOURCE", "citation": "l. 60"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 2, "TYPING": 3, "DECLARED": 0, "EXCESS": 1},
+  "added_hypotheses": ["F_b unitary (and non-oversampled T x T) in place of the MA-TISK waveform matrix"],
+  "dropped_hypotheses": [],
+  "deviations": ["Unitarity declared in the docstring as 'taken from the paper's setting', but it is not the setting of the l. 274 claim; it settles only the exact-DFT idealisation of l. 62-68."],
+  "convention_risks": ["literal unitarity conflicts with unit-modulus entries (assumptions.md l.68 note) but rank is scale-invariant, so not decisive", "Matrix.rank over C: fine"],
+  "nonvacuity_witness": "N = T = 1, x = 1, F = 1",
+  "underspecified_source": false,
+  "first_mismatch": "Hypothesis F in unitaryGroup: the paper's full-rank claim (l. 274) concerns the MA-TISK space-time matrix built from the data-dependent oversampled waveforms of eqs. (6)-(7), which are sinusoids only on L_s <= s < ST - L_e and arbitrary unit-modulus q elsewhere; assuming F unitary assumes away exactly what has to be checked (row independence despite the transition segments).",
+  "suggested_fix": "Model the MA-TISK matrix: for S T N L_s L_e : N with N >= 1, L_s + L_e < S*T, x n != 0, and any q : Fin N -> Fin (S*T) -> C with ||q n s|| = 1, define F n s := if L_s <= s < S*T - L_e then exp(2*pi*i*s*n/(S*N)) else q n s, and claim (diagNT x * F).rank = N with diagNT of size N x (S*T). (Expect the prover to find that ST - L >= N is needed.)",
+  "rationale": "With F unitary the Lean statement is the trivial idealised case; it does not imply that the MA-TISK transmit matrix the conclusion refers to has full rank.",
+  "reviewer": "subagent"
+}
+]}

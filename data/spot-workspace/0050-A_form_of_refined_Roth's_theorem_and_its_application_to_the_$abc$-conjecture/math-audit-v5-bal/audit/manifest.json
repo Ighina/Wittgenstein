@@ -1,0 +1,942 @@
+{
+  "schema_version": 1,
+  "claims": {
+    "C01": {
+      "claim_id": "C01",
+      "version": 1,
+      "state": "FROZEN_UNPROVED",
+      "statement_file": "Claims/C01.lean",
+      "statement_sha256": "9357367af63778f9a18c5a14b26e1b1cc625acc51c705b7aa5a5bdf67485a7a3",
+      "export": "PaperAudit.C01.claim",
+      "supporting_definitions": [
+        "chi"
+      ],
+      "statement_audit": {
+        "claim_id": "C01",
+        "verdict": "UNFAITHFUL",
+        "scope": "WEAKENED_CONCLUSION",
+        "back_translation": "chi(x,a) := ||x-a|| / (sqrt(1+||x||^2) * sqrt(1+||a||^2)) for x,a in C (real-valued). claim: for every complex a there is a real C such that for every complex x with x != a, max(1, 1/||x-a||) <= 1/chi(x,a) and 1/chi(x,a) <= C * max(1, 1/||x-a||).",
+        "binders": [
+          {
+            "binder": "a : C (outer forall)",
+            "bin": "TYPING",
+            "citation": "l. 13: archimedean |x|_v = |sigma(x)|, sigma : kappa -> C; l. 44 'Fix a'"
+          },
+          {
+            "binder": "C : R (exists, after a, before x)",
+            "bin": "SOURCE",
+            "citation": "l. 44 'constant C depending only on |a|_v'"
+          },
+          {
+            "binder": "x : C",
+            "bin": "TYPING",
+            "citation": "l. 44 'x in kappa', image under sigma"
+          },
+          {
+            "binder": "x != a",
+            "bin": "DECLARED",
+            "citation": "implicit: 1/|x-a|_v and 1/chi undefined at x = a; declared in docstring"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Only the archimedean case of chi (l. 27-33) is formalised; the paper's claim (l. 44-47) is for every place v, including the non-archimedean chi of l. 15-21.",
+          "x ranges over all of C rather than sigma(kappa) (harmless generalisation).",
+          "'C depending only on |a|_v' is rendered as forall a exists C, which lets C depend on a itself, not only on |a| (slightly weaker than the source's dependence statement)."
+        ],
+        "convention_risks": [
+          "1/||x-a|| and 1/chi: x = a excluded by hypothesis, and chi > 0 for x != a, so no division-by-zero junk",
+          "Real.sqrt arguments 1+||.||^2 are positive"
+        ],
+        "nonvacuity_witness": "a = 0, x = 1",
+        "underspecified_source": true,
+        "first_mismatch": "The non-archimedean case is dropped: the paper asserts the two-sided bound for every place v, but Lean only covers chi of l. 30. The non-archimedean chi (l. 18) uses the binary symbol '|x|_v ∨ |a|_v', which the paper defines only as the unary r^∨ = max{1,r} (l. 24). So that case cannot be stated without choosing a reading: max{1,|x|_v,|a|_v} makes the claim true, max{|x|_v,|a|_v} makes the lower bound fail when |x|_v,|a|_v < 1.",
+        "suggested_fix": "Add a conjunct for a non-archimedean place, e.g. over Q_p (or a field with a nonarchimedean absolute value): forall a, exists C, forall x != a, max 1 (1/|x-a|) <= 1/chiNA x a <= C * max 1 (1/|x-a|), where chiNA x a = |x-a| / max 1 (max |x| |a|). Declare the reading of '∨' in the docstring. To match 'depending only on |a|_v', state it as exists f : R -> R, forall a x, ... <= f |a| * ...",
+        "rationale": "The archimedean part is rendered correctly, but it covers only part of a claim made for all places. The rest depends on an undefined binary ∨ in the paper's non-archimedean chi.",
+        "reviewer": "subagent",
+        "statement_sha256": "9357367af63778f9a18c5a14b26e1b1cc625acc51c705b7aa5a5bdf67485a7a3"
+      }
+    },
+    "C06": {
+      "claim_id": "C06",
+      "version": 1,
+      "state": "FROZEN_UNPROVED",
+      "statement_file": "Claims/C06.lean",
+      "statement_sha256": "461536d6d4916f7a34d15db39e8470ee0911d571d2597ada1085020856be2bbd",
+      "export": "PaperAudit.C06.claim",
+      "supporting_definitions": [
+        "N",
+        "h"
+      ],
+      "statement_audit": {
+        "claim_id": "C06",
+        "verdict": "UNFAITHFUL",
+        "scope": "STRENGTHENED_HYPOTHESES",
+        "back_translation": "N S x a := sum over primes p dividing |x-a| (as a natural number) with p not in S of (multiplicity of p in |x-a|) * log p; for x = a this is the empty sum 0. h x := log(sqrt(1 + x^2)). claim: for every finite set S of naturals all of which are prime, every q : N and every injective a : Fin q -> Z, there is a real C such that for all but finitely many integers x, (q - 1) * h x <= sum_{j < q} N S x (a j) + C (q - 1 computed in R).",
+        "binders": [
+          {
+            "binder": "S : Finset N",
+            "bin": "STANDING",
+            "citation": "l. 13, l. 84: S finite subset of M_kappa containing all archimedean places; for kappa = Q encoded as {inf} ∪ S"
+          },
+          {
+            "binder": "forall p in S, p.Prime",
+            "bin": "TYPING",
+            "citation": "elements of S are places, i.e. primes of Q (l. 7, 13)"
+          },
+          {
+            "binder": "q : N",
+            "bin": "SOURCE",
+            "citation": "l. 145 'a_1, ..., a_q'"
+          },
+          {
+            "binder": "a : Fin q -> Z",
+            "bin": "EXCESS",
+            "citation": "l. 145: a_j in kappa-bar, kappa arbitrary number field. Lean fixes kappa = Q and a_j in Z (declared specialisation; it makes the statement an instance)"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "SOURCE",
+            "citation": "l. 145 'distinct'"
+          },
+          {
+            "binder": "exists C before the cofinite x",
+            "bin": "SOURCE",
+            "citation": "l. 148 '+ O(1)', uniform in x (assumptions.md)"
+          },
+          {
+            "binder": "x : Z, forall^f cofinite",
+            "bin": "SOURCE",
+            "citation": "l. 145 'all but finitely many algebraic integers x in kappa'; for kappa = Q the algebraic integers are Z"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 4,
+          "STANDING": 1,
+          "TYPING": 1,
+          "DECLARED": 0,
+          "EXCESS": 1
+        },
+        "added_hypotheses": [
+          "kappa = Q",
+          "a_j in Z (instead of a_j in kappa-bar)"
+        ],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Specialisation to kappa = Q and integral a_j. It is declared in the docstring, but it is not benign: proving the Lean claim would not prove Theorem 1.4."
+        ],
+        "convention_risks": [
+          "x = a_j gives N = 0 via natAbs 0 and primeFactors 0 = empty; only finitely many such x, absorbed by the cofinite filter",
+          "q = 0 makes the inequality (-1) h x <= C, which is trivial and harmless",
+          "N uses eq. (5) / l. 41 with the max{1,...} reading of '∨'; under the max(|x|_p,|a|_p) reading N would be no larger, so the Lean N is the weaker (larger-RHS) choice and a refutation stays valid",
+          "h: H_Q(x) = sqrt(1+x^2) for integer x, since every |x|_p <= 1 (l. 64-71); correct"
+        ],
+        "nonvacuity_witness": "S = empty, q = 2, a = ![0, 1]",
+        "underspecified_source": false,
+        "first_mismatch": "The Lean claim is the instance kappa = Q, a_j in Z of a theorem stated for every number field kappa and all distinct a_j in kappa-bar. The extra hypotheses make it an instance, so proving it would not establish Theorem 1.4.",
+        "suggested_fix": "A full statement needs heights over number fields, which Mathlib lacks. Use this file for refutation only: a proof of ¬claim refutes Theorem 1.4, because the instance (S, N, h, cofinite quantifier, O(1) scope) is rendered correctly. A proof of claim must not be reported as verifying the theorem.",
+        "rationale": "The instance is faithful (N, h, the order exists C then cofinite x, distinctness). Its scope is a specialisation, so it is a sound refutation target but not the full claim.",
+        "reviewer": "subagent",
+        "statement_sha256": "461536d6d4916f7a34d15db39e8470ee0911d571d2597ada1085020856be2bbd"
+      }
+    },
+    "C07": {
+      "claim_id": "C07",
+      "version": 1,
+      "state": "FROZEN_UNPROVED",
+      "statement_file": "Claims/C07.lean",
+      "statement_sha256": "f1a0465e8b28713dfd754113531ef8dda48bdfaa7d9e3beafa6898c45d276040",
+      "export": "PaperAudit.C07.claim",
+      "supporting_definitions": [
+        "N",
+        "h"
+      ],
+      "statement_audit": {
+        "claim_id": "C07",
+        "verdict": "UNFAITHFUL",
+        "scope": "STRENGTHENED_HYPOTHESES",
+        "back_translation": "N, h as in C06 (N S x a = sum over primes p not in S of ord_p(x-a) log p, 0 when x = a; h x = log sqrt(1+x^2)). claim: for every finite set S of primes and all integers a1 != a2, there is a real C such that for all but finitely many integers x, h x <= N S x a1 + N S x a2 + C.",
+        "binders": [
+          {
+            "binder": "S : Finset N",
+            "bin": "STANDING",
+            "citation": "l. 13, 84"
+          },
+          {
+            "binder": "forall p in S, p.Prime",
+            "bin": "TYPING",
+            "citation": "places of Q (l. 7, 13)"
+          },
+          {
+            "binder": "a1 a2 : Z",
+            "bin": "EXCESS",
+            "citation": "l. 152: a_1, a_2 in kappa-bar, kappa arbitrary. Lean fixes kappa = Q, a_j in Z (declared specialisation)"
+          },
+          {
+            "binder": "a1 != a2",
+            "bin": "SOURCE",
+            "citation": "l. 152 'distinct'"
+          },
+          {
+            "binder": "exists C before x",
+            "bin": "SOURCE",
+            "citation": "l. 155 '+ O(1)'"
+          },
+          {
+            "binder": "x : Z, forall^f cofinite",
+            "bin": "EXCESS",
+            "citation": "l. 152 'all but finitely many simple numbers x in kappa'. Restricting x to integers (which are simple, l. 159) is a further specialisation; the paper's claim implies it, but it is weaker than the paper's claim"
+          },
+          {
+            "binder": "N(x,inf) omitted (= 0)",
+            "bin": "DECLARED",
+            "citation": "eq. (6), l. 101-108: S^c(1/x) is empty for x in Z, so N(x,inf) = O(1)"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 1,
+          "TYPING": 1,
+          "DECLARED": 1,
+          "EXCESS": 2
+        },
+        "added_hypotheses": [
+          "kappa = Q",
+          "a_j in Z",
+          "x restricted to Z (a subset of the simple numbers)"
+        ],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Specialisation to kappa = Q, integral a_j, integral x (declared, not benign for proof direction).",
+          "N(x,inf) = 0 substituted, which is correct by eq. (6). The literal l. 19 formula chi_v(x,inf) = 1/|x|_v (no max) would give N(x,inf) = -sum ord_p(x) log p <= 0, making the paper's RHS smaller. So the Lean claim is weaker than that reading and a refutation remains valid under both."
+        ],
+        "convention_risks": [
+          "x = a_i gives N = 0 via natAbs 0; finitely many x, absorbed by cofinite",
+          "the '∨' reading in l. 18 only lowers N under the alternative reading, so the Lean N gives the weakest (refutation-safe) RHS",
+          "docstring's 'chi_p(x,inf) = 1/max(1,|x|_p)' is not literally l. 19; the substitution is nevertheless justified by eq. (6)"
+        ],
+        "nonvacuity_witness": "S = empty, a1 = 0, a2 = 1",
+        "underspecified_source": false,
+        "first_mismatch": "The Lean claim is the instance kappa = Q, a_1, a_2 in Z, x ranging over Z, of a theorem stated for every number field, all distinct a_j in kappa-bar and all simple x. The specialisation makes it an instance: the paper implies it, but it does not imply the paper.",
+        "suggested_fix": "Use it as a refutation target only: ¬claim refutes Theorem 1.5. A full statement needs number-field heights and ideal factorisations of simple numbers, which are not in Mathlib. A proof of claim must not be reported as verifying Theorem 1.5.",
+        "rationale": "The instance is rendered correctly and the paper's Theorem 1.5 implies it, so it is a sound refutation target. Its scope is a specialisation.",
+        "reviewer": "subagent",
+        "statement_sha256": "f1a0465e8b28713dfd754113531ef8dda48bdfaa7d9e3beafa6898c45d276040"
+      }
+    },
+    "C08": {
+      "claim_id": "C08",
+      "version": 1,
+      "state": "REFUTED",
+      "statement_file": "Claims/C08.lean",
+      "statement_sha256": "188c870c821f575be0eb98cd37ae470d82641d42cedd87fdc6b020a1de9f0101",
+      "export": "PaperAudit.C08.claim",
+      "supporting_definitions": [
+        "rad"
+      ],
+      "statement_audit": {
+        "claim_id": "C08",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "rad n := product of the distinct prime factors of the natural number n (rad 0 = rad 1 = 1, empty product). claim: there is a real C such that for all integers a, b, c with a, b, c nonzero, IsCoprime a b, IsCoprime b c, IsCoprime a c, a + b = c, and (a squarefree or b squarefree or c squarefree), max(|a|,|b|,|c|) (cast to R) <= C * rad(|a*b*c|).",
+        "binders": [
+          {
+            "binder": "C : R (outermost exists)",
+            "bin": "SOURCE",
+            "citation": "l. 168 'C is an absolute constant'"
+          },
+          {
+            "binder": "a b c : Z",
+            "bin": "SOURCE",
+            "citation": "l. 161 'integers a, b, c'"
+          },
+          {
+            "binder": "a != 0, b != 0, c != 0",
+            "bin": "SOURCE",
+            "citation": "l. 161 'nonzero'"
+          },
+          {
+            "binder": "IsCoprime a b",
+            "bin": "SOURCE",
+            "citation": "l. 161 'relatively prime'"
+          },
+          {
+            "binder": "IsCoprime b c, IsCoprime a c",
+            "bin": "DECLARED",
+            "citation": "l. 161 'relatively prime': pairwise rendering. Declared in docstring; equivalent to gcd(a,b,c) = 1 under a + b = c (assumptions.md), so it does not make the claim easier"
+          },
+          {
+            "binder": "a + b = c",
+            "bin": "SOURCE",
+            "citation": "l. 161"
+          },
+          {
+            "binder": "Squarefree a ∨ Squarefree b ∨ Squarefree c",
+            "bin": "SOURCE",
+            "citation": "l. 161 'one of a, b, c only has prime factors of power 1'"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 6,
+          "STANDING": 0,
+          "TYPING": 0,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "'relatively prime' rendered as pairwise IsCoprime. It is equivalent to collective coprimality given a + b = c, since a common prime of two of a, b, c divides the third."
+        ],
+        "convention_risks": [
+          "rad uses Nat.primeFactors of |abc|; |abc| >= 1 since a, b, c are nonzero, so rad is never the junk value of 0",
+          "Squarefree on Z: ±1 is squarefree, which matches 'only prime factors of power 1' read vacuously",
+          "max of |.| over Z cast to R: exact"
+        ],
+        "nonvacuity_witness": "a = 1, b = 1, c = 2 (all squarefree, pairwise coprime)",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Every premise and the conclusion match l. 161-168, with an absolute constant quantified outermost. The only deviation is the declared, equivalent pairwise-coprimality rendering.",
+        "reviewer": "subagent",
+        "statement_sha256": "188c870c821f575be0eb98cd37ae470d82641d42cedd87fdc6b020a1de9f0101"
+      },
+      "lean": {
+        "lean_status": "REFUTED",
+        "axioms": {
+          "refuted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 161.4,
+        "compiler_feedback": "C08.lean:75:31: warning: Unused tactic linter: `omega` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n'PaperAudit.C08.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "f1a4e2ad6d1c5f958e9d749340420418999ee41b982ef4d037d6fc095599421f"
+    },
+    "C09": {
+      "claim_id": "C09",
+      "version": 2,
+      "state": "PROVED",
+      "statement_file": "Claims/C09.lean",
+      "statement_sha256": "c638dcb1fad86e3666825c3ff9a3bd221970a97a8ff9fe0a65009e8053ef1650",
+      "export": "PaperAudit.C09.claim",
+      "supporting_definitions": [
+        "A"
+      ],
+      "statement_audit": {
+        "claim_id": "C09",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every field K, every natural q with 1 <= q, every injective family a : Fin q -> K, and every X in K with X != a i for all i: 1 / prod_{i in Fin q} (X - a i) = sum_{j in Fin q} A(a,j) / (X - a j), where A(a,j) := 1 / prod_{i in univ \\ {j}} (a j - a i).",
+        "binders": [
+          {
+            "binder": "K : Type, [Field K]",
+            "bin": "TYPING",
+            "citation": "l. 1, 204 (a_j in number field kappa); arbitrary field is a generalisation"
+          },
+          {
+            "binder": "q : Nat",
+            "bin": "TYPING",
+            "citation": "l. 190-200"
+          },
+          {
+            "binder": "1 <= q",
+            "bin": "DECLARED",
+            "citation": "docstring; Q(X) has at least one factor, at q = 0 the identity reads 1 = 0"
+          },
+          {
+            "binder": "a : Fin q -> K",
+            "bin": "TYPING",
+            "citation": "l. 190-200 (indices 1..q -> Fin q)"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "STANDING",
+            "citation": "l. 204 (distinct a_1..a_q), also l. 145, 152"
+          },
+          {
+            "binder": "X : K",
+            "bin": "TYPING",
+            "citation": "l. 192"
+          },
+          {
+            "binder": "forall i, X != a i",
+            "bin": "DECLARED",
+            "citation": "docstring; poles of Q, implicit in a rational-function identity"
+          },
+          {
+            "binder": "def A (body 1 / prod_{i != j} (a j - a i))",
+            "bin": "SOURCE",
+            "citation": "l. 197-199, exact"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 1,
+          "TYPING": 4,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "1 <= q made explicit (q = 0 degenerate, identity false there: 1 = empty sum)",
+          "identity stated pointwise at X != a_i instead of in kappa(X); equivalent, since instantiating K := kappa(X) with X the indeterminate recovers the rational-function identity",
+          "carrier generalised from number field kappa to arbitrary field K (strengthens, implies the paper's case)"
+        ],
+        "convention_risks": [
+          "division in A: product nonzero by injectivity, no x/0 junk",
+          "division by X - a j and by prod (X - a i): nonzero by X != a i",
+          "Fin q indexing 0..q-1 matches 1..q; Finset.univ.erase j matches i != j"
+        ],
+        "nonvacuity_witness": "K = Q, q = 1, a 0 = 0, X = 1 (also q = 2, a = (0,1), X = 2)",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Exact partial-fraction identity with the paper's A_j; the only additions (q >= 1, X off the poles) are implicit conventions, and the pointwise form over all fields implies the formal identity in kappa(X).",
+        "reviewer": "subagent",
+        "statement_sha256": "c638dcb1fad86e3666825c3ff9a3bd221970a97a8ff9fe0a65009e8053ef1650"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 143.1,
+        "compiler_feedback": "'PaperAudit.C09.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "77db826eaf7f82bc154125c61ee11603db6a6ca59c4a34dde759b52f8e19592b"
+    },
+    "C11": {
+      "claim_id": "C11",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C11.lean",
+      "statement_sha256": "4695d4b3438e6242cc307eb192c0df048a92f27e6aa72644b2a67790a60b3cdd",
+      "export": "PaperAudit.C11.claim",
+      "supporting_definitions": [
+        "A"
+      ],
+      "statement_audit": {
+        "claim_id": "C11",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every field K, absolute value abv : K -> R, q >= 2, injective a : Fin q -> K, and reals delta, rho, sigma such that delta = min_{i != j} abv(a i - a j) (lower bound, attained), rho = min_j abv(A_j) (attained), sigma = max_j abv(A_j) (attained), with A_j = 1/prod_{i != j}(a j - a i): for all i != j and all x in K with abv(x - a j) < delta / (2*kappa), kappa := 1/2 + (q-1)*sigma/rho, we have (1) abv(a i - a j) - abv(x - a j) <= abv(x - a i), (2) delta*(1 - 1/(2 kappa)) <= abv(a i - a j) - abv(x - a j), (3) delta/(2 kappa) <= delta*(1 - 1/(2 kappa)).",
+        "binders": [
+          {
+            "binder": "K : Type, [Field K]",
+            "bin": "TYPING",
+            "citation": "l. 1, field kappa"
+          },
+          {
+            "binder": "abv : AbsoluteValue K ℝ",
+            "bin": "TYPING",
+            "citation": "l. 7-13: |x|_v = |sigma(x)| (archimedean) or N(p)^{-v_p(x)/n_v}, genuine absolute values"
+          },
+          {
+            "binder": "2 ≤ q",
+            "bin": "DECLARED",
+            "citation": "docstring; assumptions.md implicit q >= 2 (delta_v is a min over pairs, l. 213)"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "STANDING",
+            "citation": "l. 204"
+          },
+          {
+            "binder": "delta characterised as attained min over i != j",
+            "bin": "SOURCE",
+            "citation": "l. 213 (i<j vs i != j equivalent by symmetry of abv)"
+          },
+          {
+            "binder": "rho characterised as attained min_j abv(A_j)",
+            "bin": "SOURCE",
+            "citation": "l. 212"
+          },
+          {
+            "binder": "sigma characterised as attained max_j abv(A_j)",
+            "bin": "SOURCE",
+            "citation": "l. 212"
+          },
+          {
+            "binder": "def A",
+            "bin": "SOURCE",
+            "citation": "l. 199"
+          },
+          {
+            "binder": "i j : Fin q, i ≠ j",
+            "bin": "SOURCE",
+            "citation": "l. 225"
+          },
+          {
+            "binder": "x : K, abv(x - a j) < delta/(2 kappa) (x in E_vj)",
+            "bin": "SOURCE",
+            "citation": "l. 216-222"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 6,
+          "STANDING": 1,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "q >= 2 made explicit (benign: delta_v undefined otherwise)",
+          "arbitrary absolute value on an arbitrary field (generalisation)"
+        ],
+        "convention_risks": [
+          "sigma/rho: rho > 0 because A_j != 0 by injectivity, so no division by zero",
+          "kappa > 0 so delta/(2 kappa) is a genuine quotient",
+          "(q : ℝ) - 1 is real subtraction, no truncation"
+        ],
+        "nonvacuity_witness": "K = Q, abv = |.|, q = 2, a = (0,1): A = (-1, 1), rho = sigma = delta = 1, kappa = 3/2, radius 1/3; i = 1, j = 0, x = 0",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "All three links of the displayed chain are asserted with the paper's definitions of rho, sigma, delta, kappa and E_vj; the only deviation is the implicit q >= 2.",
+        "reviewer": "subagent",
+        "statement_sha256": "4695d4b3438e6242cc307eb192c0df048a92f27e6aa72644b2a67790a60b3cdd"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 163.9,
+        "compiler_feedback": "'PaperAudit.C11.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "507437c16c58d0874467da878a2df15bf889ac9fbbaa35252e0d6d2a29540319"
+    },
+    "C12": {
+      "claim_id": "C12",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C12.lean",
+      "statement_sha256": "620fab7c38be949bad636809f596fb1baa48c243d560816a37e39d49e93697ee",
+      "export": "PaperAudit.C12.claim",
+      "supporting_definitions": [
+        "A"
+      ],
+      "statement_audit": {
+        "claim_id": "C12",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every field K, q, injective a : Fin q -> K, x in K with x != a i for all i, and j : Fin q: sum_i A_i/(x - a i) = A_j/(x - a j) * (1 + sum_{i in univ.erase j} (A_i/A_j) * ((x - a j)/(x - a i))), with A_i = 1/prod_{k != i}(a i - a k).",
+        "binders": [
+          {
+            "binder": "K : Type, [Field K]",
+            "bin": "TYPING",
+            "citation": "l. 1"
+          },
+          {
+            "binder": "q : Nat",
+            "bin": "TYPING",
+            "citation": "l. 193; q >= 1 is forced by the existence of j : Fin q"
+          },
+          {
+            "binder": "a : Fin q -> K",
+            "bin": "TYPING",
+            "citation": "l. 193"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "STANDING",
+            "citation": "l. 204"
+          },
+          {
+            "binder": "x : K, forall i, x != a i",
+            "bin": "DECLARED",
+            "citation": "docstring; poles of Q"
+          },
+          {
+            "binder": "j : Fin q",
+            "bin": "SOURCE",
+            "citation": "l. 233"
+          },
+          {
+            "binder": "Q(x) rendered as sum_i A_i/(x - a i)",
+            "bin": "DECLARED",
+            "citation": "docstring; l. 193 second expression of Q; equality with 1/prod is claim C09"
+          },
+          {
+            "binder": "def A",
+            "bin": "SOURCE",
+            "citation": "l. 199"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 1,
+          "TYPING": 3,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "x != a i for all i (implicit, poles of Q)",
+          "Q(x) taken in its partial-fraction form from l. 193 (the paper's own expression; the link to 1/prod is C09, a declared dependency)"
+        ],
+        "convention_risks": [
+          "A_i/A_j: A_j != 0 by injectivity, no x/0 junk",
+          "(x - a j)/(x - a i): nonzero denominators by x != a i",
+          "Finset.univ.erase j is exactly {i != j}"
+        ],
+        "nonvacuity_witness": "K = Q, q = 2, a = (0,1), x = 2, j = 0",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The factorisation is stated exactly as displayed, with Q in the paper's own partial-fraction form; the only additions are the implicit pole exclusions.",
+        "reviewer": "subagent",
+        "statement_sha256": "620fab7c38be949bad636809f596fb1baa48c243d560816a37e39d49e93697ee"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 159.1,
+        "compiler_feedback": "'PaperAudit.C12.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "b743ad8db774e29445c409a5a8a5f26b6160e0bf97ac117474602b909834d5e8"
+    },
+    "C13": {
+      "claim_id": "C13",
+      "version": 2,
+      "state": "PROVED",
+      "statement_file": "Claims/C13.lean",
+      "statement_sha256": "3ef1630170ca0f1e03bc038efb199382fcb720d3821e7dd3a4001f697c8fac62",
+      "export": "PaperAudit.C13.claim",
+      "supporting_definitions": [
+        "A",
+        "Q"
+      ],
+      "statement_audit": {
+        "claim_id": "C13",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every field K, absolute value abv : K -> R, natural q >= 2, injective a : Fin q -> K, and reals delta, rho, sigma such that delta is the minimum of abv(a i - a j) over i != j (lower bound attained), rho is the minimum of abv(A a j) over j (attained), sigma is the maximum of abv(A a j) over j (attained); for every j and x in K with x != a j and abv(x - a j) < delta / (2 (1/2 + (q-1) sigma/rho)): (i) B < abv(Q a x) and (ii) rho / (2 abv(x - a j)) <= B, where B := abv(A a j)/abv(x - a j) * (1 - (q-1) (delta/(2q)) / (delta (1 - 1/(2q)))), A a j := 1/prod_{i != j}(a j - a i), and Q a x := sum_i A a i / (x - a i).",
+        "binders": [
+          {
+            "binder": "K : Type, [Field K]",
+            "bin": "TYPING",
+            "citation": "l. 1, 204 (kappa number field); generalised to any field"
+          },
+          {
+            "binder": "abv : AbsoluteValue K R",
+            "bin": "TYPING",
+            "citation": "l. 1-15 (|.|_v absolute values on kappa); generalised to any absolute value"
+          },
+          {
+            "binder": "q : Nat",
+            "bin": "TYPING",
+            "citation": "l. 204"
+          },
+          {
+            "binder": "2 <= q",
+            "bin": "DECLARED",
+            "citation": "docstring; delta_v = min over 1 <= i < j <= q (l. 213) is undefined for q < 2"
+          },
+          {
+            "binder": "a : Fin q -> K",
+            "bin": "TYPING",
+            "citation": "l. 204"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "STANDING",
+            "citation": "l. 204 (distinct)"
+          },
+          {
+            "binder": "delta : R with min characterisation over i != j",
+            "bin": "SOURCE",
+            "citation": "l. 213 (delta_v); i != j vs i < j equivalent by symmetry of abv"
+          },
+          {
+            "binder": "rho : R with min characterisation",
+            "bin": "SOURCE",
+            "citation": "l. 213 (rho_v)"
+          },
+          {
+            "binder": "sigma : R with max characterisation",
+            "bin": "SOURCE",
+            "citation": "l. 213 (sigma_v)"
+          },
+          {
+            "binder": "j : Fin q",
+            "bin": "TYPING",
+            "citation": "l. 216, 237"
+          },
+          {
+            "binder": "x : K",
+            "bin": "TYPING",
+            "citation": "l. 216 (x in kappa)"
+          },
+          {
+            "binder": "x != a j",
+            "bin": "DECLARED",
+            "citation": "docstring; Q(a_j) undefined and the bound divides by |x - a_j|_v"
+          },
+          {
+            "binder": "abv (x - a j) < delta / (2 * (1/2 + (q-1) sigma/rho))",
+            "bin": "SOURCE",
+            "citation": "l. 216 (E_vj) with l. 222 (varkappa_v)"
+          },
+          {
+            "binder": "def A",
+            "bin": "SOURCE",
+            "citation": "l. 197-199"
+          },
+          {
+            "binder": "def Q (partial-fraction form)",
+            "bin": "SOURCE",
+            "citation": "l. 193; coincides with 1/prod(x - a_i) off the poles (C09)"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 6,
+          "STANDING": 1,
+          "TYPING": 6,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "q >= 2 made explicit (delta_v undefined otherwise)",
+          "x != a_j excluded from E_vj (paper's E_vj formally contains a_j, where Q has a pole)",
+          "carrier and absolute value generalised from (kappa, |.|_v) to arbitrary field with arbitrary AbsoluteValue; strengthens, implies the paper's case",
+          "Q taken in its partial-fraction form from l. 193"
+        ],
+        "convention_risks": [
+          "division by delta: delta > 0 since a injective and q >= 2",
+          "division by rho: rho > 0 since every A_j != 0",
+          "division by abv(x - a j): nonzero by x != a j",
+          "(q : R) - 1 is real subtraction, no Nat truncation; 1/(2q) real",
+          "Q a x has no junk terms: abv(x - a i) >= delta(1 - 1/(2 varkappa)) > 0 for i != j on E_vj, and x != a j"
+        ],
+        "nonvacuity_witness": "K = Q, abv = |.|, q = 2, a = (0, 1): A = (-1, 1), delta = rho = sigma = 1, varkappa = 3/2, radius 1/3; j = 0, x = 1/10",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Both links of the displayed chain are stated with the paper's literal middle expression (delta_v/(2q) bracket), strictness (> then >=), and E_vj radius delta_v/(2 varkappa_v); min/max objects are pinned by exact characterisations and the only additions are the implicit q >= 2 and x != a_j.",
+        "reviewer": "subagent",
+        "statement_sha256": "3ef1630170ca0f1e03bc038efb199382fcb720d3821e7dd3a4001f697c8fac62"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 170.8,
+        "compiler_feedback": "'PaperAudit.C13.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "bf1059f34969f817c69bced8a05826a9b77ebcefbd259edb311fc6163cf4edb5"
+    },
+    "C21": {
+      "claim_id": "C21",
+      "version": 1,
+      "state": "REFUTED",
+      "statement_file": "Claims/C21.lean",
+      "statement_sha256": "ae284e69e30290ceb69daa9edd4976519380d9a86b7db2ed1d24fa436b505f51",
+      "export": "PaperAudit.C21.claim",
+      "supporting_definitions": [],
+      "statement_audit": {
+        "claim_id": "C21",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For every field K, absolute value abv, q >= 2, injective a : Fin q -> K, real delta = attained min_{i != j} abv(a i - a j), and all x, x' in K with x' != 0 and delta/2 < abv(x - a i) for every i: prod_{j} max(1, abv(x'/(x - a j))) <= (max(1, 2/delta))^q.",
+        "binders": [
+          {
+            "binder": "K : Type, [Field K]",
+            "bin": "TYPING",
+            "citation": "l. 1; K plays the role of the extension field containing x' (l. 264)"
+          },
+          {
+            "binder": "abv : AbsoluteValue K ℝ",
+            "bin": "TYPING",
+            "citation": "l. 7-13"
+          },
+          {
+            "binder": "2 ≤ q",
+            "bin": "DECLARED",
+            "citation": "docstring; assumptions.md"
+          },
+          {
+            "binder": "Function.Injective a",
+            "bin": "STANDING",
+            "citation": "l. 204"
+          },
+          {
+            "binder": "delta characterisation",
+            "bin": "SOURCE",
+            "citation": "l. 213"
+          },
+          {
+            "binder": "x : K",
+            "bin": "TYPING",
+            "citation": "l. 375"
+          },
+          {
+            "binder": "x' : K, x' ≠ 0, universally quantified",
+            "bin": "DECLARED",
+            "citation": "docstring; l. 264 x' in K^*; the proof's case split on |x'|_v <= delta_v/2 vs > delta_v/2 (l. 344-353) and the construction l. 400-409 impose no size bound on |x'|_v, so the step must hold for every such x'"
+          },
+          {
+            "binder": "forall i, delta/2 < abv(x - a i)",
+            "bin": "SOURCE",
+            "citation": "l. 375"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 1,
+          "TYPING": 3,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "q >= 2 explicit",
+          "x' universally quantified over K^* (the paper's x' is a fixed constructed element, but no property of the construction bounds |x'|_v, so this is the step's actual content)",
+          "only the first inequality of the l. 378 display is formalised (declared); the omitted second inequality (2/delta)_+^q <= (2/delta)_+^q |x'/prod|_{v+} holds unconditionally since r_+ >= 1 and (2/delta)_+^q >= 0, so nothing substantive is left unchecked"
+        ],
+        "convention_risks": [
+          "2/delta: delta > 0 by injectivity",
+          "x'/(x - a j): x != a j since abv(x - a j) > delta/2 > 0",
+          "r_+ rendered as max 1 r, matching l. 24 / 332"
+        ],
+        "nonvacuity_witness": "K = Q, abv = |.|, q = 2, a = (0,1), delta = 1, x = 2, x' = 1",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": "Optional: add the trivial second conjunct `(max 1 (2/δ))^q ≤ (max 1 (2/δ))^q * max 1 (abv (x' / ∏ j, (x - a j)))` to cover the full display.",
+        "rationale": "The first inequality, the record's error locus (dropped |x'| factor), is stated exactly with the paper's r_+ convention and an unconstrained x' in K^*, as the proof treats it; the omitted second link is trivially true.",
+        "reviewer": "subagent",
+        "statement_sha256": "ae284e69e30290ceb69daa9edd4976519380d9a86b7db2ed1d24fa436b505f51"
+      },
+      "lean": {
+        "lean_status": "REFUTED",
+        "axioms": {
+          "refuted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 145.8,
+        "compiler_feedback": "'PaperAudit.C21.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "24387f4aa2d928695a14e647f56aff175d38c8bd29d1b4e2624bb23ee52d2188"
+    },
+    "C28": {
+      "claim_id": "C28",
+      "version": 1,
+      "state": "FROZEN_UNPROVED",
+      "statement_file": "Claims/C28.lean",
+      "statement_sha256": "d64a7ffea6766ae2a06cf01626279284047deaea0d6f600db588a730f7448b1f",
+      "export": "PaperAudit.C28.claim",
+      "supporting_definitions": [],
+      "statement_audit": {
+        "claim_id": "C28",
+        "verdict": "UNFAITHFUL",
+        "scope": "STRENGTHENED_HYPOTHESES",
+        "back_translation": "claim: there is a real c such that for all integers a, b not both zero, |a + b sqrt2| <= c |a - b sqrt2| and |a - b sqrt2| <= c |a + b sqrt2|.",
+        "binders": [
+          {
+            "binder": "c : R (outermost exists)",
+            "bin": "SOURCE",
+            "citation": "l. 478 'a constant c(kappa)': depends only on kappa"
+          },
+          {
+            "binder": "kappa = Q(sqrt 2) (fixed by the encoding)",
+            "bin": "EXCESS",
+            "citation": "l. 478 is asserted for the arbitrary number field kappa of Theorem 1.4 (l. 1, 145). Declared specialisation"
+          },
+          {
+            "binder": "a b : Z (y = a + b sqrt2 in O_kappa = Z[sqrt2])",
+            "bin": "TYPING",
+            "citation": "l. 473 'y ... is an algebraic integer', under the record's reading that y ranges over all algebraic integers of kappa"
+          },
+          {
+            "binder": "a != 0 ∨ b != 0",
+            "bin": "DECLARED",
+            "citation": "y = 1/(x'Q(x)) is nonzero (l. 473); for y = 0 the bound is trivial anyway"
+          },
+          {
+            "binder": "the two inequalities (v, w = the two real embeddings, both orders)",
+            "bin": "SOURCE",
+            "citation": "l. 478 'for any Archimedean v, w'; l. 13 |y|_v = |sigma(y)| at real places"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 1,
+          "DECLARED": 1,
+          "EXCESS": 1
+        },
+        "added_hypotheses": [
+          "kappa = Q(sqrt 2)"
+        ],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Specialisation to kappa = Q(sqrt 2) (declared; instance only).",
+          "Reading: the paper states the bound for the specific y = 1/(x'Q(x)) of l. 473, which lies in K, not necessarily kappa. Lean asserts it for every nonzero algebraic integer of kappa. This follows the claim record and the uniformity 'c(kappa)' (dependence on kappa only), but it is an interpretive generalisation. A refutation through units (1+sqrt2)^n refutes the general sentence 'c(kappa) for algebraic integers y', and refutes the paper's proof step only to the extent that its y can be such elements."
+        ],
+        "convention_risks": [
+          "Real.sqrt 2 is the genuine sqrt; the embeddings a ± b sqrt2 are the two real places of Q(sqrt2), correctly using |.|_v = |sigma(.)|",
+          "y = 0 excluded; neither side is ever 0 for (a,b) != (0,0) because sqrt2 is irrational"
+        ],
+        "nonvacuity_witness": "a = 1, b = 0",
+        "underspecified_source": false,
+        "first_mismatch": "The Lean claim is the instance kappa = Q(sqrt 2) of a statement made for an arbitrary number field. It also quantifies over every nonzero algebraic integer y of kappa, whereas the source sentence concerns the particular y = 1/(x'Q(x)) of l. 473, which is in K.",
+        "suggested_fix": "Use it as a refutation target only. Its negation refutes the general sentence 'exists c(kappa) with |y|_v <= c(kappa)|y|_w for all algebraic integers y'. Record that this is the claim record's reading of l. 478. A proof of claim would not establish the step for general kappa.",
+        "rationale": "The embeddings and the uniform constant are encoded correctly for Q(sqrt 2). Its scope is a single-field instance, under a defensible but interpretive reading in which y ranges over all algebraic integers.",
+        "reviewer": "subagent",
+        "statement_sha256": "d64a7ffea6766ae2a06cf01626279284047deaea0d6f600db588a730f7448b1f"
+      }
+    }
+  }
+}

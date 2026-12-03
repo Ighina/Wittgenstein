@@ -1,0 +1,143 @@
+{"audits": [
+{
+  "claim_id": "C03",
+  "verdict": "UNFAITHFUL",
+  "scope": "STRENGTHENED_HYPOTHESES",
+  "back_translation": "For every set U of complex numbers and every function L : C -> C: if U is open, U is preconnected, 0 is in U, L(0) = 0, at every z in U L is complex-differentiable with deriv L z != 0, and every z in U with L(z) = 0 equals 0, then L is injective on U.",
+  "binders": [
+    {"binder": "U : Set ℂ, IsOpen U, IsPreconnected U", "bin": "EXCESS", "citation": "paper l. 185, 206: S is an arbitrary noncompact Riemann surface; Lean restricts the carrier to planar domains (declared in docstring, but the restriction makes the universal claim easier, so it is not benign)"},
+    {"binder": "(0 : ℂ) ∈ U", "bin": "TYPING", "citation": "l. 204: o is a fixed point of S; o = 0 is a choice of coordinate within the planar model"},
+    {"binder": "L : ℂ → ℂ, L 0 = 0", "bin": "SOURCE", "citation": "l. 201: L(x) = ∫_o^x 𝒮, so L(o) = 0; (b) l. 190 is equivalent to existence of this single-valued primitive"},
+    {"binder": "∀ z ∈ U, DifferentiableAt ℂ L z ∧ deriv L z ≠ 0", "bin": "SOURCE", "citation": "l. 187-189: 𝒮 = dL holomorphic, (a) no zeros"},
+    {"binder": "∀ z ∈ U, L z = 0 → z = 0", "bin": "SOURCE", "citation": "l. 206: L(x) = 0 iff x = o (converse direction is L 0 = 0)"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 1, "DECLARED": 0, "EXCESS": 1},
+  "added_hypotheses": ["carrier restricted from an arbitrary noncompact Riemann surface S to an open preconnected subset U of C"],
+  "dropped_hypotheses": [],
+  "deviations": ["planar special case (declared in docstring as one-directional: a refutation transfers to the paper, a proof does not)"],
+  "convention_risks": ["L is a total function C -> C; only its values on U matter, so no junk-value issue", "IsPreconnected U with 0 ∈ U gives connectedness; noncompactness of a nonempty open U ⊆ C is automatic"],
+  "nonvacuity_witness": "U = ℂ, L = id",
+  "underspecified_source": false,
+  "first_mismatch": "The paper asserts univalence for every noncompact Riemann surface S with a form 𝒮 satisfying (a), (b) and the unique-zero condition; the Lean claim quantifies only over planar domains U ⊆ ℂ. A proof of the Lean claim would not establish the paper's claim (scope STRENGTHENED_HYPOTHESES). Note: ¬claim does refute the paper, since every planar domain is an admissible S.",
+  "suggested_fix": "Quantify over an arbitrary connected noncompact complex 1-manifold: ∀ (M : Type) [TopologicalSpace M] [ChartedSpace ℂ M] [IsManifold 𝓘(ℂ) ⊤ M] [ConnectedSpace M] [NoncompactSpace M] (L : M → ℂ) (o : M), MDifferentiable 𝓘(ℂ) 𝓘(ℂ) L → (∀ x, mfderiv 𝓘(ℂ) 𝓘(ℂ) L x ≠ 0) → (∀ x, L x = 0 ↔ x = o) → Function.Injective L. Alternatively, keep the planar statement but record the claim as refutation-only (a Lean PROVED must not be reported as NO_ERROR).",
+  "rationale": "All the paper's premises are present and correctly encoded for planar S, but the carrier restriction is a strengthened hypothesis, so only a disproof of the Lean claim transfers to the paper.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C12",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every L : C -> C and complex z0, φ: if L has complex derivative φ at z0 and L(z0) != 0, then, with w := φ · conj(L(z0)) / |L(z0)| (as a complex number), (i) the real function t ↦ |L(z0 + t)| has derivative Re w at t = 0; (ii) the real function t ↦ |L(z0 + t·i)| has derivative −Im w at t = 0; (iii) sqrt((Re w)^2 + (−Im w)^2) = |φ|.",
+  "binders": [
+    {"binder": "L : ℂ → ℂ, z0 : ℂ", "bin": "TYPING", "citation": "l. 279, 296: L in a local holomorphic coordinate z near x0"},
+    {"binder": "φ : ℂ, HasDerivAt L φ z0", "bin": "SOURCE", "citation": "l. 296 with l. 201: 𝒮 = φ dz = dL, so L'(z0) = φ(x0); Lean needs differentiability only at z0 (weaker than holomorphic near x0)"},
+    {"binder": "L z0 ≠ 0", "bin": "SOURCE", "citation": "l. 283: |L(x0)| = r with 0 < r < R (l. 273)"},
+    {"binder": "w := φ * conj(L z0) / |L z0|  (reading of φ·\\bar L^{1/2}/L^{1/2})", "bin": "DECLARED", "citation": "l. 298-299; docstring declares the branch reading \\bar L^{1/2}/L^{1/2} = \\bar L/|L| (conjugate branches, i.e. e^{-i arg L}); this is the natural meaning of the notation and does not make the claim easier"},
+    {"binder": "partials as derivatives of t ↦ |L(z0+t)|, t ↦ |L(z0+ti)| at 0", "bin": "TYPING", "citation": "l. 287: z = ξ1 + √-1 ξ2"},
+    {"binder": "normal derivative = sqrt(a^2+b^2)", "bin": "SOURCE", "citation": "l. 293: n is the normalised gradient, so (∂ξ1,∂ξ2)·n = |gradient|"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["branch reading \\bar L^{1/2}/L^{1/2} := \\bar L/|L| (declared)", "the final identification |φ(x0)| = ‖𝒮_{x0}‖_h (l. 303) is not stated; it is the definition of the pointwise norm in a coordinate with h(x0) = 1 (l. 279, notation.md), since ‖·‖_h is not otherwise defined in the paper"],
+  "convention_risks": ["division by (‖L z0‖ : ℂ): nonzero by L z0 ≠ 0", "Real.sqrt of a sum of squares: argument nonnegative", "φ = 0 is allowed in Lean (paper excludes it by (a)); this only makes Lean more general, and then n in l. 293 would be 0/0 but the Lean conclusion sqrt(...) = ‖φ‖ is still the correct reading"],
+  "nonvacuity_witness": "L = id, z0 = 1, φ = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The two partial-derivative formulas and the normal-derivative value are encoded literally, with the coordinate convention z = ξ1 + iξ2 and the normalised-gradient normal; the only deviations are the declared branch reading and the definitional last equality.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C14",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all reals r0, r, s with 0 < r0 < r and 0 < s: the interval integral from r0 to r of (1/t if s < t else 0) dt equals (log(r/s) if s < r else 0) − (log(r0/s) if s < r0 else 0).",
+  "binders": [
+    {"binder": "r0 r : ℝ, 0 < r0, r0 < r", "bin": "STANDING", "citation": "l. 311: 0 < r0 < r < R^𝒮 (A6); r < R is irrelevant to the kernel"},
+    {"binder": "s : ℝ, 0 < s", "bin": "TYPING", "citation": "s = |x̂| for x ≠ o (l. 214); x = o is the single point L = 0 (l. 206) and carries no mass of the smooth form f*ω_FS"},
+    {"binder": "indicator 1[s<t] encoding x ∈ D(t)", "bin": "SOURCE", "citation": "l. 214: D(t) = {|x̂| < t}, strict inequality matches"},
+    {"binder": "reduction of the integral identity to the pointwise kernel", "bin": "DECLARED", "citation": "docstring: only the kernel identity is stated; by Tonelli for the nonnegative form f*ω_FS the l. 326 identity follows from it (claims.json restatement records this kernel as the content of the step)"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["integral identity of l. 323-327 replaced by its pointwise kernel identity (declared); the residual Tonelli/finiteness bookkeeping (local integrability of log|x̂| near o, D(r) relatively compact, cf. I7) is not formalised"],
+  "convention_risks": ["intervalIntegral with r0 < r is the integral over Ioc r0 r: orientation correct", "1/t at t > r0 > 0: no division by zero", "Real.log (r/s), Real.log (r0/s) evaluated only under s < r, s < r0 with s > 0: arguments > 1, no junk"],
+  "nonvacuity_witness": "r0 = 1, r = 2, s = 1/2 (and s = 3/2, s = 3 for the other cases)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The kernel identity with strict D(t) membership and both boundary terms is exactly what the 'integration by parts' step requires; the passage from kernel to integrals is Tonelli on a nonnegative form and is declared.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C15",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every real h > 0 and complex b: (i/(2π))·b = (1/(4π))·((2/h)·b)·(i·h) in C.",
+  "binders": [
+    {"binder": "h : ℝ, 0 < h", "bin": "STANDING", "citation": "l. 249, 331-332: h is the Hermitian metric coefficient (A5), positive"},
+    {"binder": "b : ℂ (= ∂²u/∂z∂z̄)", "bin": "TYPING", "citation": "l. 320: dd^c u = (i/2π) ∂∂̄u = (i/2π) u_{zz̄} dz∧dz̄; l. 332: Δu = (2/h) u_{zz̄}, dV = i h dz∧dz̄; Lean allows complex b, more general than the real u_{zz̄}"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["complex division by 2π, 4π, h: all nonzero (h > 0)", "∂∂̄u = u_{zz̄} dz∧dz̄ (order dz∧dz̄ matches dV's)"],
+  "nonvacuity_witness": "h = 1, b = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Every object in l. 338 is a multiple of dz∧dz̄ and the coefficients are taken directly from the paper's definitions at l. 320 and l. 332; equality of 2-forms is equality of these coefficients.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C16",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all reals r, s, X with r > 0 and s > 0: log(r/s)·((1/(4π))·X) = (1/4)·(((1/π)·log(r/s))·X).",
+  "binders": [
+    {"binder": "r : ℝ, 0 < r", "bin": "STANDING", "citation": "l. 311: 0 < r0 < r (A6); the r0 term is the same identity with r := r0"},
+    {"binder": "s : ℝ, 0 < s", "bin": "TYPING", "citation": "s = |x̂|, x ≠ o (measure-zero point)"},
+    {"binder": "X : ℝ (value of Δ log(|f0|²+|f1|²) at x)", "bin": "TYPING", "citation": "l. 338, 350"},
+    {"binder": "g_r = (1/π) log(r/s)", "bin": "SOURCE", "citation": "l. 344 (Lemma 2.11)"},
+    {"binder": "integrand-level statement", "bin": "DECLARED", "citation": "docstring: pointwise integrand identity only; (5) follows from l. 326 and l. 338 by integrating it over D(r) and D(r0) w.r.t. dV"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["pointwise integrand identity instead of the integral identity (5) (declared); the step takes l. 326 and l. 338 as given (they are C14 and C15)"],
+  "convention_risks": ["Real.log (r/s) with r, s > 0: genuine logarithm", "the identity holds for all reals even with junk log values, so the hypotheses cannot mask anything"],
+  "nonvacuity_witness": "r = 2, s = 1, X = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The substitution step behind (5) is exactly the coefficient identity log(r/s)·(1/4π)X = (1/4)·g_r·X with the paper's g_r; integrating it over D(r) and D(r0) is linear and immediate.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C19",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all reals h, b with h > 0: in C, 2·(−(i/(2π))·b) = (−(1/h)·b)·((i/π)·h).",
+  "binders": [
+    {"binder": "h : ℝ, 0 < h", "bin": "STANDING", "citation": "l. 249, 402: h is the Hermitian metric coefficient (A5)"},
+    {"binder": "b : ℝ (= ∂² log h/∂z∂z̄)", "bin": "TYPING", "citation": "l. 406; real because log h is real (b = (1/4)Δ_eucl log h)"},
+    {"binder": "ℛ coefficient −(i/2π) b", "bin": "SOURCE", "citation": "l. 400 with dd^c = (i/2π)∂∂̄ (l. 320)"},
+    {"binder": "α coefficient (i/π) h", "bin": "SOURCE", "citation": "l. 402"},
+    {"binder": "K = −(1/h) b (second expression of l. 406)", "bin": "DECLARED", "citation": "l. 406; docstring: the paper's two expressions of K agree via Δ = (2/h)∂∂̄ (l. 332), the second is used"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["the asserted equality −(1/2)Δ log h = −(1/h)∂²log h/∂z∂z̄ (l. 406) is not part of the Lean statement; it is the trivial identity (1/2)(2/h) = 1/h given l. 332 (declared)"],
+  "convention_risks": ["complex division by 2π, π; real division 1/h with h > 0", "coercion ((−(1/h)*b : ℝ) : ℂ) is a real scalar, as K is real"],
+  "nonvacuity_witness": "h = 1, b = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "2ℛ = Kα is an identity of multiples of dz∧dz̄ and the Lean equation compares exactly the paper's coefficients of 2ℛ and Kα; the only unformalised content is the one-line consistency of the two K expressions.",
+  "reviewer": "subagent"
+}
+]}

@@ -1,0 +1,2456 @@
+{
+  "paper_name": "paper",
+  "paper_path": "C:\\Users\\Iacopo\\Documents\\Github\\Wittgenstein\\data\\spot-workspace\\0040-Explicit_expression_and_fast_algorithms_for_the_inverse_of_some_matrices_arising_from_implicit_time_integration\\paper.md",
+  "pipeline": "orchestrate-math-v5",
+  "tag": "orchestrate-math-v5-eco",
+  "lean_project": "MATH_VERIFICATION/Paper",
+  "lean_project_kept": true,
+  "audit_dir": "math-audit-v5-eco",
+  "totals": {
+    "snippets_extracted": 21,
+    "routed_to_math": 9,
+    "routed_to_lean": 12,
+    "lean_passed": 8,
+    "lean_refuted": 4,
+    "lean_failed": 0,
+    "fallbacks_run": 12,
+    "errors_detected": 10,
+    "claims_proved": 8,
+    "claims_refuted": 4,
+    "assumption_gaps": 0,
+    "not_formalizable": 0,
+    "unsettled": 0,
+    "reviewed_informally": 21,
+    "statements_frozen": 12,
+    "statement_audits_failed": 0
+  },
+  "results": [
+    {
+      "snippet_id": "paper::LEMMA::0",
+      "snippet_type": "LEMMA",
+      "location": "2.1",
+      "content": "\\[\r\n\\sum_{k=0}^{n} (-1)^{n-k} k c_j^{k-1} \\sigma_{n-k}(c_0, c_1, \\cdots, c_{i-1}, c_{i+1}, \\cdots, c_n) = \\begin{cases}\r\n\\prod_{\\substack{k=0 \\\\ k\\ne j}}^{n} (c_j - c_k), & i\\ne j, \\\\[2ex]\r\n\\sum_{\\substack{m=0 \\\\ m\\ne i}}^{n}\\prod_{\\substack{k=0 \\\\ k\\ne i,m}}^{n} (c_j - c_k), & i = j.\r\n\\end{cases}\r\n\\]\r\n\r\n---\r\n\r\n**Crop 8:**\r\n\\[\r\n(2.4)\\qquad \\psi'(x) = \\sum_{\\substack{m=0 \\\\ m \\ne i}}^{n} \\prod_{\\substack{k=0 \\\\ k \\ne i, m}}^{n} (x - c_k)\r\n\\]\r\n\r\n---\r\n\r\n**Crop 9:**\r\nSimilar to (2.2), we obtain\r\n\r\n---\r\n\r\n**Crop 10:**\r\n**LEMMA 2.1.** Let \\(\\sigma_{n-k}\\) be the \\(k\\)th elementary symmetric function of \\(c_0, c_1, \\cdots, c_{i-1}, c_{i+1}, \\cdots, c_n\\), we have\r\n\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Statement says product over k!=j for i!=j but the proof ends with k!=i,j.",
+      "lean_result": {
+        "snippet_id": "paper::LEMMA::0",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C01.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C01 — Lemma 2.1, paper lines 125-148.\r\n\r\nVerbatim: \"\\sum_{k=0}^{n} (-1)^{n-k} k c_j^{k-1} \\sigma_{n-k}(c_0,...,c_{i-1},c_{i+1},...,c_n) = \\prod_{k\\ne j}(c_j-c_k) (i\\ne j); \\sum_{m\\ne i}\\prod_{k\\ne i,m}(c_j-c_k) (i=j)\"\r\n\r\nTranslation: sigma_{n-k} of the n numbers other than c_i is `Multiset.esymm` of the multiset of those values; nodes `c : ℕ → ℝ` with injectivity on `0..n`; the factor `k` kills the `k = 0` term, so ℕ-truncated `k - 1` is harmless.\r\nDeviations from the paper: `1 ≤ n` is implicit. Reals only (paper allows complex; V is declared real).\r\n-/\r\n\r\nnamespace PaperAudit.C01\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ), 1 ≤ n → ∀ (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i ≤ n, ∀ j ≤ n,\r\n      (∑ k ∈ Finset.range (n + 1),\r\n          (-1 : ℝ) ^ (n - k) * (k : ℝ) * c j ^ (k - 1) *\r\n            Multiset.esymm (((Finset.range (n + 1)).erase i).val.map c) (n - k))\r\n        = if i ≠ j then ∏ k ∈ (Finset.range (n + 1)).erase j, (c j - c k)\r\n          else ∑ m ∈ (Finset.range (n + 1)).erase i,\r\n            ∏ k ∈ ((Finset.range (n + 1)).erase i).erase m, (c j - c k)\r\n\r\nend PaperAudit.C01\r\n",
+          "compiler_feedback": "'PaperAudit.C01.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "6cf8cce98b5d2c27ada95345c128d03567c4429ca49051260ff4bd583d8704f6",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C01",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every n>=1, every c:N->R injective on 0..n, all i,j<=n: sum_{k=0}^n (-1)^(n-k) * k * c_j^(k-1) * e_{n-k}(multiset {c_l : l in 0..n, l != i}) equals prod_{k in 0..n, k!=j}(c_j-c_k) if i!=j, and sum_{m!=i} prod_{k!=i,m}(c_j-c_k) if i=j. (Multiset.esymm s r = r-th elementary symmetric function; matches Vieta in (2.5).) Note the i!=j branch keeps the paper's printed product over k!=j (which includes the factor c_j-c_i), not the k!=i,j of the proof.",
+            "binders": [
+              {
+                "binder": "n : N",
+                "bin": "TYPING",
+                "citation": "l. 9 (n+1 nodes)"
+              },
+              {
+                "binder": "1 <= n",
+                "bin": "DECLARED",
+                "citation": "docstring; claims.json 'implicit n>=1'; n=0 case is trivially true (both sides 0) so benign"
+              },
+              {
+                "binder": "c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9; reals only, V declared in R^{(n+1)x(n+1)} at l. 15,20 (paper also says 'real or complex' at l. 9)"
+              },
+              {
+                "binder": "injectivity of c on 0..n",
+                "bin": "STANDING",
+                "citation": "l. 9 distinct c_0..c_n"
+              },
+              {
+                "binder": "i <= n, j <= n",
+                "bin": "TYPING",
+                "citation": "l. 125-148 indices in 0..n"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 0,
+              "STANDING": 1,
+              "TYPING": 3,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "1 <= n (harmless; n=0 trivially true)",
+              "carrier R instead of 'real or complex' (paper's V, W are declared real matrices, l.15,20)"
+            ],
+            "convention_risks": [
+              "k-1 in N truncation at k=0 killed by factor k",
+              "n-k never truncates since k<=n",
+              "'kth elementary symmetric function' wording is loose; Lean uses degree n-k, consistent with (2.5) Vieta",
+              "real-only carrier vs 'real or complex' in l.9"
+            ],
+            "nonvacuity_witness": "n=1, c=id, i=0, j=1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Lean transcribes the printed statement exactly, including the printed i!=j product over k!=j (the proof at l.191 gives k!=i,j, so the printed lemma appears false, e.g. n=1,c=(0,2),i=0,j=1: LHS 1, RHS 2); fidelity is to the paper as printed.",
+            "reviewer": "subagent",
+            "statement_sha256": "6cf8cce98b5d2c27ada95345c128d03567c4429ca49051260ff4bd583d8704f6"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C01",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.95,
+        "severity": "minor",
+        "category": "Counterexample",
+        "defect_location": "Lemma 2.1 statement, case i != j (l. 127)",
+        "exact_quote": "\\prod_{\\substack{k=0 \\\\ k\\ne j}}^{n} (c_j - c_k), & i\\ne j,",
+        "evidence": "Statement gives prod_{k!=j}(c_j-c_k) for i!=j, but LHS = psi'(c_j) = prod_{k!=i,j}(c_j-c_k) (the paper's own proof, l. 191). They differ by the factor (c_j-c_i)!=0. Exact check: c=(-2,3,5), i=2, j=1: LHS=5, stated product=-10. Theorem 2.2 correctly divides by (c_j-c_i), so only the Lemma statement is wrong; downstream result unaffected.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "c=(-2,3,5), i=2, j=1: LHS=5, claimed -10",
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "refute",
+        "prover_note": "witness c=(-2,3,5), n=2, i=2, j=1: LHS 5 vs -10; correct version has k!=i,j.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C01",
+        "label": "Lemma 2.1",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          125,
+          148
+        ],
+        "proof_lines": [
+          161,
+          196
+        ],
+        "depends_on": [
+          "C02",
+          "C03"
+        ],
+        "assumptions": [
+          "stated: c_k distinct (l. 9)",
+          "implicit: n >= 1"
+        ],
+        "deviations": [
+          "1 <= n (harmless; n=0 trivially true)",
+          "carrier R instead of 'real or complex' (paper's V, W are declared real matrices, l.15,20)"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Proof of the negation compiles in Lean on a faithful, independently audited statement; matches the adversary's counterexample. Statement gives prod_{k!=j}(c_j-c_k) for i!=j, but LHS = psi'(c_j) = prod_{k!=i,j}(c_j-c_k) (the paper's own proof, l. 191). They differ by the factor (c_j-c_i)!=0. Exact check: c=(-2,3,5), i=2, j=1: LHS=5, stated product=-10. Theorem 2.2 correctly divides by (c_j-c_i), so only the Lemma statement is wrong; downstream result unaffected.",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::0",
+      "snippet_type": "DERIVATION",
+      "location": "2.1",
+      "content": "\\[\r\n(2.4)\\qquad \\psi'(x) = \\sum_{\\substack{m=0 \\\\ m \\ne i}}^{n} \\prod_{\\substack{k=0 \\\\ k \\ne i, m}}^{n} (x - c_k)\r\n\\]\r",
+      "route": "verify-math",
+      "route_rationale": "product rule + Vieta",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C02",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Product rule and Vieta correct; (2.6) sum from k=0 harmless (k=0 term zero).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "product rule on prod_{k!=i}(x-c_k) plus Vieta coefficients.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C02",
+        "label": "Eq. (2.4)/(2.6)/(2.7) derivative of psi",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "informal",
+        "statement_lines": [
+          135,
+          137
+        ],
+        "proof_lines": [
+          162,
+          180
+        ],
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review found no defect; informal pass only. Product rule and Vieta correct; (2.6) sum from k=0 harmless (k=0 term zero).",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::0",
+      "snippet_type": "PROOF_STEP",
+      "location": "2.1",
+      "content": "Setting \\( x = c_j \\) in (2.7), we have\r\n\r\n\\[\r\n\\sum_{k=0}^n (-1)^{n-k} k c_j^{k-1} \\sigma_{n-k}(c_0, c_1, \\cdots, c_{i-1}, c_{i+1}, \\cdots, c_n)\r\n\\]\r\n\r\n\\[\r\n= \\sum_{\\substack{m=0 \\\\ m \\neq i}}^n \\prod_{\\substack{k=0 \\\\ k \\neq i,m}}^n (c_j - c_k) = \r\n\\begin{cases}\r\n\\prod_{\\substack{k=0 \\\\ k \\neq i,j}}^n (c_j - c_k), & i \\neq j, \\\\\r\n\\sum_{\\substack{m=0 \\\\ m \\neq i}}^n \\prod_{\\substack{k=0 \\\\ k \\neq i,m}}^n (c_i - c_k), & i = j.\r\n\\end{cases}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "All terms with m!=j vanish since they contain factor c_j-c_j.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C03.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C03 — Lemma 2.1 proof, evaluation at x = c_j, paper lines 182-194.\r\n\r\nVerbatim: \"\\prod_{k \\neq i,j} (c_j - c_k), i \\neq j; \\sum_{m \\neq i}\\prod_{k \\neq i,m} (c_i - c_k), i = j\"\r\n\r\nTranslation: Direct.\r\nDeviations from the paper: none (distinctness of the nodes is the paper's standing assumption).\r\n-/\r\n\r\nnamespace PaperAudit.C03\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i ≤ n, ∀ j ≤ n,\r\n      (∑ m ∈ (Finset.range (n + 1)).erase i,\r\n          ∏ k ∈ ((Finset.range (n + 1)).erase i).erase m, (c j - c k))\r\n        = if i ≠ j then ∏ k ∈ ((Finset.range (n + 1)).erase i).erase j, (c j - c k)\r\n          else ∑ m ∈ (Finset.range (n + 1)).erase i,\r\n            ∏ k ∈ ((Finset.range (n + 1)).erase i).erase m, (c i - c k)\r\n\r\nend PaperAudit.C03\r\n",
+          "compiler_feedback": "C03.lean:35:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲\n'PaperAudit.C03.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "067941dbc0c8000b850f2560efa76203ad39922c006ecedfc6956faa165d7e4a",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C03",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For every n, c:N->R injective on 0..n, i,j<=n: sum_{m in 0..n, m!=i} prod_{k in 0..n, k!=i,m}(c_j-c_k) equals prod_{k!=i,j}(c_j-c_k) if i!=j, and sum_{m!=i} prod_{k!=i,m}(c_i-c_k) if i=j.",
+            "binders": [
+              {
+                "binder": "n : N, c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "injectivity of c on 0..n",
+                "bin": "STANDING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "i <= n, j <= n",
+                "bin": "TYPING",
+                "citation": "l. 182-194"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 0,
+              "STANDING": 1,
+              "TYPING": 2,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Lean states only the second equality of the displayed chain (sum of products = cases); the first equality (sigma-sum = sum of products, i.e. (2.7) at x=c_j) is C02's content and is omitted, matching the claim record's restatement. Not declared in the docstring.",
+              "carrier R vs real-or-complex"
+            ],
+            "convention_risks": [
+              "empty products/sums fine (n=0: sum empty)",
+              "i=j branch uses c i for c j, same value"
+            ],
+            "nonvacuity_witness": "n=2, c=id, i=0, j=1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "The claim record is exactly this PROOF_STEP (sum of products = case split); Lean states that step faithfully, with the standing distinctness hypothesis and no excess; the omitted sigma-sum link is a separate claim (C02/(2.7)).",
+            "reviewer": "subagent",
+            "statement_sha256": "067941dbc0c8000b850f2560efa76203ad39922c006ecedfc6956faa165d7e4a"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C03",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "For i!=j every term m!=j contains factor (c_j-c_j)=0 (k=j is in the index set as j!=i,m); m=j survives giving prod_{k!=i,j}. i=j case is the tautology. Verified numerically (L21 proof matches in all random trials).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "terms with m!=j vanish; case split i=j / i!=j.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C03",
+        "label": "Lemma 2.1 proof: evaluation at x=c_j",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          182,
+          194
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C02"
+        ],
+        "assumptions": [
+          "stated: distinct c_k"
+        ],
+        "deviations": [
+          "Lean states only the second equality of the displayed chain (sum of products = cases); the first equality (sigma-sum = sum of products, i.e. (2.7) at x=c_j) is C02's content and is omitted, matching the claim record's restatement. Not declared in the docstring.",
+          "carrier R vs real-or-complex"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: For i!=j every term m!=j contains factor (c_j-c_j)=0 (k=j is in the index set as j!=i,m); m=j survives giving prod_{k!=i,j}. i=j case is the tautology. Verified numerically (L21 proof matches in all random trials).",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::0",
+      "snippet_type": "EQUATION",
+      "location": "2.1",
+      "content": "Define the generalized binomial coefficient \\( \\binom{c_n}{c_i} \\) (\\(0 < i < n\\)) such that\r\n\r\n\\[\r\n\\binom{c_n}{c_i} = \\frac{(c_n - c_0)(c_n - c_1) \\cdots (c_n - c_{n-1})}\r\n{[(c_i - c_0)(c_i - c_1)\\cdots (c_i - c_{i-1})][(c_n - c_i)(c_{n-1} - c_i)\\cdots (c_{i+1} - c_i)]}\r\n\\]\r\n\\[\r\n= \\frac{\\prod_{k=0}^{n-1} (c_n - c_k)}\r\n{\\prod_{k=0}^{i-1} (c_i - c_k) \\prod_{k=0}^{n-i-1} (c_{n-k} - c_i)}\r\n\\]\r\n\r\n\\[\r\n(2.8) \\quad = \\frac{\\prod_{k=0}^{n-1} (c_n - c_k)}\r\n{(-1)^{n-i} \\prod_{\\substack{k=0 \\\\ k \\neq i}}^n (c_i - c_k)}.\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "reindex and sign",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C04.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C04 — Eq. (2.8) first equality, paper lines 198-212.\r\n\r\nVerbatim: \"\\frac{\\prod_{k=0}^{n-1} (c_n - c_k)}{\\prod_{k=0}^{i-1} (c_i - c_k) \\prod_{k=0}^{n-i-1} (c_{n-k} - c_i)} = \\frac{\\prod_{k=0}^{n-1} (c_n - c_k)}{(-1)^{n-i} \\prod_{k \\neq i}^n (c_i - c_k)}\"\r\n\r\nTranslation: Direct, ℕ-indexed nodes.\r\nDeviations from the paper: `0 < i < n` stated at l. 198.\r\n-/\r\n\r\nnamespace PaperAudit.C04\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i, 0 < i → i < n →\r\n      (∏ k ∈ Finset.range n, (c n - c k)) /\r\n          ((∏ k ∈ Finset.range i, (c i - c k)) *\r\n            ∏ k ∈ Finset.range (n - i), (c (n - k) - c i))\r\n        = (∏ k ∈ Finset.range n, (c n - c k)) /\r\n          ((-1 : ℝ) ^ (n - i) * ∏ k ∈ (Finset.range (n + 1)).erase i, (c i - c k))\r\n\r\nend PaperAudit.C04\r\n",
+          "compiler_feedback": "'PaperAudit.C04.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "bdce66980d17bf279ab4d4e9b2fc0e79687f8cc21395eec65d57bf2cc7bde369",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C04",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every n, c:N->R injective on 0..n, and every i with 0<i<n: prod_{k<n}(c_n-c_k) / (prod_{k<i}(c_i-c_k) * prod_{k<n-i}(c_{n-k}-c_i)) = prod_{k<n}(c_n-c_k) / ((-1)^(n-i) * prod_{k in 0..n, k!=i}(c_i-c_k)).",
+            "binders": [
+              {
+                "binder": "n : N, c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "injectivity of c on 0..n",
+                "bin": "STANDING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "0 < i, i < n",
+                "bin": "SOURCE",
+                "citation": "l. 198 (0<i<n)"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 1,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "division by zero: all denominators are nonzero under distinctness (indices n-k range n..i+1, never i)",
+              "n-i and n-k are not truncated since i<n and k<n-i",
+              "carrier R vs real-or-complex (identity is purely algebraic)"
+            ],
+            "nonvacuity_witness": "n=2, i=1, c k = k",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Both sides are transcribed literally from l. 205-211 (the product form and (2.8)); hypotheses are exactly 0<i<n and distinct nodes.",
+            "reviewer": "subagent",
+            "statement_sha256": "bdce66980d17bf279ab4d4e9b2fc0e79687f8cc21395eec65d57bf2cc7bde369"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C04",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.92,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "prod_{k<i}(c_i-c_k)*prod_{k>i}(c_k-c_i) = (-1)^{n-i} prod_{k>i}(c_i-c_k)*prod_{k<i}(c_i-c_k); identity correct. Numerically consistent for 0<i<n.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "reindex k->n-k and flip n-i signs.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C04",
+        "label": "Eq. (2.8) product-form identity for generalized binomial",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          198,
+          212
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: 0<i<n"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: prod_{k<i}(c_i-c_k)*prod_{k>i}(c_k-c_i) = (-1)^{n-i} prod_{k>i}(c_i-c_k)*prod_{k<i}(c_i-c_k); identity correct. Numerically consistent for 0<i<n.",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::0",
+      "snippet_type": "THEOREM",
+      "location": "2.1",
+      "content": "Theorem 2.2. Let \\( c_i \\ (0 \\leq i \\leq n) \\) be distinct real or complex numbers, the elements of \\( W \\) in (1.1) are given by\r\n\r\n\\[\r\nW_{ij} = \r\n\\begin{cases}\r\n\\frac{1}{c_j - c_i} \\displaystyle\\prod_{\\substack{k=0 \\\\ k \\neq j}}^n (c_j - c_k) \\bigg/ \\prod_{\\substack{k=0 \\\\ k \\neq i}}^n (c_i - c_k), & i \\neq j, \\\\\r\n\\displaystyle\\sum_{\\substack{k=0 \\\\ k \\neq i}}^n \\frac{1}{c_i - c_k}, & i = j.\r\n\\end{cases}\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Needs Vandermonde inverse in Lean.",
+      "lean_result": {
+        "snippet_id": "paper::THEOREM::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C05.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C05 — Theorem 2.2 (product form), paper lines 231-238.\r\n\r\nVerbatim: \"W_{ij} = \\frac{1}{c_j - c_i} \\prod_{k \\neq j} (c_j - c_k) / \\prod_{k \\neq i} (c_i - c_k), i \\neq j; \\sum_{k \\neq i} \\frac{1}{c_i - c_k}, i = j\"\r\n\r\nTranslation: `W = V⁻¹ * H * V` with Mathlib matrix inverse; reals.\r\nDeviations from the paper: `1 ≤ n` not required; real nodes only (paper says real or complex, V real).\r\n-/\r\n\r\nnamespace PaperAudit.C05\r\n\r\n/-- Vandermonde matrix `V_{kj} = c_j ^ k` (paper l. 20-24), rows indexed by the power. -/\r\ndef V (n : ℕ) (c : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun k j => c (j : ℕ) ^ (k : ℕ)\r\n\r\n/-- The matrix `H` of (1.1): entries `H_{i,i-1} = i`, zero elsewhere. -/\r\ndef H (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun i j => if (j : ℕ) + 1 = (i : ℕ) then ((i : ℕ) : ℝ) else 0\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i j : Fin (n + 1),\r\n      ((V n c)⁻¹ * H n * V n c) i j =\r\n        if i ≠ j then\r\n          (1 / (c j - c i)) * (∏ k ∈ (Finset.range (n + 1)).erase (j : ℕ), (c j - c k)) /\r\n            ∏ k ∈ (Finset.range (n + 1)).erase (i : ℕ), (c i - c k)\r\n        else ∑ k ∈ (Finset.range (n + 1)).erase (i : ℕ), 1 / (c i - c k)\r\n\r\nend PaperAudit.C05\r\n",
+          "compiler_feedback": "C05.lean:66:31: warning: `Polynomial.eval_finset_sum` has been deprecated: Use `Polynomial.eval_finsetSum` instead\n\nHint: Replace the deprecated name:\n  e̵v̵a̵l̵_̵f̵i̵n̵s̵e̵t̵_̵s̵u̵m̵e̲v̲a̲l̲_̲f̲i̲n̲s̲e̲t̲S̲u̲m̲\nC05.lean:70:41: warning: `if_false` has been deprecated: Use `ite_false` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲\nC05.lean:82:46: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\nC05.lean:112:14: warning: `Polynomial.eval_finset_sum` has been deprecated: Use `Polynomial.eval_finsetSum` instead\n\nHint: Replace the deprecated name:\n  e̵v̵a̵l̵_̵f̵i̵n̵s̵e̵t̵_̵s̵u̵m̵e̲v̲a̲l̲_̲f̲i̲n̲s̲e̲t̲S̲u̲m̲\n'PaperAudit.C05.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "d42e27e4f7f5a72240e85f5e4aad8b09267991b07c5a1a9b686d77fce43eaad0",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C05",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every n, c:N->R injective on 0..n, with V the (n+1)x(n+1) matrix V_{kj}=c_j^k (k = power row, j = node column), H the matrix with H_{i,i-1}=i and zero elsewhere, and W = V^{-1} H V (Mathlib inverse): for i,j in Fin(n+1), W_ij = (1/(c_j-c_i)) * prod_{k!=j}(c_j-c_k) / prod_{k!=i}(c_i-c_k) if i!=j, and sum_{k!=i} 1/(c_i-c_k) if i=j.",
+            "binders": [
+              {
+                "binder": "n : N, c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "injectivity of c on 0..n",
+                "bin": "STANDING",
+                "citation": "l. 9, l. 231"
+              },
+              {
+                "binder": "i j : Fin (n+1)",
+                "bin": "TYPING",
+                "citation": "l. 231-238 (0-based indices as in proof l. 246-256)"
+              },
+              {
+                "binder": "def V (Vandermonde, rows=powers)",
+                "bin": "TYPING",
+                "citation": "l. 20-24"
+              },
+              {
+                "binder": "def H (subdiagonal i at (i,i-1))",
+                "bin": "TYPING",
+                "citation": "l. 17-20"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 0,
+              "STANDING": 1,
+              "TYPING": 4,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "carrier R instead of 'real or complex' (l. 231): paper's own V,W are declared real (l. 15,20) so inconsistent source; flagged. Docstring declares it."
+            ],
+            "convention_risks": [
+              "Matrix.inverse is junk if V singular, but V is invertible under distinctness (not assumed, true)",
+              "division parse: ((1/(cj-ci))*P)/Q is the paper's expression",
+              "real-only carrier vs 'real or complex'"
+            ],
+            "nonvacuity_witness": "n=1, c=id",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "V, H, W and both branches match (1.1) and Theorem 2.2's product form with only the standing distinctness hypothesis; only deviation is the real carrier, which the paper's own matrix declarations support.",
+            "reviewer": "subagent",
+            "statement_sha256": "d42e27e4f7f5a72240e85f5e4aad8b09267991b07c5a1a9b686d77fce43eaad0"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C05",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Product form W_ij verified exactly against V^{-1}HV for 200 random rational node sets (n<=5), both i!=j and diagonal. Proof cites nonexistent labels (2.11),(2.12) and the Lemma 2.1 as misstated, but the displayed result matches the lemma's proof version (1/(c_j-c_i) factor).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "V^{-1}(2.3) times HV, Lemma 2.1 evaluated at c_j (with k!=i,j).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C05",
+        "label": "Theorem 2.2 (product form)",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          231,
+          238
+        ],
+        "proof_lines": [
+          246,
+          274
+        ],
+        "depends_on": [
+          "C01"
+        ],
+        "assumptions": [
+          "stated: c distinct (l. 9, 231)"
+        ],
+        "deviations": [
+          "carrier R instead of 'real or complex' (l. 231): paper's own V,W are declared real (l. 15,20) so inconsistent source; flagged. Docstring declares it."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: Product form W_ij verified exactly against V^{-1}HV for 200 random rational node sets (n<=5), both i!=j and diagonal. Proof cites nonexistent labels (2.11),(2.12) and the Lemma 2.1 as misstated, but the displayed result matches the lemma's proof version (1/(c_j-c_i) factor). Depends on C01 (refuted).",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::1",
+      "snippet_type": "THEOREM",
+      "location": "2.1",
+      "content": "Further, define\r\n\r\n\\[\r\n(2.9) \\quad \\binom{c_n}{c_n} = 1 \\quad \\text{and} \\quad \\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}\r\n{\\prod_{k=0}^{n-1} (c_{n-k} - c_0)}.\r\n\\]\r\n\r\nSetting \\( c_n = n \\) and \\( c_i = i \\), it is clear that \\( \\binom{c_n}{c_i} \\) is the binomial coefficient\r\n\r\n\\[\r\n\\binom{n}{i} = \\frac{n!}{i!(n-i)!},\r\n\\]\r\n\r\nwhere \\( n! \\) denotes the factorial of \\( n \\).\r\n\r\nNext we present the main theorem of this paper.\r\n\r\nTheorem 2.2. Let \\( c_i \\ (0 \\leq i \\leq n) \\) be distinct real or complex numbers, the elements of \\( W \\) in (1.1) are given by\r\n\r\n\\[\r\nW_{ij} = \r\n\\begin{cases}\r\n\\frac{1}{c_j - c_i} \\displaystyle\\prod_{\\substack{k=0 \\\\ k \\neq j}}^n (c_j - c_k) \\bigg/ \\prod_{\\substack{k=0 \\\\ k \\neq i}}^n (c_i - c_k), & i \\neq j, \\\\\r\n\\displaystyle\\sum_{\\substack{k=0 \\\\ k \\neq i}}^n \\frac{1}{c_i - c_k}, & i = j.\r\n\\end{cases}\r\n= \r\n\\begin{cases}\r\n\\frac{(-1)^{j-i} \\binom{c_n}{c_i}}{c_j - c_i} \\binom{c_n}{c_j}^{-1}, & i \\neq j, \\\\\r\n\\displaystyle\\sum_{\\substack{k=0 \\\\ k \\neq i}}^n \\frac{1}{c_i - c_k}, & i = j.\r\n\\end{cases}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Combine (2.8),(2.9) with product form",
+      "lean_result": {
+        "snippet_id": "paper::THEOREM::1",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C06.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C06 — Theorem 2.2 (binomial form with (2.8),(2.9)), paper lines 214-244.\r\n\r\nVerbatim: \"\\frac{(-1)^{j-i} \\binom{c_n}{c_i}}{c_j - c_i} \\binom{c_n}{c_j}^{-1}, i \\neq j\"\r\n\r\nTranslation: Generalized binomial `gb` per (2.8), (2.9); `(-1)^{j-i}` is an integer power.\r\nDeviations from the paper: `1 ≤ n` implicit (so that i = n and i = 0 differ).\r\n-/\r\n\r\nnamespace PaperAudit.C06\r\n\r\n/-- Vandermonde matrix `V_{kj} = c_j ^ k` (paper l. 20-24), rows indexed by the power. -/\r\ndef V (n : ℕ) (c : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun k j => c (j : ℕ) ^ (k : ℕ)\r\n\r\n/-- The matrix `H` of (1.1): entries `H_{i,i-1} = i`, zero elsewhere. -/\r\ndef H (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun i j => if (j : ℕ) + 1 = (i : ℕ) then ((i : ℕ) : ℝ) else 0\r\n\r\n/-- Generalized binomial `binom(c_n, c_i)`: (2.8) for `0 < i < n`, (2.9) for `i = n` and `i = 0`.\r\nCase `i = n` is tested first. -/\r\nnoncomputable def gb (n : ℕ) (c : ℕ → ℝ) (i : ℕ) : ℝ :=\r\n  if i = n then 1\r\n  else if i = 0 then\r\n    (-1 : ℝ) ^ n * (∏ k ∈ Finset.range n, (c n - c k)) / ∏ k ∈ Finset.range n, (c (n - k) - c 0)\r\n  else\r\n    (∏ k ∈ Finset.range n, (c n - c k)) /\r\n      ((-1 : ℝ) ^ (n - i) * ∏ k ∈ (Finset.range (n + 1)).erase i, (c i - c k))\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ), 1 ≤ n → ∀ (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i j : Fin (n + 1), i ≠ j →\r\n      ((V n c)⁻¹ * H n * V n c) i j =\r\n        (-1 : ℝ) ^ ((j : ℤ) - (i : ℤ)) * gb n c i / (c j - c i) * (gb n c j)⁻¹\r\n\r\nend PaperAudit.C06\r\n",
+          "compiler_feedback": "'PaperAudit.C06.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "2e57849ea71b8f1de87999fae273e9bd152c5f3778aaa428657fe1f22c5cdd09",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C06",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For n>=1, c injective on 0..n, V and H as in C05, and i!=j in Fin(n+1): (V^{-1} H V)_{ij} = (-1)^(j-i) * gb(i) / (c_j-c_i) * gb(j)^{-1}, where gb(i)=1 if i=n; else if i=0, (-1)^n prod_{k<n}(c_n-c_k)/prod_{k<n}(c_{n-k}-c_0); else prod_{k<n}(c_n-c_k)/((-1)^(n-i) prod_{k!=i}(c_i-c_k)).",
+            "binders": [
+              {
+                "binder": "n : N, 1 <= n",
+                "bin": "DECLARED",
+                "citation": "docstring; needed so i=n and i=0 differ; n=0 gives i!=j empty so benign"
+              },
+              {
+                "binder": "c, injectivity on 0..n",
+                "bin": "STANDING",
+                "citation": "l. 9, 231"
+              },
+              {
+                "binder": "i j : Fin (n+1), i != j",
+                "bin": "SOURCE",
+                "citation": "l. 241 (i != j case)"
+              },
+              {
+                "binder": "defs V, H, gb",
+                "bin": "TYPING",
+                "citation": "gb body matches (2.8) l. 210-211 and (2.9) l. 217-218; V,H l. 17-24"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 1,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "1 <= n (benign)",
+              "carrier R vs real-or-complex (paper's V is real)"
+            ],
+            "convention_risks": [
+              "gb case order: i=n tested first, consistent since n>=1",
+              "(-1)^((j:Z)-(i:Z)) is an integer zpow, no truncation",
+              "gb(j)^{-1} inverse of possibly-zero junk: gb is nonzero under distinctness",
+              "(2.9) i=0 formula as printed carries (-1)^n; Lean transcribes it verbatim"
+            ],
+            "nonvacuity_witness": "n=2, c=id, i=0, j=1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Lean transcribes the binomial form of Theorem 2.2 with gb exactly per (2.8),(2.9) as printed; the diagonal case is a trivial identity and omitted harmlessly (no new content). The printed (2.9) sign seems inconsistent with (2.8) at i=0, so the claim may be false for odd n, but that is fidelity to the paper.",
+            "reviewer": "subagent",
+            "statement_sha256": "2e57849ea71b8f1de87999fae273e9bd152c5f3778aaa428657fe1f22c5cdd09"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C06",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.93,
+        "severity": "critical",
+        "category": "Counterexample",
+        "defect_location": "Definition (2.9), sign (-1)^n (l. 217)",
+        "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+        "evidence": "By (2.8) extended to i=0, binom(c_n,c_0)=prod(c_n-c_k)/prod_{m=1}^n(c_m-c_0) (no sign), but (2.9) inserts (-1)^n, so B_0 has the wrong sign for odd n. Then binomial form W_ij=(-1)^{j-i}B_i/(c_j-c_i)/B_j is wrong when exactly one of i,j is 0 and n odd. Exact check: c=(1,-1,-8,8,7,2) n=5, i=5,j=0: true W=21/25, formula -21/25. Simplest: n=1, c=(0,1): B_0=-1. Product form of Thm 2.2 (C05) is correct.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "c=(1,-1,-8,8,7,2), i=5,j=0: formula gives -21/25, W_50=21/25",
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "refute",
+        "prover_note": "witness n=5 nodes (1,-1,-8,8,7,2), (i,j)=(5,0); fix: drop (-1)^n in (2.9).",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C06",
+        "label": "Theorem 2.2 (binomial form, with (2.8),(2.9))",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          214,
+          244
+        ],
+        "proof_lines": [
+          246,
+          274
+        ],
+        "depends_on": [
+          "C05",
+          "C04"
+        ],
+        "assumptions": [
+          "stated: distinct c"
+        ],
+        "deviations": [
+          "1 <= n (benign)",
+          "carrier R vs real-or-complex (paper's V is real)"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Proof of the negation compiles in Lean on a faithful, independently audited statement; matches the adversary's counterexample. By (2.8) extended to i=0, binom(c_n,c_0)=prod(c_n-c_k)/prod_{m=1}^n(c_m-c_0) (no sign), but (2.9) inserts (-1)^n, so B_0 has the wrong sign for odd n. Then binomial form W_ij=(-1)^{j-i}B_i/(c_j-c_i)/B_j is wrong when exactly one of i,j is 0 and n odd. Exact check: c=(1,-1,-8,8,7,2) n=5, i=5,j=0: true W=21/25, formula -21/25. Simplest: n=1, c=(0,1): B_0=-1. Product form of Thm 2.2 (C05) is correct.",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::1",
+      "snippet_type": "EQUATION",
+      "location": "2.1",
+      "content": "Further, define\r\n\r\n\\[\r\n(2.9) \\quad \\binom{c_n}{c_n} = 1 \\quad \\text{and} \\quad \\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}\r\n{\\prod_{k=0}^{n-1} (c_{n-k} - c_0)}.\r\n\\]\r\n\r\nSetting \\( c_n = n \\) and \\( c_i = i \\), it is clear that \\( \\binom{c_n}{c_i} \\) is the binomial coefficient\r\n\r\n\\[\r\n\\binom{n}{i} = \\frac{n!}{i!(n-i)!},\r\n\\]\r\n\r\nwhere \\( n! \\) denotes the factorial of \\( n \\).\r",
+      "route": "verify-math-lean",
+      "route_rationale": "direct substitution",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::1",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C07.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C07 — Generalized binomial equals the binomial coefficient for c_k = k, paper lines 214-227.\r\n\r\nVerbatim: \"Setting c_n = n and c_i = i, it is clear that \\binom{c_n}{c_i} is the binomial coefficient \\binom{n}{i} = \\frac{n!}{i!(n-i)!}\"\r\n\r\nTranslation: `gb` per (2.8), (2.9) evaluated at `c k = k`, compared with `Nat.choose`.\r\nDeviations from the paper: `1 ≤ n` implicit.\r\n-/\r\n\r\nnamespace PaperAudit.C07\r\n\r\n/-- Generalized binomial `binom(c_n, c_i)`: (2.8) for `0 < i < n`, (2.9) for `i = n` and `i = 0`.\r\nCase `i = n` is tested first. -/\r\nnoncomputable def gb (n : ℕ) (c : ℕ → ℝ) (i : ℕ) : ℝ :=\r\n  if i = n then 1\r\n  else if i = 0 then\r\n    (-1 : ℝ) ^ n * (∏ k ∈ Finset.range n, (c n - c k)) / ∏ k ∈ Finset.range n, (c (n - k) - c 0)\r\n  else\r\n    (∏ k ∈ Finset.range n, (c n - c k)) /\r\n      ((-1 : ℝ) ^ (n - i) * ∏ k ∈ (Finset.range (n + 1)).erase i, (c i - c k))\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ), 1 ≤ n → ∀ i ≤ n, gb n (fun k => (k : ℝ)) i = (n.choose i : ℝ)\r\n\r\nend PaperAudit.C07\r\n",
+          "compiler_feedback": "'PaperAudit.C07.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "0df59cbc75c1f71647f04d06d8ba2e8f67de4b804c1d8f69a80a45276d3d6c43",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C07",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For n>=1 and every i<=n, the generalized binomial gb (defined by (2.8) for 0<i<n, (2.9) for i=n and i=0) at nodes c_k=k, as a real number, equals Nat.choose n i.",
+            "binders": [
+              {
+                "binder": "n : N, 1 <= n",
+                "bin": "DECLARED",
+                "citation": "docstring; n=0 trivial (gb 0 0 = 1 = choose 0 0) so benign"
+              },
+              {
+                "binder": "i <= n",
+                "bin": "SOURCE",
+                "citation": "l. 221 (c_n=n, c_i=i; all i incl. 0 and n via (2.9))"
+              },
+              {
+                "binder": "c k = (k:R)",
+                "bin": "SOURCE",
+                "citation": "l. 221 'Setting c_n=n and c_i=i'"
+              },
+              {
+                "binder": "def gb",
+                "bin": "TYPING",
+                "citation": "(2.8),(2.9) l. 210-218"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "1 <= n (benign)"
+            ],
+            "convention_risks": [
+              "nodes k are automatically distinct so no distinctness premise needed",
+              "all denominators nonzero for these nodes"
+            ],
+            "nonvacuity_witness": "n=2, i=1: gb = 2 = choose 2 1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Matches the paper's 'it is clear' statement over all i in 0..n; with (2.9) as printed, i=0 gives (-1)^n vs choose n 0 = 1, so the claim looks false for odd n, which is a paper error, not a formalisation error.",
+            "reviewer": "subagent",
+            "statement_sha256": "0df59cbc75c1f71647f04d06d8ba2e8f67de4b804c1d8f69a80a45276d3d6c43"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C07",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.95,
+        "severity": "minor",
+        "category": "Counterexample",
+        "defect_location": "Definition (2.9) at c_k=k (l. 217)",
+        "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+        "evidence": "For c_k=k, n odd, generalized binom(c_n,c_0) from (2.9) equals -1, not C(n,0)=1 (n=1,3,5 checked; even n and 0<i<=n fine). So 'it is clear that binom(c_n,c_i) is the binomial coefficient' fails at i=0 for odd n.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "refute",
+        "prover_note": "n=1, c=(0,1): (2.9) gives (-1)^1*1/1=-1 != 1.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C07",
+        "label": "Generalized binomial reduces to ordinary binomial for c_k=k",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          214,
+          227
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04"
+        ],
+        "assumptions": [],
+        "deviations": [
+          "1 <= n (benign)"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Proof of the negation compiles in Lean on a faithful, independently audited statement; matches the adversary's counterexample. For c_k=k, n odd, generalized binom(c_n,c_0) from (2.9) equals -1, not C(n,0)=1 (n=1,3,5 checked; even n and 0<i<=n fine). So 'it is clear that binom(c_n,c_i) is the binomial coefficient' fails at i=0 for odd n.",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::COROLLARY::0",
+      "snippet_type": "COROLLARY",
+      "location": "2.1",
+      "content": "Corollary 2.3. Let \\( c_i = i \\ (0 \\leq i \\leq n) \\), the elements of the matrix \\( W \\) in (1.1) are\r\n\r\n\\[\r\nW_{ij} =\r\n\\begin{cases}\r\n\\displaystyle \\sum_{p=1}^i \\frac{1}{p} - \\sum_{p=1}^{n-i} \\frac{1}{p}, & i = j, \\\\\r\n\\frac{(-1)^{j-i} \\binom{n}{i}}{j-i} \\binom{n}{j}^{-1}, & i \\neq j, \\quad i,j = 0,1,\\ldots,n.\r\n\\end{cases}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "specialise Theorem 2.2",
+      "lean_result": {
+        "snippet_id": "paper::COROLLARY::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C08.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C08 — Corollary 2.3, paper lines 276-284.\r\n\r\nVerbatim: \"W_{ij} = \\sum_{p=1}^i \\frac{1}{p} - \\sum_{p=1}^{n-i} \\frac{1}{p}, i = j; \\frac{(-1)^{j-i} \\binom{n}{i}}{j-i} \\binom{n}{j}^{-1}, i \\neq j\"\r\n\r\nTranslation: c_i = i; V, H as in (1.1).\r\nDeviations from the paper: `1 ≤ n` not required.\r\n-/\r\n\r\nnamespace PaperAudit.C08\r\n\r\n/-- Vandermonde matrix `V_{kj} = c_j ^ k` (paper l. 20-24), rows indexed by the power. -/\r\ndef V (n : ℕ) (c : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun k j => c (j : ℕ) ^ (k : ℕ)\r\n\r\n/-- The matrix `H` of (1.1): entries `H_{i,i-1} = i`, zero elsewhere. -/\r\ndef H (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun i j => if (j : ℕ) + 1 = (i : ℕ) then ((i : ℕ) : ℝ) else 0\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (i j : Fin (n + 1)),\r\n      ((V n (fun k => (k : ℝ)))⁻¹ * H n * V n (fun k => (k : ℝ))) i j =\r\n        if i = j then\r\n          (∑ p ∈ Finset.Icc 1 (i : ℕ), (1 : ℝ) / p) - ∑ p ∈ Finset.Icc 1 (n - (i : ℕ)), (1 : ℝ) / p\r\n        else\r\n          (-1 : ℝ) ^ ((j : ℤ) - (i : ℤ)) * (n.choose i : ℝ) / (((j : ℕ) : ℝ) - ((i : ℕ) : ℝ)) *\r\n            ((n.choose j : ℝ))⁻¹\r\n\r\nend PaperAudit.C08\r\n",
+          "compiler_feedback": "C08.lean:127:31: warning: `Polynomial.eval_finset_sum` has been deprecated: Use `Polynomial.eval_finsetSum` instead\n\nHint: Replace the deprecated name:\n  e̵v̵a̵l̵_̵f̵i̵n̵s̵e̵t̵_̵s̵u̵m̵e̲v̲a̲l̲_̲f̲i̲n̲s̲e̲t̲S̲u̲m̲\nC08.lean:131:41: warning: `if_false` has been deprecated: Use `ite_false` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲\nC08.lean:143:46: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\nC08.lean:173:14: warning: `Polynomial.eval_finset_sum` has been deprecated: Use `Polynomial.eval_finsetSum` instead\n\nHint: Replace the deprecated name:\n  e̵v̵a̵l̵_̵f̵i̵n̵s̵e̵t̵_̵s̵u̵m̵e̲v̲a̲l̲_̲f̲i̲n̲s̲e̲t̲S̲u̲m̲\nC08.lean:236:20: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\nC08.lean:236:48: warning: `if_false` has been deprecated: Use `ite_false` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲\nC08.lean:241:26: warning: `if_false` has been deprecated: Use `ite_false` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲\nC08.lean:241:55: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\nC08.lean:241:20: warning: This simp argument is unused:\n  hij'\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [hij, if_false, not_false_eq_true, if_true]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nC08.lean:251:15: warning: This simp argument is unused:\n  Nat.cast_ne_zero\n\nHint: Omit it from the simp argument list.\n  [apply] simp only at *\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PaperAudit.C08.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "4b16697a54b8c6ba1e0c9659933a7863b3082f0c7c676d2b90f7a18670b06600",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C08",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For all n : N and i,j in Fin(n+1): (V^{-1} H V)_{ij} where V_{kj} = j^k (nodes c_j = j as reals, rows = powers) and H_{ik} = i if k+1=i else 0, equals: if i=j then sum_{p=1..i} 1/p - sum_{p=1..n-i} 1/p, else (-1)^(j-i) * C(n,i) / (j-i) * C(n,j)^{-1}. Matrix inverse is Mathlib's (nonsingular inverse; V is a Vandermonde on distinct nodes so invertible).",
+            "binders": [
+              {
+                "binder": "n : N",
+                "bin": "TYPING",
+                "citation": "l. 9, 276 (n is the size parameter)"
+              },
+              {
+                "binder": "i j : Fin (n+1)",
+                "bin": "TYPING",
+                "citation": "l. 282 i,j = 0..n"
+              },
+              {
+                "binder": "c_i = i (built into V)",
+                "bin": "SOURCE",
+                "citation": "l. 276"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "n=0 included (strictly more general; statement holds trivially there)"
+            ],
+            "convention_risks": [
+              "Matrix.inv of V: V invertible since nodes 0..n distinct",
+              "n-i natural subtraction: i<=n by Fin",
+              "zpow (-1)^(j-i) with integer exponent",
+              "division by j-i nonzero off-diagonal"
+            ],
+            "nonvacuity_witness": "n=1: V=[[1,1],[0,1]], H=[[0,0],[1,0]]; claim is an equation with no hypotheses",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "V, H match (1.1) (l. 17-24) with row=power convention, c_i=i, binomials and harmonic sums match l. 281-282 entrywise.",
+            "reviewer": "subagent",
+            "statement_sha256": "4b16697a54b8c6ba1e0c9659933a7863b3082f0c7c676d2b90f7a18670b06600"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C08",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Corollary statement verified exactly against V^{-1}HV for n=1..6 (diagonal harmonic form and off-diagonal with true binomials). Proof via Thm 2.2 binomial form would inherit the (2.9) sign error at i or j=0 for odd n; but the stated corollary uses true C(n,i), so it is correct.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_all.py"
+        ],
+        "passes": {
+          "restate": "see claims.json restatement",
+          "attack": "exact rational check on random instances (checks/A_all.py)",
+          "proof_steps": "see evidence",
+          "hypothesis_ledger": "distinctness used to divide; n>=1",
+          "cross_statement": "see evidence"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "specialise product form (C05) directly; avoid generalized binom at i=0.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C08",
+        "label": "Corollary 2.3",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          276,
+          284
+        ],
+        "proof_lines": [
+          286,
+          292
+        ],
+        "depends_on": [
+          "C06"
+        ],
+        "assumptions": [],
+        "deviations": [
+          "n=0 included (strictly more general; statement holds trivially there)"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: Corollary statement verified exactly against V^{-1}HV for n=1..6 (diagonal harmonic form and off-diagonal with true binomials). Proof via Thm 2.2 binomial form would inherit the (2.9) sign error at i or j=0 for odd n; but the stated corollary uses true C(n,i), so it is correct. Statement uses true binomials C(n,i), so it is correct although the paper's Thm 2.2 binomial form (C06) is not. Depends on C06 (refuted).",
+        "checks": [
+          "checks/A_all.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::1",
+      "snippet_type": "DERIVATION",
+      "location": "2.1",
+      "content": "REMARK 1. For the case \\( i = j \\), setting \\( p = i - k \\), we have\r\n\r\n\\[\r\n\\sum_{k=0, k \\neq i}^n \\frac{1}{i - k} = \\sum_{k=0}^{i-1} \\frac{1}{i - k} + \\sum_{k=i+1}^n \\frac{1}{i - k} = \\sum_{p=1}^i \\frac{1}{p} - \\sum_{p=1}^{n-i} \\frac{1}{p}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "split the sum, reindex",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::1",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C09.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C09 — Remark 1 diagonal identity, paper lines 286-290.\r\n\r\nVerbatim: \"\\sum_{k=0, k \\neq i}^n \\frac{1}{i - k} = \\sum_{p=1}^i \\frac{1}{p} - \\sum_{p=1}^{n-i} \\frac{1}{p}\"\r\n\r\nTranslation: Direct, over ℝ.\r\nDeviations from the paper: none.\r\n-/\r\n\r\nnamespace PaperAudit.C09\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n i : ℕ), i ≤ n →\r\n    ∑ k ∈ (Finset.range (n + 1)).erase i, (1 : ℝ) / ((i : ℝ) - (k : ℝ))\r\n      = (∑ p ∈ Finset.Icc 1 i, (1 : ℝ) / p) - ∑ p ∈ Finset.Icc 1 (n - i), (1 : ℝ) / p\r\n\r\nend PaperAudit.C09\r\n",
+          "compiler_feedback": "'PaperAudit.C09.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "2a33e97b72b33a09c0302d7786c0b87e7e44a8580965ed7a19537ff56f791c52",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C09",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For all naturals n, i with i<=n: sum over k in {0..n}\\{i} of 1/(i-k) (real) equals sum_{p=1..i} 1/p - sum_{p=1..n-i} 1/p.",
+            "binders": [
+              {
+                "binder": "n i : N",
+                "bin": "TYPING",
+                "citation": "l. 286-290"
+              },
+              {
+                "binder": "i <= n",
+                "bin": "TYPING",
+                "citation": "l. 289 index range 0<=i<=n (k from 0 to n, i an index)"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 0,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "n-i truncating subtraction safe since i<=n",
+              "1/(i-k) never divides by 0 as k erased i",
+              "Finset.Icc 1 0 empty sum = 0 matches empty sum in paper"
+            ],
+            "nonvacuity_witness": "n=2,i=1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Direct transcription of Remark 1 display; i<=n is implicit in the sum index set.",
+            "reviewer": "subagent",
+            "statement_sha256": "2a33e97b72b33a09c0302d7786c0b87e7e44a8580965ed7a19537ff56f791c52"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C09",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Exact rational check n=0..7 all i: identity holds (script B_batch.py prints 'C09 ok'). Note i=0 or i=n gives an empty sum, consistent.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "see evidence",
+          "attack": "exact sympy checks n=1..5",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinctness used for V invertible",
+          "cross_statement": "consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Prove by splitting k<i and k>i and reindexing p=i-k, p=k-i.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C09",
+        "label": "Remark 1 diagonal identity",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          286,
+          290
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C08"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: Exact rational check n=0..7 all i: identity holds (script B_batch.py prints 'C09 ok'). Note i=0 or i=n gives an empty sum, consistent.",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::2",
+      "snippet_type": "DERIVATION",
+      "location": "2.2",
+      "content": "respectively. Due to \\( \\theta^{k-1} = \\sum_{j=1}^n c_j^{k-1} l_j(\\theta) \\) for \\( k = 1,2,\\ldots,n \\), (2.14) is equivalent to the following systems [11]\r\n\r\n\\[\r\n(2.15) \\qquad \\sum_{j=1}^n a_{ij} c_j^{k-1} = \\frac{c_i^k}{k}, \\quad k = 1,2,\\ldots,n, \\quad i = 1,2,\\ldots,n.\r\n\\]\r\n\r\nFrom (2.15), we have\r\n\r\n\\[\r\n(2.16) \\qquad A = C_n V_n D_n^{-1} V_n^{-1},\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "matrix form of (2.15), V_n invertible",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C10.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C10 — Eq. (2.16), paper lines 308-318.\r\n\r\nVerbatim: \"A = C_n V_n D_n^{-1} V_n^{-1}\"\r\n\r\nTranslation: Nodes c_1..c_n indexed by `Fin n` (index shift); (2.15) stated for k = 1..n as `∑ j, A i j * c j ^ k = c i ^ (k+1) / (k+1)` with `k : Fin n` the 0-based exponent.\r\nDeviations from the paper: Distinctness of nodes (stated l. 9). Index shift by one.\r\n-/\r\n\r\nnamespace PaperAudit.C10\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (c : Fin n → ℝ), Function.Injective c →\r\n    ∀ A : Matrix (Fin n) (Fin n) ℝ,\r\n      (∀ (i k : Fin n), ∑ j, A i j * c j ^ (k : ℕ) = c i ^ ((k : ℕ) + 1) / (((k : ℕ) : ℝ) + 1)) →\r\n        A = Matrix.diagonal c * Matrix.of (fun (i k : Fin n) => c i ^ (k : ℕ)) *\r\n              (Matrix.diagonal (fun k : Fin n => ((k : ℕ) : ℝ) + 1))⁻¹ *\r\n              (Matrix.of (fun (i k : Fin n) => c i ^ (k : ℕ)))⁻¹\r\n\r\nend PaperAudit.C10\r\n",
+          "compiler_feedback": "'PaperAudit.C10.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "94289bc3dd38b5c01561bf0b3064fda2c57ceb6ff546eb15a05b44fdb7d7efb5",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C10",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For all n and distinct real nodes c : Fin n -> R and every real n x n matrix A satisfying, for all i,k in Fin n, sum_j A_ij c_j^k = c_i^{k+1}/(k+1), we have A = diag(c) * V * diag(k+1)^{-1} * V^{-1} where V_{ik} = c_i^k (Mathlib matrix inverses).",
+            "binders": [
+              {
+                "binder": "n : N, c : Fin n -> R",
+                "bin": "TYPING",
+                "citation": "l. 302, 321-340 (nodes c_1..c_n, 0-based index shift)"
+              },
+              {
+                "binder": "Function.Injective c",
+                "bin": "SOURCE",
+                "citation": "l. 9 distinct nodes; l. 345 distinct"
+              },
+              {
+                "binder": "A : Matrix (Fin n) (Fin n) R",
+                "bin": "TYPING",
+                "citation": "l. 299"
+              },
+              {
+                "binder": "hA: (2.15) in 0-based form",
+                "bin": "SOURCE",
+                "citation": "l. 311, 314 'From (2.15), we have'"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [
+              "nodes being zeros of the Legendre/Radau polynomials and nonzero (not needed for (2.16); Lean is strictly more general)"
+            ],
+            "deviations": [
+              "index shift 1..n -> Fin n (declared)",
+              "nodes arbitrary distinct reals rather than polynomial zeros (generalisation)",
+              "A given by (2.15) rather than (2.14) integral; paper itself derives (2.16) 'From (2.15)'"
+            ],
+            "convention_risks": [
+              "Matrix inverses junk if singular: V invertible (distinct nodes), D invertible",
+              "n=0 trivial"
+            ],
+            "nonvacuity_witness": "n=1, c=(1): A=[[1]] satisfies (2.15) (a*1=1/1)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Equation system (2.15) in matrix form is A V_n = C_n V_n D_n^{-1}; Lean states the same conclusion with V_n rows=nodes, cols=powers matching l. 335-340.",
+            "reviewer": "subagent",
+            "statement_sha256": "94289bc3dd38b5c01561bf0b3064fda2c57ceb6ff546eb15a05b44fdb7d7efb5"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C10",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "sympy: A built from integral of Lagrange basis equals C V D^-1 V^-1 for n=2..5 (C10 True). Derivation: (A V_n)_{ik}=c_i^k/k=(C V_n D^-1)_{ik}.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "see evidence",
+          "attack": "exact sympy checks n=1..5",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinctness used for V invertible",
+          "cross_statement": "consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Prove: A V_n = C_n V_n D_n^{-1}, V_n invertible since c distinct.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C10",
+        "label": "Eq. (2.16) A = C_n V_n D_n^{-1} V_n^{-1}",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          308,
+          318
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: distinct c_i"
+        ],
+        "deviations": [
+          "index shift 1..n -> Fin n (declared)",
+          "nodes arbitrary distinct reals rather than polynomial zeros (generalisation)",
+          "A given by (2.15) rather than (2.14) integral; paper itself derives (2.16) 'From (2.15)'"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: sympy: A built from integral of Lagrange basis equals C V D^-1 V^-1 for n=2..5 (C10 True). Derivation: (A V_n)_{ik}=c_i^k/k=(C V_n D^-1)_{ik}.",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::2",
+      "snippet_type": "EQUATION",
+      "location": "2.2",
+      "content": "F = \\begin{pmatrix}\r\n0 & 1 & & \\\\\r\n& \\ddots & \\ddots & \\\\\r\n& & \\ddots & 1 \\\\\r\n& & & 0\r\n\\end{pmatrix}_{(n+1)\\times(n+1)}\r\n\\]\r\n\r\nA straightforward computation implies\r\n\r\n\\[\r\n(2.18) \\quad V^T F = \\begin{pmatrix} 0 & e_1^T \\\\ c_0 & V_n \\end{pmatrix} \\quad \\text{and} \\quad H^T = F \\begin{pmatrix} 0 & c_0^T \\\\ c_0 & C_n \\end{pmatrix}.\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "direct computation",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C11.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C11 — Eq. (2.18), first identity V^T F, paper lines 376-380.\r\n\r\nVerbatim: \"V^T F = \\begin{pmatrix} 0 & e_1^T \\\\ c_0 & V_n \\end{pmatrix}\"\r\n\r\nTranslation: Block matrix `[[0, e_1^T],[c_0, V_n]]` written entrywise: top-left 0; top row `e_1^T`; first column the vector `(c_0, c_0^2, ..., c_0^n)`; lower-right `V_n` with entries `c_i^(j-1)`.\r\nDeviations from the paper: `c_0 = 0` (Theorem 2.4, l. 345), `1 ≤ n`.\r\n-/\r\n\r\nnamespace PaperAudit.C11\r\n\r\n/-- Vandermonde matrix `V_{kj} = c_j ^ k` (paper l. 20-24), rows indexed by the power. -/\r\ndef V (n : ℕ) (c : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun k j => c (j : ℕ) ^ (k : ℕ)\r\n\r\n/-- The matrix `H` of (1.1): entries `H_{i,i-1} = i`, zero elsewhere. -/\r\ndef H (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun i j => if (j : ℕ) + 1 = (i : ℕ) then ((i : ℕ) : ℝ) else 0\r\n\r\n/-- The nilpotent shift `F` of l. 368-373: ones on the superdiagonal. -/\r\ndef F (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun a b => if (b : ℕ) = (a : ℕ) + 1 then 1 else 0\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ), 1 ≤ n → ∀ (c : ℕ → ℝ), c 0 = 0 → (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    (V n c).transpose * F n =\r\n      Matrix.of fun (i j : Fin (n + 1)) =>\r\n        if (i : ℕ) = 0 then (if (j : ℕ) = 1 then 1 else 0)\r\n        else if (j : ℕ) = 0 then c 0 ^ (i : ℕ)\r\n        else c i ^ ((j : ℕ) - 1)\r\n\r\nend PaperAudit.C11\r\n",
+          "compiler_feedback": "'PaperAudit.C11.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "952a4a54a2050d4b54d96e78b504b880241de8d30a8a26a62c780c5a87289f42",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C11",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For n>=1, c : N -> R with c 0 = 0 and c injective on 0..n: V^T F (V_{kj}=c_j^k, F ones on superdiagonal) equals the (n+1)x(n+1) matrix M with row 0 = e_1^T (1 at column 1, else 0); for i>=1 column 0 = c_0^i; for i,j>=1 entry c_i^{j-1}.",
+            "binders": [
+              {
+                "binder": "n, 1<=n",
+                "bin": "DECLARED",
+                "citation": "docstring; block form needs e_1 in R^n, n>=1 (l. 343)"
+              },
+              {
+                "binder": "c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "c 0 = 0",
+                "bin": "SOURCE",
+                "citation": "l. 345 (Thm 2.4 premise), proof l. 359"
+              },
+              {
+                "binder": "distinctness of c_0..c_n",
+                "bin": "STANDING",
+                "citation": "l. 9, 345"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 1,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [
+              "c_i != 0 for i>=1 (not needed; Lean is more general)"
+            ],
+            "deviations": [
+              "n>=1 (benign: needed for block shape)",
+              "block (c_0, V_n) written entrywise with c_0 = (c_0,...,c_0^n) literal, matching l. 343"
+            ],
+            "convention_risks": [
+              "natural subtraction j-1 only used when j>=1",
+              "0^0 not hit: first-column uses c 0 ^ i with i>=1"
+            ],
+            "nonvacuity_witness": "n=2, c=(0,1,2)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Entrywise block encoding matches (2.18) first identity under c_0=0; checked (V^T F)_{ij}=V^T_{i,j-1}.",
+            "reviewer": "subagent",
+            "statement_sha256": "952a4a54a2050d4b54d96e78b504b880241de8d30a8a26a62c780c5a87289f42"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C11",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "sympy: V^T F == [[0,e1^T],[0,V_n]] for n=2..5 with c_0=0 (the block c_0 denotes the zero vector).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "see evidence",
+          "attack": "exact sympy checks n=1..5",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinctness used for V invertible",
+          "cross_statement": "consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Direct entrywise computation (V^T F)_{ij}=c_i^{j-1}.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C11",
+        "label": "Eq. (2.18) first identity V^T F",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          368,
+          380
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: c_0=0 (Thm 2.4)"
+        ],
+        "deviations": [
+          "n>=1 (benign: needed for block shape)",
+          "block (c_0, V_n) written entrywise with c_0 = (c_0,...,c_0^n) literal, matching l. 343"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: sympy: V^T F == [[0,e1^T],[0,V_n]] for n=2..5 with c_0=0 (the block c_0 denotes the zero vector).",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::3",
+      "snippet_type": "EQUATION",
+      "location": "2.2",
+      "content": "F = \\begin{pmatrix}\r\n0 & 1 & & \\\\\r\n& \\ddots & \\ddots & \\\\\r\n& & \\ddots & 1 \\\\\r\n& & & 0\r\n\\end{pmatrix}_{(n+1)\\times(n+1)}\r\n\\]\r\n\r\nA straightforward computation implies\r\n\r\n\\[\r\n(2.18) \\quad V^T F = \\begin{pmatrix} 0 & e_1^T \\\\ c_0 & V_n \\end{pmatrix} \\quad \\text{and} \\quad H^T = F \\begin{pmatrix} 0 & c_0^T \\\\ c_0 & C_n \\end{pmatrix}.\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "The proof's next line uses D_n instead of C_n.",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::3",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C12.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C12 — Eq. (2.18), second identity H^T, paper lines 376-380.\r\n\r\nVerbatim: \"H^T = F \\begin{pmatrix} 0 & c_0^T \\\\ c_0 & C_n \\end{pmatrix}\"\r\n\r\nTranslation: Block matrix `[[0, c_0^T],[c_0, C_n]]` entrywise: top row `c_0^j`, first column `c_0^i`, lower-right `diag(c_1..c_n)`.\r\nDeviations from the paper: `c_0 = 0`, `c_i ≠ 0` for `1 ≤ i ≤ n` (Theorem 2.4, l. 345), `1 ≤ n`.\r\n-/\r\n\r\nnamespace PaperAudit.C12\r\n\r\n/-- Vandermonde matrix `V_{kj} = c_j ^ k` (paper l. 20-24), rows indexed by the power. -/\r\ndef V (n : ℕ) (c : ℕ → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun k j => c (j : ℕ) ^ (k : ℕ)\r\n\r\n/-- The matrix `H` of (1.1): entries `H_{i,i-1} = i`, zero elsewhere. -/\r\ndef H (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun i j => if (j : ℕ) + 1 = (i : ℕ) then ((i : ℕ) : ℝ) else 0\r\n\r\n/-- The nilpotent shift `F` of l. 368-373: ones on the superdiagonal. -/\r\ndef F (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=\r\n  Matrix.of fun a b => if (b : ℕ) = (a : ℕ) + 1 then 1 else 0\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ), 1 ≤ n → ∀ (c : ℕ → ℝ), c 0 = 0 → (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    (∀ i, 1 ≤ i → i ≤ n → c i ≠ 0) →\r\n    (H n).transpose = F n *\r\n      Matrix.of fun (i j : Fin (n + 1)) =>\r\n        if (i : ℕ) = 0 then c 0 ^ (j : ℕ)\r\n        else if (j : ℕ) = 0 then c 0 ^ (i : ℕ)\r\n        else if i = j then c i else 0\r\n\r\nend PaperAudit.C12\r\n",
+          "compiler_feedback": "'PaperAudit.C12.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "ecec475105512c3787554ba198cd9466ded8a5032e661c130e5373af72056a18",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C12",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For n>=1, c with c 0 = 0, c injective on 0..n, c_i != 0 for 1<=i<=n: H^T = F * M where M_{0j} = c_0^j, M_{i0} = c_0^i (i>=1), M_{ii} = c_i for i>=1, other entries 0 (i.e. [[.,c_0^T],[c_0,C_n]] with C_n = diag(c_1..c_n)). Note this asserts (H^T)_{i,i+1} = i+1 equals c_{i+1}, i.e. it uses C_n literally as in the paper l. 379 (the proof's next line uses D_n instead), so the Lean claim is the paper's literal (likely erroneous) statement, not a repaired one.",
+            "binders": [
+              {
+                "binder": "n, 1<=n",
+                "bin": "DECLARED",
+                "citation": "docstring; block shape"
+              },
+              {
+                "binder": "c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9"
+              },
+              {
+                "binder": "c 0 = 0",
+                "bin": "SOURCE",
+                "citation": "l. 345"
+              },
+              {
+                "binder": "distinctness",
+                "bin": "STANDING",
+                "citation": "l. 9, 345"
+              },
+              {
+                "binder": "c_i != 0, 1<=i<=n",
+                "bin": "SOURCE",
+                "citation": "l. 345"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 1,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "n>=1",
+              "entry (0,0) of the block matrix is c_0^0 = 1 in Lean versus 0 in the paper; harmless because F annihilates row 0 of its right factor ((F M)_{aj}=M_{a+1,j}), so the equation is logically identical for every c",
+              "top row c_0^j entirely irrelevant for the same reason"
+            ],
+            "convention_risks": [
+              "0^0 = 1 at (0,0), neutralised by F",
+              "claim likely false for general c (needs D_n not C_n); faithful regardless"
+            ],
+            "nonvacuity_witness": "n=2, c=(0,1,2) (hypotheses satisfied; equation true here since c_i=i)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Equation H^T = F*M is identical to the paper's for the paper's block matrix because the only difference (row 0 of M) is killed by F; Lean encodes C_n as written.",
+            "reviewer": "subagent",
+            "statement_sha256": "ecec475105512c3787554ba198cd9466ded8a5032e661c130e5373af72056a18"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C12",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.93,
+        "severity": "minor",
+        "category": "Algebraic manipulation",
+        "defect_location": "(2.18), second identity, l. 379",
+        "exact_quote": "H^T = F \\begin{pmatrix} 0 & c_0^T",
+        "evidence": "H^T is upper bidiagonal with (k,k+1) entry k+1, so H^T = F diag(0,1,..,n) = F [[0,c_0^T],[c_0,D_n]]. With C_n the (k,k+1) entry would be c_{k+1}. Exact check: c=(0,1/3,5/7,2,-1): H^T==F*[0,C_n] is False, with D_n True. It coincides only when c_i=i (n=2,3,5 tests printed True). The proof's very next display uses D_n, so the displayed (2.18) is a typo that contradicts the proof's own use; the conclusion survives.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "H^T=F diag(0,C_n)",
+          "attack": "exact sympy, random nodes n=4: False",
+          "proof_steps": "WRONG statement; repair C_n->D_n",
+          "hypothesis_ledger": "c_0=0 only used to kill off-diagonal blocks",
+          "cross_statement": "inconsistent with next line (2.19 derivation) which uses D_n"
+        },
+        "alternate_readings": [],
+        "prover_hint": "refute",
+        "prover_note": "Statement false for general c_i; true with D_n in place of C_n.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C12",
+        "label": "Eq. (2.18) second identity H^T",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          368,
+          380
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: c_0=0"
+        ],
+        "deviations": [
+          "n>=1",
+          "entry (0,0) of the block matrix is c_0^0 = 1 in Lean versus 0 in the paper; harmless because F annihilates row 0 of its right factor ((F M)_{aj}=M_{a+1,j}), so the equation is logically identical for every c",
+          "top row c_0^j entirely irrelevant for the same reason"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Proof of the negation compiles in Lean on a faithful, independently audited statement; matches the adversary's counterexample. H^T is upper bidiagonal with (k,k+1) entry k+1, so H^T = F diag(0,1,..,n) = F [[0,c_0^T],[c_0,D_n]]. With C_n the (k,k+1) entry would be c_{k+1}. Exact check: c=(0,1/3,5/7,2,-1): H^T==F*[0,C_n] is False, with D_n True. It coincides only when c_i=i (n=2,3,5 tests printed True). The proof's very next display uses D_n, so the displayed (2.18) is a typo that contradicts the proof's own use; the conclusion survives.",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::2",
+      "snippet_type": "THEOREM",
+      "location": "2.2",
+      "content": "Define \\( e_1 = (1,0,\\cdots,0)^T \\in \\mathbb{R}^n \\), \\( e = (1,1,\\cdots,1)^T \\in \\mathbb{R}^n \\), and \\( c_0 = (c_0, c_0^2, \\cdots, c_0^n)^T \\), we have the following theorem.\r\n\r\nTHEOREM 2.4. Let \\( c_0 = 0 \\), \\( c_i \\neq 0\\) \\((1 \\leq i \\leq n)\\) be distinct real numbers, we have\r\n\r\n\\[\r\n\\begin{aligned}\r\n\\left( e_1^T V_n^{-1} C_n^{-1} \\right)_i &= \\frac{(-1)^i}{-c_i} \\begin{pmatrix} c_n \\\\ c_i \\\\ c_0 \\end{pmatrix}, \\quad\r\n(-A^{-1}e)_i = \\frac{(-1)^i}{c_i} \\begin{pmatrix} c_n \\\\ c_0 \\\\ c_i \\end{pmatrix} \\text{ and} \\\\[2ex]\r\n(A^{-1})_{ij} &= \r\n\\begin{cases}\r\n\\frac{(-1)^{i-j}}{c_i - c_j} \\begin{pmatrix} c_n \\\\ c_j \\\\ c_i \\end{pmatrix}, & i \\neq j, \\\\[2ex]\r\n\\sum_{k=0, k\\neq i}^n \\frac{1}{c_i - c_k}, & i = j.\r\n\\end{cases}\r\n\\end{aligned}\r\n\\]\r",
+      "route": "verify-math",
+      "route_rationale": "The trinomial symbol is never defined; only a ratio of two-argument binomials is derivable.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C13",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.85,
+        "severity": "critical",
+        "category": "Cross-statement inconsistency",
+        "defect_location": "definition (2.9) of binom(c_n;c_0), l. 217, used in the first two formulas of Theorem 2.4",
+        "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+        "evidence": "The first two displayed formulas of Thm 2.4 involve the trinomial symbol (undefined; natural reading binom(c_n,c_j)/binom(c_n,c_i)) with c_0, hence use (2.9). Exact check (B_batch.py): e1^T V_n^{-1}C_n^{-1} and -A^{-1}e formulas FAIL for n=3 (c=0,1,2,3) and n=5, pass for n=2,4. Root cause (B_thm22.py): (2.9) differs from the uniform (2.8) at i=0 by a factor (-1)^n; Theorem 2.2 off-diagonal entries in row/column 0 are wrong for odd n under (2.9) (n=3 nodes 0,1,3,4: bad entries (0,1..3),(1..3,0)), correct with (2.8). The (A^{-1})_{ij} formula (i,j>=1) is correct (True for all tested n). Alternate reading: if the trinomial is read via (2.8) uniformly, the claim holds.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py",
+          "checks/B_thm22.py"
+        ],
+        "passes": {
+          "restate": "entries of three matrices via trinomial symbol",
+          "attack": "exact check n=2..5",
+          "proof_steps": "block algebra (2.17)-(2.19) OK; formula step inherits wrong (2.9) for odd n",
+          "hypothesis_ledger": "c_0=0, distinct",
+          "cross_statement": "depends on C05 (Thm 2.2) and (2.9); sign defect for odd n"
+        },
+        "alternate_readings": [],
+        "prover_hint": "refute",
+        "prover_note": "Claim true if binom(c_n;c_0) taken from (2.8); false for odd n with (2.9). Note defect belongs to (2.9)/Theorem 2.2 (check dependency C05)",
+        "new_claim_suggested": "Definition (2.9) of binom(c_n,c_0): consistency with (2.8) and Theorem 2.2 for odd n"
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C13",
+        "label": "Theorem 2.4",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          343,
+          357
+        ],
+        "proof_lines": [
+          359,
+          396
+        ],
+        "depends_on": [
+          "C05",
+          "C10",
+          "C14"
+        ],
+        "assumptions": [
+          "stated: c_0=0, c_i!=0 distinct"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: The trinomial symbol is never defined; only a ratio of two-argument binomials is derivable.). The first two displayed formulas of Thm 2.4 involve the trinomial symbol (undefined; natural reading binom(c_n,c_j)/binom(c_n,c_i)) with c_0, hence use (2.9). Exact check (B_batch.py): e1^T V_n^{-1}C_n^{-1} and -A^{-1}e formulas FAIL for n=3 (c=0,1,2,3) and n=5, pass for n=2,4. Root cause (B_thm22.py): (2.9) differs from the uniform (2.8) at i=0 by a factor (-1)^n; Theorem 2.2 off-diagonal entries in row/column 0 are wrong for odd n under (2.9) (n=3 nodes 0,1,3,4: bad entries (0,1..3),(1..3,0)), correct with (2.8). The (A^{-1})_{ij} formula (i,j>=1) is correct (True for all tested n). Alternate reading: if the trinomial is read via (2.8) uniformly, the claim holds.",
+        "checks": [
+          "checks/B_batch.py",
+          "checks/B_thm22.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::1",
+      "snippet_type": "PROOF_STEP",
+      "location": "2.2",
+      "content": "\\[\r\n\\begin{aligned}\r\nW^T &= V^T H^T V^{-T} = V^T F \\begin{pmatrix} 0 & c_0^T \\\\ c_0 & D_n \\end{pmatrix} \\begin{pmatrix} 1 & c_0^T \\\\ -V_n^{-1}C_n^{-1}e & V_n^{-1}C_n^{-1} \\end{pmatrix} \\\\\r\n&= \\begin{pmatrix} 0 & e_1^T \\\\ c_0 & V_n \\end{pmatrix} \\begin{pmatrix} 0 & c_0^T \\\\ c_0 & D_n \\end{pmatrix} \\begin{pmatrix} 1 & c_0^T \\\\ -V_n^{-1}C_n^{-1}e & V_n^{-1}C_n^{-1} \\end{pmatrix} \\\\\r\n&= \\begin{pmatrix} 0 & e_1^T D_n \\\\ c_0 & V_n D_n \\end{pmatrix} \\begin{pmatrix} 1 & c_0^T \\\\ -V_n^{-1}C_n^{-1}e & V_n^{-1}C_n^{-1} \\end{pmatrix} \\\\\r\n(2.19) \\quad &= \\begin{pmatrix}\r\n-e_1^T D_n V_n^{-1} C_n^{-1} e & e_1^T D_n V_n^{-1} C_n^{-1} \\\\\r\n-V_n D_n V_n^{-1} C_n^{-1} e & V_n D_n V_n^{-1} C_n^{-1}\r\n\\end{pmatrix}.\r\n\\end{aligned}\r\n\\]\r\n\r\nCombining (2.16), (2.19), and Theorem 2.2 completes the proof.\r",
+      "route": "verify-math",
+      "route_rationale": "block multiplication",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C14",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "sympy: W_n^T == A^{-1} for n=2..5 and full chain (2.19) lower-right block V_n D V_n^{-1} C_n^{-1}=A^{-1} holds. The displayed use of D_n in the second line contradicts (2.18) as printed (C_n), see C12; otherwise block multiplication is correct.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "see evidence",
+          "attack": "exact sympy checks n=1..5",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinctness used for V invertible",
+          "cross_statement": "consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Prove from block product; use D_n in (2.18).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C14",
+        "label": "Proof of Thm 2.4: (2.19) and W_n^T = A^{-1}",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          384,
+          396
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C10",
+          "C11",
+          "C12",
+          "C05"
+        ],
+        "assumptions": [
+          "stated: c_0=0"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review found no defect; informal pass only. sympy: W_n^T == A^{-1} for n=2..5 and full chain (2.19) lower-right block V_n D V_n^{-1} C_n^{-1}=A^{-1} holds. The displayed use of D_n in the second line contradicts (2.18) as printed (C_n), see C12; otherwise block multiplication is correct. Depends on C12 (refuted).",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::APPLICATION::0",
+      "snippet_type": "APPLICATION",
+      "location": "2.2",
+      "content": "Recently, a family of A-stable BIM for solving parabolic equations has been introduced in [17]. BIM have the same desirable properties as IRK methods and are time-parallel in the sense that they compute the solutions at several time steps simultaneously. It shows that the inverse of the BIM matrix can be also given explicitly, i.e.,\r\n\r\n\\[\r\nN = D_n (V_n D_n V_n^{-1} D_n^{-1}) D_n^{-1} + D_n^{-1},\r\n\\]\r\n\r\nwhere \\( D_n \\) and \\( V_n \\) are defined in (2.16) and \\( c_i = i \\). The explicit expression of \\( N \\) plays an important role in constructing new BIM with positive definite BIM matrices. Then the traditional finite element theory for parabolic equations discretized by the backward Euler or Crank-Nicolson schemes can also be extended to BIM.\r",
+      "route": "verify-math",
+      "route_rationale": "BIM matrix not defined in this paper.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C15",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.8,
+        "severity": "minor",
+        "category": "Cross-statement inconsistency",
+        "defect_location": "l. 403, formula for N",
+        "exact_quote": "N = D_n (V_n D_n V_n^{-1} D_n^{-1}) D_n^{-1} + D_n^{-1},",
+        "evidence": "For c_i=i the paper proves W_n^T = V D V^{-1} D^{-1} is the inverse of the collocation-type matrix A, and claims (ll. 30-32) it is the inverse of the BIM matrix; but l. 403 states the BIM inverse is N = D(V D V^{-1}D^{-1})D^{-1}+D^{-1} = D W_n^T D^{-1}+D^{-1}. Exact: n=1: W_1^T=1, N=2; n=2: N=[[1,1/4],[-4,2]], W_2^T=[[0,1/2],[-2,3/2]]; N != W_n^T and N != inverse of it. Two different matrices are both called 'the inverse of the BIM matrix'. BIM matrix is undefined in the paper, so which is wrong cannot be settled (N is quoted from [17]).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "N formula as inverse of BIM matrix",
+          "attack": "compare with W_n^T for c_i=i, n=1..5",
+          "proof_steps": "no proof; cited",
+          "hypothesis_ledger": "BIM matrix undefined",
+          "cross_statement": "contradicts l.30-32/C21"
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Unprovable as stated (BIM matrix undefined); only the inconsistency N != W_n^T is checkable.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C15",
+        "label": "BIM inverse formula N",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          400,
+          406
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C14"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: BIM matrix not defined in this paper.). For c_i=i the paper proves W_n^T = V D V^{-1} D^{-1} is the inverse of the collocation-type matrix A, and claims (ll. 30-32) it is the inverse of the BIM matrix; but l. 403 states the BIM inverse is N = D(V D V^{-1}D^{-1})D^{-1}+D^{-1} = D W_n^T D^{-1}+D^{-1}. Exact: n=1: W_1^T=1, N=2; n=2: N=[[1,1/4],[-4,2]], W_2^T=[[0,1/2],[-2,3/2]]; N != W_n^T and N != inverse of it. Two different matrices are both called 'the inverse of the BIM matrix'. BIM matrix is undefined in the paper, so which is wrong cannot be settled (N is quoted from [17]).",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::4",
+      "snippet_type": "EQUATION",
+      "location": "3",
+      "content": "\\tilde{g}_i = \\frac{\\psi(c_{i+1})}{\\psi(c_i)}\r\n\\]\r\n\\[\r\n= \\frac{(c_{i+1} - c_0)(c_{i+1} - c_1)\\cdots(c_{i+1} - c_{i-1})(c_{i+1} - c_{i})(c_{i+1} - c_{i+2})\\cdots(c_{i+1} - c_{n})}{(c_i - c_0)(c_i - c_1)\\cdots(c_i - c_{i-1})(c_i - c_{i+1})(c_i - c_{i+2})\\cdots(c_i - c_n)}\r\n\\]\r\n\\[\r\n= -\\frac{(c_{i+1} - c_0)(c_{i+1} - c_1)\\cdots(c_{i+1} - c_{i-1})(c_{i+1} - c_{i+2})\\cdots(c_{i+1} - c_n)}{(c_i - c_0)(c_i - c_1)\\cdots(c_i - c_{i-1})(c_i - c_{i+2})\\cdots(c_i - c_n)}\r\n\\]\r\n\\[\r\n\\tag{3.10}\r\n= -\\prod_{\\substack{k=0 \\\\ k\\neq i,i+1}}^n \\frac{(c_{i+1} - c_k)}{(c_i - c_k)} = -\\prod_{\\substack{k=0 \\\\ k\\neq i,i+1}}^n \\frac{G_{(i+1)k}}{G_{ik}}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "cancel the (c_{i+1}-c_i) and (c_i-c_{i+1}) factors",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::4",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-eco/lean/Proofs/C16.lean",
+          "formal_statement": "import Mathlib\r\n\r\n/-!\r\nClaim C16 — Eq. (3.10), paper lines 518-529.\r\n\r\nVerbatim: \"\\frac{\\psi(c_{i+1})}{\\psi(c_i)} = -\\prod_{k \\neq i,i+1}^n \\frac{(c_{i+1} - c_k)}{(c_i - c_k)}\"\r\n\r\nTranslation: Section-3 reading `psi(c_i) = ∏_{k≠i}(c_i-c_k)` (3.3).\r\nDeviations from the paper: `0 ≤ i < n` as in the definition of g~.\r\n-/\r\n\r\nnamespace PaperAudit.C16\r\n\r\n\r\ndef claim : Prop :=\r\n  ∀ (n : ℕ) (c : ℕ → ℝ), (∀ a ≤ n, ∀ b ≤ n, c a = c b → a = b) →\r\n    ∀ i, i < n →\r\n      (∏ k ∈ (Finset.range (n + 1)).erase (i + 1), (c (i + 1) - c k)) /\r\n          (∏ k ∈ (Finset.range (n + 1)).erase i, (c i - c k))\r\n        = -∏ k ∈ ((Finset.range (n + 1)).erase i).erase (i + 1), ((c (i + 1) - c k) / (c i - c k))\r\n\r\nend PaperAudit.C16\r\n",
+          "compiler_feedback": "'PaperAudit.C16.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "04d39402f0c80c820cfb48b1570d758b76bd784539aa17d75468e7317c1a0564",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C16",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For all n and c : N -> R injective on 0..n, for every i<n: prod_{k in 0..n, k!=i+1}(c_{i+1}-c_k) / prod_{k in 0..n, k!=i}(c_i-c_k) = - prod_{k in 0..n, k!=i, k!=i+1} (c_{i+1}-c_k)/(c_i-c_k).",
+            "binders": [
+              {
+                "binder": "n : N, c : N -> R",
+                "bin": "TYPING",
+                "citation": "l. 9, 438"
+              },
+              {
+                "binder": "distinct c_0..c_n",
+                "bin": "STANDING",
+                "citation": "l. 9 (nodes distinct; also Algorithms assume c(0)<...<c(n), l. 471)"
+              },
+              {
+                "binder": "i < n",
+                "bin": "SOURCE",
+                "citation": "l. 515 0<=i<=n-1"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 1,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "psi(c_i) unfolded as prod_{k!=i}(c_i-c_k) per (3.3), l. 454"
+            ],
+            "convention_risks": [
+              "division by c_i-c_k nonzero by distinctness",
+              "x/0=0 never triggered"
+            ],
+            "nonvacuity_witness": "n=2, c=(0,1,3), i=0",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "LHS is psi(c_{i+1})/psi(c_i) via (3.3), RHS is (3.10) with the product over k!=i,i+1 and leading minus sign.",
+            "reviewer": "subagent",
+            "statement_sha256": "04d39402f0c80c820cfb48b1570d758b76bd784539aa17d75468e7317c1a0564"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C16",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Ratio of psi values; the factor (c_{i+1}-c_i)/(c_i-c_{i+1}) = -1 is correctly extracted; remaining product over k not in {i,i+1} correct. Verified exactly on random instances.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C16_20_checks.py"
+        ],
+        "passes": {
+          "restate": "Ratio of psi values; the factor (c_{i+1}-c_i)/(c_i-c_{i+1}) = -1 is correctly extracted; remaining product over k not in {i,i+1} correct. Verified exactly on random instances.",
+          "attack": "200 random exact rational instances pass",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinct c_k (stated)",
+          "cross_statement": "psi per (3.3) consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "direct algebra: cancel the (c_{i+1}-c_i)/(c_i-c_{i+1}) pair",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C16",
+        "label": "Eq. (3.10) ratio of psi values",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          518,
+          529
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: distinct c"
+        ],
+        "deviations": [
+          "psi(c_i) unfolded as prod_{k!=i}(c_i-c_k) per (3.3), l. 454"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean verify PASSED, statement audit faithful. Adversary: Ratio of psi values; the factor (c_{i+1}-c_i)/(c_i-c_{i+1}) = -1 is correctly extracted; remaining product over k not in {i,i+1} correct. Verified exactly on random instances.",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::5",
+      "snippet_type": "EQUATION",
+      "location": "3",
+      "content": "where $\\tilde{W}_{ii} = 1$. Then the strictly lower triangular part of $\\tilde{W}$ is given by\r\n\r\n\\[\r\n\\tag{3.12}\r\n\\tilde{W}_{ij} = \\frac{1}{\\tilde{W}_{ji}}, \\quad 0 \\leq j \\leq i-1,\\, 1 \\leq i \\leq n,\r",
+      "route": "verify-math",
+      "route_rationale": "definition",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C17",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Reciprocity of W~ entries follows from definition (3.4); psi nonzero since nodes distinct (stated). Verified exactly.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C16_20_checks.py"
+        ],
+        "passes": {
+          "restate": "Reciprocity of W~ entries follows from definition (3.4); psi nonzero since nodes distinct (stated). Verified exactly.",
+          "attack": "200 random exact rational instances pass",
+          "proof_steps": "OK",
+          "hypothesis_ledger": "distinct c_k (stated)",
+          "cross_statement": "psi per (3.3) consistent"
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "W~_ij=psi_j/psi_i, W~_ji=psi_i/psi_j; field_simp",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C17",
+        "label": "Eq. (3.12) lower triangle by reciprocal",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "informal",
+        "statement_lines": [
+          538,
+          542
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review found no defect; informal pass only. Reciprocity of W~ entries follows from definition (3.4); psi nonzero since nodes distinct (stated). Verified exactly.",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::0",
+      "snippet_type": "COMPLEXITY_BOUND",
+      "location": "3",
+      "content": "If \\( \\widetilde{W}_{ij} \\) have been derived, the complexity for computing \\( W \\) is \\( 3n^2 + 7n \\) by using formula (3.5). Next we mainly study how to compute the elements of \\( \\widetilde{W} \\).\r\n\r\nWe first compute the first row of \\( \\widetilde{W} \\) by\r\n\r\n\\[\r\n(3.6) \\qquad \\widetilde{W}_{0j} = \\frac{\\psi(c_j)}{\\psi(c_0)} = \\frac{\\prod_{k=0}^n G_{jk}}{\\prod_{k=0}^n G_{0k}} = \\prod_{k=0}^n \\frac{G_{jk}}{G_{0k}}, \\quad 0 \\leq j \\leq n.\r\n\\]\r\n\r\nInstead of computing the numerator \\( \\psi(c_j) \\) and the denominator \\( \\psi(c_0) \\) for each \\( j \\), we compute \\( \\widetilde{W}_{0j} \\) by a product of \\( n+1 \\) factors \\( G_{jk}/G_{0k} \\). This trick may avoid overflow.\r\n\r\n(3.7)                 g = \\left( \\frac{1}{\\widetilde{W}_{01}}, \\frac{1}{\\widetilde{W}_{02}}, \\cdots, \\frac{1}{\\widetilde{W}_{0n}} \\right)^T,\r\n\r\nor underflow and improve accuracy. It is clear that the complexity for computing \\(\\widetilde{W}_{0j}\\) (\\(0 \\leq j \\leq n\\)) is \\(2n^2 + 4n\\). Set\r\n\r\nthe elements \\(\\widetilde{W}\\) can be compute with \\(n^2 + n\\) operations by\r\n\r\n(3.8)                    \\(\\widetilde{W}_{ij} = \\frac{\\psi(c_j)}{\\psi(c_i)} = \\frac{\\psi(c_j)}{\\psi(c_{0})} \\frac{\\psi(c_{0})}{\\psi(c_{i})} = \\widetilde{W}_{0j} g_i, \\qquad 0 \\leq j \\leq n,\\, 1 \\leq i \\leq n.\\)\r\n\r\nFrom the above analysis, we observe that it requires \\(7n^2 + 15n\\) operations to compute \\(W\\). The details of this scheme is presented in Algorithm 3.2.\r",
+      "route": "verify-math",
+      "route_rationale": "flop counts are model-dependent",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C18",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.7,
+        "severity": "minor",
+        "category": "Sign/Arithmetic error",
+        "defect_location": "Sec. 3, text before Algorithm 3.2 (l. 501)",
+        "exact_quote": "it requires \\(7n^2 + 15n\\) operations to compute \\(W\\)",
+        "evidence": "Stated parts: G=(n+1)^2, first row 2n^2+4n, rest n^2+n, W=3n^2+7n sum to 7n^2+14n+1, not 7n^2+15n (diff n-1). Moreover Alg 3.2 and 3.3 differ only in the W~ step (3.2: 3n^2+5n, 3.3: 3n^2+n, difference 4n) while stated totals differ by 6n. Script output: '3.2 sum 7*n**2 + 14*n + 1 ... diff n - 1'. Leading term 7n^2 consistent; flop counts model-dependent, so low-order discrepancy only.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C16_20_checks.py"
+        ],
+        "passes": {
+          "restate": "total cost = sum of stated step costs",
+          "attack": "sum of stated counts computed symbolically",
+          "proof_steps": "sum WRONG at low order",
+          "hypothesis_ledger": "n/a",
+          "cross_statement": "inconsistent with C19 differences of step costs"
+        },
+        "alternate_readings": [
+          "if the total is read as leading-order asymptotic only (7n^2), claim survives"
+        ],
+        "prover_hint": "refute",
+        "prover_note": "claim as exact count: sum of stated parts is 7n^2+14n+1, not 7n^2+15n; only the leading 7n^2 is robust",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.7,
+      "audit": {
+        "claim_id": "C18",
+        "label": "Operation count of Algorithm 3.2 (7n^2+15n)",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          483,
+          501
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: flop counts are model-dependent). Stated parts: G=(n+1)^2, first row 2n^2+4n, rest n^2+n, W=3n^2+7n sum to 7n^2+14n+1, not 7n^2+15n (diff n-1). Moreover Alg 3.2 and 3.3 differ only in the W~ step (3.2: 3n^2+5n, 3.3: 3n^2+n, difference 4n) while stated totals differ by 6n. Script output: '3.2 sum 7*n**2 + 14*n + 1 ... diff n - 1'. Leading term 7n^2 consistent; flop counts model-dependent, so low-order discrepancy only.",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::1",
+      "snippet_type": "COMPLEXITY_BOUND",
+      "location": "3",
+      "content": "A straightforward calculation shows that complexity for computing $\\tilde{g}$ and $\\tilde{W}$ are $2n^2$ and $n^2 + n$, respectively. Finally, we obtain Algorithm 3.3 with the complexity $7n^2 + 9n$ flops.\r",
+      "route": "verify-math",
+      "route_rationale": "add counts",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C19",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.7,
+        "severity": "minor",
+        "category": "Sign/Arithmetic error",
+        "defect_location": "Sec. 3, l. 545",
+        "exact_quote": "we obtain Algorithm 3.3 with the complexity $7n^2 + 9n$ flops",
+        "evidence": "Stated parts: g~ 2n^2, W~ n^2+n, G (n+1)^2, W 3n^2+7n sum to 7n^2+10n+1, not 7n^2+9n (diff -n-1). Also inconsistent with C18 total (difference of totals should be 4n, stated 6n). Script output: '3.3 sum 7*n**2 + 10*n + 1 ... diff -n - 1'.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C16_20_checks.py"
+        ],
+        "passes": {
+          "restate": "total cost = sum of stated step costs",
+          "attack": "symbolic sum",
+          "proof_steps": "sum WRONG at low order",
+          "hypothesis_ledger": "n/a",
+          "cross_statement": "C18 and C19 totals mutually inconsistent with stated step costs"
+        },
+        "alternate_readings": [
+          "leading-order reading survives"
+        ],
+        "prover_hint": "refute",
+        "prover_note": "exact sum of stated parts is 7n^2+10n+1",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.7,
+      "audit": {
+        "claim_id": "C19",
+        "label": "Operation count of Algorithm 3.3 (7n^2+9n)",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          545,
+          545
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C18"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: ). Stated parts: g~ 2n^2, W~ n^2+n, G (n+1)^2, W 3n^2+7n sum to 7n^2+10n+1, not 7n^2+9n (diff -n-1). Also inconsistent with C18 total (difference of totals should be 4n, stated 6n). Script output: '3.3 sum 7*n**2 + 10*n + 1 ... diff -n - 1'.",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DEFINITION::0",
+      "snippet_type": "DEFINITION",
+      "location": "2.2",
+      "content": "where \\( l_i(\\theta) \\) is the Lagrange polynomial \\( \\prod_{k\\neq i}(\\theta - c_k)/(c_i - c_k) \\) and \\( c_i \\) \\((1 \\leq i \\leq n)\\) are the zeros of\r\n\r\n\\[\r\n\\frac{d^n}{dx^n}\\left(x^n(x-1)^n\\right), \\quad \\text{and} \\quad \\frac{d^n}{dx^{n-1}}\\left(x^{n-1}(x-1)^n\\right),\r\n\\]\r",
+      "route": "verify-math",
+      "route_rationale": "typo-level notational error",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C20",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.8,
+        "severity": "minor",
+        "category": "Algebraic manipulation",
+        "defect_location": "Sec. 2.2 definition of c_i after (2.14), l. 305",
+        "exact_quote": "\\frac{d^n}{dx^{n-1}}\\left(x^{n-1}(x-1)^n\\right)",
+        "evidence": "As printed, d^n/dx^{n-1} is not a well-formed derivative; read as n-th derivative of x^{n-1}(x-1)^n (degree 2n-1) it has degree n-1, so only n-1 zeros, not n nodes (n=1: constant, no zeros). Standard Radau IIA: (n-1)-th derivative, degree n, e.g. n=1 gives x-1, node c=1; n=2 gives (x-1)(3x-1). Same typo repeated in Example 2 (l. 554). Script output lists degrees n for order n-1 and n-1 for order n.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "n=1: d/dx^0 reading gives x-1 (node 1); as n-th derivative gives constant, no zeros",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ],
+        "passes": {
+          "restate": "c_i are zeros of the Radau IIA polynomial",
+          "attack": "degree count for n=1..4",
+          "proof_steps": "n/a",
+          "hypothesis_ledger": "n/a",
+          "cross_statement": "Example 2 repeats the same notation; Gauss one d^n/dx^n is correct"
+        },
+        "alternate_readings": [
+          "d^n/dx^{n-1} as a typographical rendering of d^{n-1}/dx^{n-1}: then correct"
+        ],
+        "prover_hint": "refute",
+        "prover_note": "n=1 witness: printed order-n derivative has no zeros; correct order is n-1",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C20",
+        "label": "Radau IIA node definition",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          302,
+          306
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: typo-level notational error). As printed, d^n/dx^{n-1} is not a well-formed derivative; read as n-th derivative of x^{n-1}(x-1)^n (degree 2n-1) it has degree n-1, so only n-1 zeros, not n nodes (n=1: constant, no zeros). Standard Radau IIA: (n-1)-th derivative, degree n, e.g. n=1 gives x-1, node c=1; n=2 gives (x-1)(3x-1). Same typo repeated in Example 2 (l. 554). Script output lists degrees n for order n-1 and n-1 for order n.",
+        "checks": [
+          "checks/C16_20_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::APPLICATION::1",
+      "snippet_type": "APPLICATION",
+      "location": "1",
+      "content": "prove that the inverse of the IRK matrix and BIM matrix is the submatrix of \\( W^T \\),\r\ni.e., the inverse of IRK matrix and BIM matrix is exactly \\( W_n^T \\) if \\( c_i \\) (\\( 1 \\leq i \\leq n \\)) are\r\nthe zeros of the Legendre polynomials and \\( c_i = i \\) (\\( 1 \\leq i \\leq n \\)), respectively. Consider\r",
+      "route": "verify-math",
+      "route_rationale": "Theorem 2.4",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C21",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.75,
+        "severity": "critical",
+        "category": "Cross-statement inconsistency",
+        "defect_location": "Introduction l. 30-32",
+        "exact_quote": "the inverse of IRK matrix and BIM matrix is exactly \\( W_n^T \\)",
+        "evidence": "The IRK half follows from Thm 2.4 (W_n^T=A^{-1} verified). The BIM half (c_i=i) is not proved anywhere; Section 2.2 instead gives N = D W_n^T D^{-1}+D^{-1} as the BIM inverse, which differs from W_n^T for every n tested (n=1: 2 vs 1). So the paper asserts two different inverses for one matrix. Whether the intro or the N formula is wrong is not decidable without the definition of BIM matrix from [17].",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/B_batch.py"
+        ],
+        "passes": {
+          "restate": "IRK (Legendre nodes) and BIM (c_i=i) inverse equals W_n^T",
+          "attack": "compare N to W_n^T",
+          "proof_steps": "IRK OK (also needs Gauss nodes only for identification as IRK matrix); BIM unsupported",
+          "hypothesis_ledger": "BIM undefined",
+          "cross_statement": "contradiction with N at l.403"
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "IRK part provable (A^{-1}=W_n^T for any distinct nonzero nodes); BIM part not formalisable.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.75,
+      "audit": {
+        "claim_id": "C21",
+        "label": "IRK and BIM inverse is W_n^T",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          30,
+          32
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C13"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Settled by adversarial review (not Lean-formalised: ). The IRK half follows from Thm 2.4 (W_n^T=A^{-1} verified). The BIM half (c_i=i) is not proved anywhere; Section 2.2 instead gives N = D W_n^T D^{-1}+D^{-1} as the BIM inverse, which differs from W_n^T for every n tested (n=1: 2 vs 1). So the paper asserts two different inverses for one matrix. Whether the intro or the N formula is wrong is not decidable without the definition of BIM matrix from [17].",
+        "checks": [
+          "checks/B_batch.py"
+        ]
+      }
+    }
+  ],
+  "findings": [
+    {
+      "snippet_id": "paper::LEMMA::0",
+      "category": "Counterexample",
+      "severity": "minor",
+      "confidence": 0.95,
+      "evidence": "Statement gives prod_{k!=j}(c_j-c_k) for i!=j, but LHS = psi'(c_j) = prod_{k!=i,j}(c_j-c_k) (the paper's own proof, l. 191). They differ by the factor (c_j-c_i)!=0. Exact check: c=(-2,3,5), i=2, j=1: LHS=5, stated product=-10. Theorem 2.2 correctly divides by (c_j-c_i), so only the Lemma statement is wrong; downstream result unaffected.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "\\prod_{\\substack{k=0 \\\\ k\\ne j}}^{n} (c_j - c_k), & i\\ne j,",
+      "claim_id": "C01",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::THEOREM::1",
+      "category": "Counterexample",
+      "severity": "critical",
+      "confidence": 0.95,
+      "evidence": "By (2.8) extended to i=0, binom(c_n,c_0)=prod(c_n-c_k)/prod_{m=1}^n(c_m-c_0) (no sign), but (2.9) inserts (-1)^n, so B_0 has the wrong sign for odd n. Then binomial form W_ij=(-1)^{j-i}B_i/(c_j-c_i)/B_j is wrong when exactly one of i,j is 0 and n odd. Exact check: c=(1,-1,-8,8,7,2) n=5, i=5,j=0: true W=21/25, formula -21/25. Simplest: n=1, c=(0,1): B_0=-1. Product form of Thm 2.2 (C05) is correct.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+      "claim_id": "C06",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::EQUATION::1",
+      "category": "Counterexample",
+      "severity": "minor",
+      "confidence": 0.95,
+      "evidence": "For c_k=k, n odd, generalized binom(c_n,c_0) from (2.9) equals -1, not C(n,0)=1 (n=1,3,5 checked; even n and 0<i<=n fine). So 'it is clear that binom(c_n,c_i) is the binomial coefficient' fails at i=0 for odd n.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+      "claim_id": "C07",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::EQUATION::3",
+      "category": "Algebraic manipulation",
+      "severity": "minor",
+      "confidence": 0.95,
+      "evidence": "H^T is upper bidiagonal with (k,k+1) entry k+1, so H^T = F diag(0,1,..,n) = F [[0,c_0^T],[c_0,D_n]]. With C_n the (k,k+1) entry would be c_{k+1}. Exact check: c=(0,1/3,5/7,2,-1): H^T==F*[0,C_n] is False, with D_n True. It coincides only when c_i=i (n=2,3,5 tests printed True). The proof's very next display uses D_n, so the displayed (2.18) is a typo that contradicts the proof's own use; the conclusion survives.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "H^T = F \\begin{pmatrix} 0 & c_0^T",
+      "claim_id": "C12",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::THEOREM::2",
+      "category": "Cross-statement inconsistency",
+      "severity": "critical",
+      "confidence": 0.85,
+      "evidence": "The first two displayed formulas of Thm 2.4 involve the trinomial symbol (undefined; natural reading binom(c_n,c_j)/binom(c_n,c_i)) with c_0, hence use (2.9). Exact check (B_batch.py): e1^T V_n^{-1}C_n^{-1} and -A^{-1}e formulas FAIL for n=3 (c=0,1,2,3) and n=5, pass for n=2,4. Root cause (B_thm22.py): (2.9) differs from the uniform (2.8) at i=0 by a factor (-1)^n; Theorem 2.2 off-diagonal entries in row/column 0 are wrong for odd n under (2.9) (n=3 nodes 0,1,3,4: bad entries (0,1..3),(1..3,0)), correct with (2.8). The (A^{-1})_{ij} formula (i,j>=1) is correct (True for all tested n). Alternate reading: if the trinomial is read via (2.8) uniformly, the claim holds.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "\\binom{c_n}{c_0} = \\frac{(-1)^n \\prod_{k=0}^{n-1} (c_n - c_k)}",
+      "claim_id": "C13",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::APPLICATION::0",
+      "category": "Cross-statement inconsistency",
+      "severity": "minor",
+      "confidence": 0.8,
+      "evidence": "For c_i=i the paper proves W_n^T = V D V^{-1} D^{-1} is the inverse of the collocation-type matrix A, and claims (ll. 30-32) it is the inverse of the BIM matrix; but l. 403 states the BIM inverse is N = D(V D V^{-1}D^{-1})D^{-1}+D^{-1} = D W_n^T D^{-1}+D^{-1}. Exact: n=1: W_1^T=1, N=2; n=2: N=[[1,1/4],[-4,2]], W_2^T=[[0,1/2],[-2,3/2]]; N != W_n^T and N != inverse of it. Two different matrices are both called 'the inverse of the BIM matrix'. BIM matrix is undefined in the paper, so which is wrong cannot be settled (N is quoted from [17]).",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "N = D_n (V_n D_n V_n^{-1} D_n^{-1}) D_n^{-1} + D_n^{-1},",
+      "claim_id": "C15",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::DEFINITION::0",
+      "category": "Algebraic manipulation",
+      "severity": "minor",
+      "confidence": 0.8,
+      "evidence": "As printed, d^n/dx^{n-1} is not a well-formed derivative; read as n-th derivative of x^{n-1}(x-1)^n (degree 2n-1) it has degree n-1, so only n-1 zeros, not n nodes (n=1: constant, no zeros). Standard Radau IIA: (n-1)-th derivative, degree n, e.g. n=1 gives x-1, node c=1; n=2 gives (x-1)(3x-1). Same typo repeated in Example 2 (l. 554). Script output lists degrees n for order n-1 and n-1 for order n.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "\\frac{d^n}{dx^{n-1}}\\left(x^{n-1}(x-1)^n\\right)",
+      "claim_id": "C20",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::APPLICATION::1",
+      "category": "Cross-statement inconsistency",
+      "severity": "critical",
+      "confidence": 0.75,
+      "evidence": "The IRK half follows from Thm 2.4 (W_n^T=A^{-1} verified). The BIM half (c_i=i) is not proved anywhere; Section 2.2 instead gives N = D W_n^T D^{-1}+D^{-1} as the BIM inverse, which differs from W_n^T for every n tested (n=1: 2 vs 1). So the paper asserts two different inverses for one matrix. Whether the intro or the N formula is wrong is not decidable without the definition of BIM matrix from [17].",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "the inverse of IRK matrix and BIM matrix is exactly \\( W_n^T \\)",
+      "claim_id": "C21",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::0",
+      "category": "Sign/Arithmetic error",
+      "severity": "minor",
+      "confidence": 0.7,
+      "evidence": "Stated parts: G=(n+1)^2, first row 2n^2+4n, rest n^2+n, W=3n^2+7n sum to 7n^2+14n+1, not 7n^2+15n (diff n-1). Moreover Alg 3.2 and 3.3 differ only in the W~ step (3.2: 3n^2+5n, 3.3: 3n^2+n, difference 4n) while stated totals differ by 6n. Script output: '3.2 sum 7*n**2 + 14*n + 1 ... diff n - 1'. Leading term 7n^2 consistent; flop counts model-dependent, so low-order discrepancy only.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "it requires \\(7n^2 + 15n\\) operations to compute \\(W\\)",
+      "claim_id": "C18",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::1",
+      "category": "Sign/Arithmetic error",
+      "severity": "minor",
+      "confidence": 0.7,
+      "evidence": "Stated parts: g~ 2n^2, W~ n^2+n, G (n+1)^2, W 3n^2+7n sum to 7n^2+10n+1, not 7n^2+9n (diff -n-1). Also inconsistent with C18 total (difference of totals should be 4n, stated 6n). Script output: '3.3 sum 7*n**2 + 10*n + 1 ... diff -n - 1'.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "we obtain Algorithm 3.3 with the complexity $7n^2 + 9n$ flops",
+      "claim_id": "C19",
+      "audit_status": "REVIEWED_ERROR"
+    }
+  ],
+  "verdict": "CRITICAL_ERRORS",
+  "verdict_confidence": 0.9,
+  "summary": "Lean settled 8 claims PROVED (C03,C04,C05,C08,C09,C10,C11,C16) and 4 REFUTED (C01 lemma statement i!=j branch; C06 sign in (2.9) making Thm 2.2 binomial form wrong for odd n; C07 same (2.9) sign vs ordinary binomial; C12 H^T = F[[0,c0^T],[c0,C_n]] false, should be D_n). Remaining 9 claims settled informally by adversary review (C02,C14,C17 OK; C13,C15,C18,C19,C20,C21 errors, mostly minor; C13/C21 critical via the (2.9) sign and BIM inconsistency). Paper's product form (Thm 2.2) and the final inverse formula are correct; the binomial form/(2.9) is erroneous.",
+  "audit_summary": "21 claims identified · 8 proved in Lean · 4 refuted · 0 assumption gaps · 0 not formalizable · 0 unsettled · 21 reviewed informally",
+  "report_problems": []
+}

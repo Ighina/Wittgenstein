@@ -1,0 +1,17 @@
+theorem proved : claim := by
+  intro G _ _ _ _ _ H hH φ hφ
+  have hC : IsClosed (H : Set G) := AddSubgroup.isClosed_of_isOpen H hH
+  rw [continuous_iff_continuousAt]
+  intro g
+  by_cases hg : g ∈ H
+  · have he := hH.isOpenEmbedding_subtypeVal
+    have h1 : ContinuousAt (trivExt H φ ∘ ((↑) : H → G)) ⟨g, hg⟩ := by
+      have : (trivExt H φ ∘ ((↑) : H → G)) = φ := by
+        funext x
+        simp [trivExt, x.2]
+      rw [this]; exact hφ.continuousAt
+    exact he.continuousAt_iff.mp h1
+  · have : (trivExt H φ) =ᶠ[nhds g] fun _ => (0:ℝ) := by
+      filter_upwards [hC.isOpen_compl.mem_nhds hg] with x hx
+      simp [trivExt, show x ∉ H from hx]
+    exact (continuousAt_const).congr this.symm

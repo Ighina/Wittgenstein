@@ -1,0 +1,56 @@
+{"audits": [
+{
+  "claim_id": "C26",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For every natural K and real s with 1 <= K and 0 <= s: (i) log_2(1+s)/K <= log_2(1+s/K) (K cast to R), and (ii) log_2(1+s/K) - log_2(1+s)/K <= s^2/(2 ln 2). No supporting definitions; no smallness hypothesis on s.",
+  "binders": [
+    {"binder": "K : ℕ", "bin": "TYPING", "citation": "l. 268 (K users)"},
+    {"binder": "s : ℝ", "bin": "TYPING", "citation": "l. 214-220 (SNR, linear scale)"},
+    {"binder": "1 ≤ K", "bin": "TYPING", "citation": "l. 268 (K users serves at least one user; also excludes /0)"},
+    {"binder": "0 ≤ s", "bin": "TYPING", "citation": "l. 214 (SNR is a power ratio)"},
+    {"binder": "(no hypothesis SNR << 1; regime rendered as a second-order error bound valid for all s >= 0)", "bin": "DECLARED", "citation": "docstring; l. 218"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 4, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["'equivalent for SNR << 1' rendered as an explicit absolute error bound s^2/(2 ln 2) for all s >= 0"],
+  "convention_risks": ["division s/K and ·/K: K = 0 excluded by 1 <= K", "Real.logb 2 of 1+s and 1+s/K: arguments >= 1, no junk values"],
+  "nonvacuity_witness": "K = 1, s = 0 (both conjuncts hold with equality / 0 <= 0); hypotheses satisfiable for every K >= 1, s >= 0",
+  "underspecified_source": false,
+  "first_mismatch": "The error bound s^2/(2 ln 2) is not uniform in K. Both quantities being compared, R(s)/K and R(s/K), are of size about s/(K ln 2), so the certified relative error is about K*s/2: it shows equivalence only when s << 1/K, not in the paper's regime SNR << 1 (l. 218). The paper stresses the case of many users (l. 268). Under (10) the equivalence holds for every K with relative error about s/2. Example: K = 100, s = 0.1. The Lean bound is 0.0072, while R(s)/K is 0.0014, so the Lean statement says nothing there, but the paper's claim (and the truth) gives about 5% relative error.",
+  "suggested_fix": "Make the second conjunct uniform in K: `Real.logb 2 (1 + s / K) - Real.logb 2 (1 + s) / K ≤ s ^ 2 / (2 * K * Real.log 2)`. Or state it in relative form, for 0 ≤ s < 2: `Real.logb 2 (1 + s / K) ≤ (Real.logb 2 (1 + s) / K) / (1 - s / 2)`.",
+  "rationale": "The two conjuncts are implied by the paper's low-SNR equivalence, but they do not imply it. The absolute O(s^2) bound loses a factor K, so for K comparable to 1/s the Lean statement does not establish 'equivalent', and that regime (many users at critical link budget) is the one the paper addresses.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C28",
+  "verdict": "UNFAITHFUL",
+  "scope": "DIFFERENT_CLAIM",
+  "back_translation": "For all naturals S, T, N, Ls, Le, every x : Fin N -> C and every q : Fin N -> Fin (S*T) -> C, if N >= 1, S >= 1, Ls + Le < S*T, |x n| = 1 for all n and |q n s| = 1 for all n, s, then the N x (S*T) complex matrix diag(x) * W has rank N. Here diag(x) is the N x N diagonal matrix, and W n s = exp(2*pi*i * s*n/(S*N)) when Ls <= s < S*T - Le (natural subtraction), else q n s.",
+  "binders": [
+    {"binder": "S : ℕ", "bin": "TYPING", "citation": "l. 84 (oversampling factor)"},
+    {"binder": "T : ℕ (with the sample count encoded as the product S*T)", "bin": "EXCESS", "citation": "l. 54, 154 (T = 18.375 non-integer, only S*T integer); declared in docstring but not benign: it restricts the domain to pairs (S, S*T) with S | S*T, excluding e.g. the paper's own S = 8, S*T = 147 configuration"},
+    {"binder": "N : ℕ", "bin": "TYPING", "citation": "l. 32"},
+    {"binder": "Ls Le : ℕ", "bin": "TYPING", "citation": "l. 99"},
+    {"binder": "x : Fin N → ℂ", "bin": "TYPING", "citation": "l. 32 (x_b in C^{1xN})"},
+    {"binder": "q : Fin N → Fin (S*T) → ℂ", "bin": "DECLARED", "citation": "l. 95-99 (q 'to be optimized'); universal quantification is a strengthening (harder claim), declared in docstring"},
+    {"binder": "1 ≤ N", "bin": "TYPING", "citation": "l. 32 (N antenna elements)"},
+    {"binder": "1 ≤ S", "bin": "TYPING", "citation": "l. 84"},
+    {"binder": "Ls + Le < S * T", "bin": "STANDING", "citation": "l. 99"},
+    {"binder": "∀ n, ‖x n‖ = 1", "bin": "STANDING", "citation": "l. 72 (PSK data symbols)"},
+    {"binder": "∀ n s, ‖q n s‖ = 1", "bin": "STANDING", "citation": "l. 99 (normalise to unit modulus); l. 280 constant envelope"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 3, "TYPING": 6, "DECLARED": 1, "EXCESS": 1},
+  "added_hypotheses": ["sample count S*T restricted to multiples of S (T natural)"],
+  "dropped_hypotheses": ["N <= T (standing: diag(x_b) is N x T with N diagonal entries, l. 60; rows f_{b,n}, n < N, of the T x T matrix F_b, l. 54/68; T > N in the examples, l. 168, 194). In oversampled form: S*N <= S*T."],
+  "deviations": ["q quantified universally over unit-modulus values (declared)", "diag(x) taken as N x N times an N x ST waveform matrix instead of N x T times T x T (equivalent)"],
+  "convention_risks": ["S*T - Le natural subtraction: no truncation since Ls + Le < S*T", "complex division by S*N: nonzero since S, N >= 1"],
+  "nonvacuity_witness": "S = T = N = 1, Ls = Le = 0, x = 1, q = 1",
+  "underspecified_source": false,
+  "first_mismatch": "Dropped standing premise N <= T (l. 54/60/68). The Lean statement also quantifies over N > S*T, where rank N is impossible for an N x (S*T) matrix (e.g. N = 2, S = T = 1, Ls = Le = 0). A refutation of the Lean statement in that range would say nothing about the paper. Also, encoding the sample count as a product S*T of naturals is a domain restriction (EXCESS): it excludes the paper's own configuration of non-integer T with integer S*T.",
+  "suggested_fix": "Replace `T` by the integer sample count `M : ℕ` (paper's S·T), index the matrix by `Fin M`, and add the standing premise `S * N ≤ M` (paper's N ≤ T). Keep `1 ≤ N`, `1 ≤ S`, `Ls + Le < M` and the unit-modulus hypotheses. Consider adding `S * N ≤ M - (Ls + Le)` only if the paper's intended reading requires the sinusoidal window to carry the full rank; the paper does not state this, so leave q universal and the window unconstrained unless that is ruled.",
+  "rationale": "The Lean statement drops the standing N <= T premise and restricts S*T to multiples of S, so it is neither the paper's claim nor a strengthening that covers it. The universal quantification over q is a declared strengthening.",
+  "reviewer": "subagent"
+}
+]}

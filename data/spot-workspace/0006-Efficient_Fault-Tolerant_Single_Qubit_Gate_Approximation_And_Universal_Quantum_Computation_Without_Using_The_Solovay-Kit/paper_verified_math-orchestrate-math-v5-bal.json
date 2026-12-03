@@ -1,0 +1,1438 @@
+{
+  "paper_name": "paper",
+  "paper_path": "C:\\Users\\Iacopo\\Documents\\Github\\Wittgenstein\\data\\spot-workspace\\0006-Efficient_Fault-Tolerant_Single_Qubit_Gate_Approximation_And_Universal_Quantum_Computation_Without_Using_The_Solovay-Kit\\paper.md",
+  "pipeline": "orchestrate-math-v5",
+  "tag": "orchestrate-math-v5-bal",
+  "lean_project": "MATH_VERIFICATION/Paper",
+  "lean_project_kept": true,
+  "audit_dir": "math-audit-v5-bal",
+  "totals": {
+    "snippets_extracted": 14,
+    "routed_to_math": 9,
+    "routed_to_lean": 5,
+    "lean_passed": 3,
+    "lean_refuted": 1,
+    "lean_failed": 1,
+    "fallbacks_run": 5,
+    "errors_detected": 6,
+    "claims_proved": 3,
+    "claims_refuted": 2,
+    "assumption_gaps": 0,
+    "not_formalizable": 0,
+    "unsettled": 0,
+    "reviewed_informally": 14,
+    "statements_frozen": 5,
+    "statement_audits_failed": 1
+  },
+  "results": [
+    {
+      "snippet_id": "paper::INEQUALITY::0",
+      "snippet_type": "INEQUALITY",
+      "location": "Method",
+      "content": "So it remains to show how to approximate any P(α) in a FT way through a computationally efficient algorithm. Observe that ||P(α) − P(α + Δα)|| = [ (1 − cos Δα)^2 + sin^2 Δα ]^{1/2} ≤ |Δα|. Thus, to approximate the P(α) gate in a FT way to an accuracy of ε, it suffices to find a FT implementation of the gate P(α′) with |α − α′| < ε. (Here I mention on passing that the Z, S and T gates are nothing but the special cases of the phase gate with α = π, π/2 and π/4, respectively.)\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Formalised on the single nonzero diagonal entry: ‖1 − e^{iΔ}‖ = sqrt((1−cos Δ)^2 + sin^2 Δ) ≤ |Δ| (the operator norm of diag(0,z) is |z|, standard).",
+      "lean_result": {
+        "snippet_id": "paper::INEQUALITY::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C01.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C01 — phase-gate perturbation bound, Method, paper line 23.\n\nVerbatim: \"Observe that ||P(α) − P(α + Δα)|| = [ (1 − cos Δα)^2 + sin^2 Δα ]^{1/2} ≤ |Δα|.\"\n\nTranslation: P(α) = diag(1, e^{iα}) (Eq. (2)), so P(α) − P(α+Δα) = diag(0, e^{iα} − e^{i(α+Δα)}).\nThe operator norm of a diagonal matrix diag(0, z) is |z|; the claim is rendered on that entry:\n‖e^{iα} − e^{i(α+Δα)}‖ = sqrt((1 − cos Δα)^2 + sin^2 Δα) and that quantity is ≤ |Δα|.\nDeviations from the paper: the operator norm is replaced by the modulus of the only nonzero\ndiagonal entry (standard fact, not restated in Lean).\n-/\n\nnamespace PaperAudit.C01\n\nopen Complex\n\ndef claim : Prop :=\n  ∀ α Δ : ℝ,\n    ‖Complex.exp ((α : ℂ) * I) - Complex.exp (((α + Δ : ℝ) : ℂ) * I)‖\n        = Real.sqrt ((1 - Real.cos Δ) ^ 2 + Real.sin Δ ^ 2) ∧\n      Real.sqrt ((1 - Real.cos Δ) ^ 2 + Real.sin Δ ^ 2) ≤ |Δ|\n\nend PaperAudit.C01\n",
+          "compiler_feedback": "'PaperAudit.C01.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "322711595722eb5eb9a9bc65a44eae829943786d26a698914524e548449f64f7",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C01",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For all real numbers alpha and Delta: the complex modulus |exp(i alpha) - exp(i(alpha+Delta))| equals Real.sqrt((1 - cos Delta)^2 + sin^2 Delta), and Real.sqrt((1 - cos Delta)^2 + sin^2 Delta) <= |Delta|. No hypotheses; no supporting definitions.",
+            "binders": [
+              {
+                "binder": "α : ℝ",
+                "bin": "SOURCE",
+                "citation": "l. 21 (P(α), α real), l. 23"
+              },
+              {
+                "binder": "Δ : ℝ (the paper's Δα)",
+                "bin": "SOURCE",
+                "citation": "l. 23"
+              },
+              {
+                "binder": "object: ‖e^{iα} − e^{i(α+Δ)}‖ in ℂ in place of the operator norm ‖P(α) − P(α+Δα)‖",
+                "bin": "DECLARED",
+                "citation": "docstring; P(α) = diag(1, e^{iα}) l. 21, so P(α) − P(α+Δα) = diag(0, e^{iα} − e^{i(α+Δα)}) whose operator norm (l. 5 convention) is exactly that modulus"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 0,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Operator norm of the 2x2 diagonal difference P(α) − P(α+Δα) replaced by the modulus of its single nonzero entry; equivalent by the standard fact ‖diag(0,z)‖_op = |z|, which is left outside Lean."
+            ],
+            "convention_risks": [
+              "Real.sqrt: argument is a sum of squares, always >= 0, so no junk value",
+              "coercion ((α+Δ : ℝ) : ℂ) is the intended real angle"
+            ],
+            "nonvacuity_witness": "No hypotheses; α = 0, Δ = π instantiates both conjuncts nontrivially (2 = 2 <= π).",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Both the equality and the inequality of l. 23 are stated for all real α, Δα with the same direction and constants; the only change is the norm of diag(0,z) rendered as |z|, an exact and declared identity.",
+            "reviewer": "subagent",
+            "statement_sha256": "322711595722eb5eb9a9bc65a44eae829943786d26a698914524e548449f64f7"
+          }
+        }
+      },
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C01_C02_C13_numeric.py"
+        ],
+        "claim_id": "C01",
+        "confidence": 0.95,
+        "evidence": "$P(\\alpha)-P(\\alpha+\\Delta)=\\mathrm{diag}(0,e^{i\\alpha}(1-e^{i\\Delta}))$, norm $=|1-e^{i\\Delta}|=\\sqrt{(1-\\cos\\Delta)^2+\\sin^2\\Delta}=2|\\sin(\\Delta/2)|\\le|\\Delta|$. Script: sympy confirms $(1-\\cos d)^2+\\sin^2 d-4\\sin^2(d/2)=0$; 20000 random $(\\alpha,\\Delta)$: spectral norm matches the formula to 1e-12, max(norm-|Delta|) = -9.6e-13.",
+        "passes": {
+          "restate": "For real a, D: ||P(a)-P(a+D)||_op = sqrt((1-cos D)^2+sin^2 D) <= |D|.",
+          "attack": "D=0, small D, D=pi (value 2 <= pi), large D, random sampling: no violation.",
+          "proof_steps": "identity OK; inequality OK (|sin x| <= |x|).",
+          "hypothesis_ledger": "none needed",
+          "cross_statement": "Consistent with 'suffices |a-a'| < eps' (strict < gives norm < eps)."
+        },
+        "prover_hint": "prove",
+        "prover_note": "norm of diag(0,z) is |z|; |1-e^{iD}|^2 = 2-2cos D = 4 sin^2(D/2) <= D^2 via |sin x| <= |x|."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.96,
+      "audit": {
+        "claim_id": "C01",
+        "label": "Phase-gate perturbation bound (Method)",
+        "audit_status": "PROVED",
+        "formalizable": "PARTIALLY",
+        "verification_target": "lean",
+        "statement_lines": [
+          23,
+          23
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "implicit: operator norm of a diagonal matrix is the largest modulus of a diagonal entry"
+        ],
+        "deviations": [
+          "Operator norm of the 2x2 diagonal difference P(α) − P(α+Δα) replaced by the modulus of its single nonzero entry; equivalent by the standard fact ‖diag(0,z)‖_op = |z|, which is left outside Lean."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Lean PASSED on a statement audited FAITHFUL_WITH_DEVIATIONS (operator norm of diag(0,z) rendered as |z|); adversary agrees.",
+        "checks": [
+          "checks/C01_C02_C13_numeric.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::0",
+      "snippet_type": "EQUATION",
+      "location": "Introduction",
+      "content": "The Solovay-Kitaev theorem further tells us that the approximation can be done very efficiently. The version of Solovay-Kitaev theorem reported in Ref. [2] showed that for any fixed ϵ, δ > 0, there is an algorithm returning S that makes up of an instruction sequence of length O(log^{3+δ}[1/ϵ]) such that ||U − S|| < ϵ. The run time of this algorithm is O(log^{3+δ}[1/ϵ]) and the approximation quantum circuit does not involve ancilla. Furthermore, if ancillas are allowed, both the instruction sequence length and the run time scale like O(log^2[1/ϵ] log log[1/ϵ]). Recently, Kuperberg generalized the Solovay-Kitaev theorem in a several directions. In particular, he proved that the instruction sequence length can be reduced to O(log^c[1/ϵ]) with c = log_{(1+√5)/2} 2 + δ ≈ 1.44042 + δ without using ancilla [7].\r",
+      "route": "verify-math",
+      "route_rationale": "Numeric value; settled by computation.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C01_C02_C13_numeric.py"
+        ],
+        "claim_id": "C02",
+        "confidence": 0.95,
+        "evidence": "mpmath (30 digits): $\\log_{\\varphi}2=\\ln 2/\\ln\\varphi=1.44042009041\\ldots$, which rounds to 1.44042.",
+        "passes": {
+          "restate": "log_{(1+sqrt5)/2} 2 ~ 1.44042.",
+          "attack": "High-precision evaluation agrees to 5 decimals.",
+          "proof_steps": "numeric OK",
+          "hypothesis_ledger": "n/a",
+          "cross_statement": "Abstract says 'c > 1.44042'; with c = 1.44042009...+delta this is consistent."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Interval bounds on ln 2 and ln phi give 1.440415 < ln2/ln(phi) < 1.440425."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C02",
+        "label": "Kuperberg exponent value",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          7,
+          7
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Python recomputation by the adversary: log_phi 2 = 1.44042009...",
+        "checks": [
+          "checks/C01_C02_C13_numeric.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::0",
+      "snippet_type": "PROOF_STEP",
+      "location": "Method",
+      "content": "the logical operation of the resultant Steane-like quantum code. Surely, H is of full row rank over F_2, the finite field of two elements; and hence it must also be of full row rank over ℝ. Therefore, for any given w ∈ ℝ^{n−k}, the equation Hv = w has solution in ℝ^n though it is not unique for k > 0. In particular, by setting the jth component of w, namely, w_j to δ_{jℓ} for a fixed ℓ = 1, 2,···, n−2k, then any one of the solutions v corresponds to the logical operation P(α)_L acting on the ℓth logical qubit via\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Not given ('Surely'); standard: a nonzero r×r minor mod 2 is a nonzero integer.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C03.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C03 — full row rank over F_2 implies full row rank over ℝ, Method, paper line 31.\n\nVerbatim: \"Surely, H is of full row rank over F_2, the finite field of two elements; and hence it\nmust also be of full row rank over ℝ.\"\n\nTranslation: H is an r × n parity-check matrix with entries in {0,1}, stored as an integer\nmatrix. \"Full row rank over F_2\" = its rows, reduced into `ZMod 2`, are linearly independent\nover `ZMod 2`; \"full row rank over ℝ\" = its rows, cast into ℝ, are linearly independent over ℝ.\nDeviations from the paper: none (r and n arbitrary; the 0/1 entry condition is the paper's\nsetting, a parity-check matrix of a binary code, l. 29).\n-/\n\nnamespace PaperAudit.C03\n\ndef claim : Prop :=\n  ∀ (r n : ℕ) (H : Matrix (Fin r) (Fin n) ℤ),\n    (∀ i j, H i j = 0 ∨ H i j = 1) →\n    LinearIndependent (ZMod 2) (fun i : Fin r => fun j : Fin n => ((H i j : ℤ) : ZMod 2)) →\n    LinearIndependent ℝ (fun i : Fin r => fun j : Fin n => ((H i j : ℤ) : ℝ))\n\nend PaperAudit.C03\n",
+          "compiler_feedback": "'PaperAudit.C03.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "14aa22a8223d5dc89bb191360ed4f2af5036708940911e386671d6f1df207e06",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C03",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For all natural numbers r, n and every r x n integer matrix H whose entries are all 0 or 1: if the r rows of H, with entries reduced into ZMod 2, are linearly independent over ZMod 2 (as vectors Fin n -> ZMod 2), then the r rows of H, with entries cast into ℝ, are linearly independent over ℝ.",
+            "binders": [
+              {
+                "binder": "r n : ℕ",
+                "bin": "TYPING",
+                "citation": "H is an (n−k) x n matrix, l. 29-31; r generalises n−k"
+              },
+              {
+                "binder": "H : Matrix (Fin r) (Fin n) ℤ",
+                "bin": "TYPING",
+                "citation": "parity-check matrix of a binary code, l. 29"
+              },
+              {
+                "binder": "∀ i j, H i j = 0 ∨ H i j = 1",
+                "bin": "SOURCE",
+                "citation": "l. 29 (binary [n,k,d] code, entries in F_2 viewed as 0/1 reals in l. 31)"
+              },
+              {
+                "binder": "LinearIndependent (ZMod 2) (rows mod 2)",
+                "bin": "SOURCE",
+                "citation": "l. 31 'H is of full row rank over F_2' (premise of 'hence')"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Generalised from the specific parity-check matrix of a self-orthogonal code to every 0/1 matrix of any shape (declared: 'r and n arbitrary'); this only strengthens the Lean statement.",
+              "The first half of the sentence ('Surely, H is of full row rank over F_2') is taken as the premise; for a parity-check matrix it holds by definition."
+            ],
+            "convention_risks": [
+              "Int.cast to ZMod 2 and to ℝ are the standard ring homomorphisms; r = 0 gives an empty (trivially independent) family on both sides, harmless"
+            ],
+            "nonvacuity_witness": "r = n = 1, H = [[1]]",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Claim record is a PROOF_STEP whose content is exactly the implication 'full row rank over F_2 => full row rank over ℝ' for a 0/1 matrix; Lean states it universally, which implies the paper's instance.",
+            "reviewer": "subagent",
+            "statement_sha256": "14aa22a8223d5dc89bb191360ed4f2af5036708940911e386671d6f1df207e06"
+          }
+        }
+      },
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ],
+        "claim_id": "C03",
+        "confidence": 0.95,
+        "evidence": "Standard: an $r\\times r$ minor that is odd (nonzero mod 2) is a nonzero integer, so real rank >= F_2 rank. Exhaustive check of all 0/1 matrices with <=3 rows, <=4 columns: 2972 of full F_2 row rank, 0 with a real rank deficit. (The converse direction is false, e.g. the 3x3 circulant [[1,1,0],[0,1,1],[1,0,1]] has real rank 3 and F_2 rank 2, but the paper uses the correct direction.)",
+        "passes": {
+          "restate": "An integer (0/1) matrix whose rows are F_2-independent has R-independent rows.",
+          "attack": "Exhaustive small cases; no counterexample.",
+          "proof_steps": "'Surely' - direction F_2 => R is the valid one (OK). Full F_2 row rank of a parity-check matrix holds by definition.",
+          "hypothesis_ledger": "Integer entries used implicitly; satisfied.",
+          "cross_statement": "Feeds C04 correctly."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Take an r x r minor with det != 0 mod 2; its integer det cast to ZMod 2 is nonzero, so the integer det is nonzero."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.97,
+      "audit": {
+        "claim_id": "C03",
+        "label": "Full row rank over F_2 implies full row rank over R",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          31,
+          31
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "H is a 0/1 matrix (parity-check matrix)"
+        ],
+        "deviations": [
+          "Generalised from the specific parity-check matrix of a self-orthogonal code to every 0/1 matrix of any shape (declared: 'r and n arbitrary'); this only strengthens the Lean statement.",
+          "The first half of the sentence ('Surely, H is of full row rank over F_2') is taken as the premise; for a parity-check matrix it holds by definition."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean PASSED on a statement audited faithful (stronger than needed: every 0/1 matrix).",
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::1",
+      "snippet_type": "PROOF_STEP",
+      "location": "Method",
+      "content": "the logical operation of the resultant Steane-like quantum code. Surely, H is of full row rank over F_2, the finite field of two elements; and hence it must also be of full row rank over ℝ. Therefore, for any given w ∈ ℝ^{n−k}, the equation Hv = w has solution in ℝ^n though it is not unique for k > 0. In particular, by setting the jth component of w, namely, w_j to δ_{jℓ} for a fixed ℓ = 1, 2,···, n−2k, then any one of the solutions v corresponds to the logical operation P(α)_L acting on the ℓth logical qubit via\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Rank–nullity.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::1",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C04.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C04 — solvability and non-uniqueness of Hv = w over ℝ, Method, paper line 31.\n\nVerbatim: \"Therefore, for any given w ∈ ℝ^{n−k}, the equation Hv = w has solution in ℝ^n\nthough it is not unique for k > 0.\"\n\nTranslation: H is a real (n−k) × n matrix whose rows are linearly independent over ℝ (the\nconclusion of the preceding sentence, C03, which is what \"Therefore\" draws on). Then every\nw ∈ ℝ^{n−k} has a preimage v with H v = w, and if k > 0 there are two distinct preimages.\nDeviations from the paper: `k ≤ n` made explicit (H has n − k rows, l. 29–31; [n,k,d] code).\nThe full-row-rank premise is a hypothesis because the paper derives this sentence from it\n(\"Therefore\").\n-/\n\nnamespace PaperAudit.C04\n\ndef claim : Prop :=\n  ∀ (n k : ℕ), k ≤ n → ∀ (H : Matrix (Fin (n - k)) (Fin n) ℝ),\n    LinearIndependent ℝ (fun i : Fin (n - k) => H i) →\n    (∀ w : Fin (n - k) → ℝ, ∃ v : Fin n → ℝ, Matrix.mulVec H v = w) ∧\n    (0 < k → ∀ w : Fin (n - k) → ℝ,\n      ∃ v₁ v₂ : Fin n → ℝ, v₁ ≠ v₂ ∧ Matrix.mulVec H v₁ = w ∧ Matrix.mulVec H v₂ = w)\n\nend PaperAudit.C04\n",
+          "compiler_feedback": "'PaperAudit.C04.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "982c584948355eaed42b670480fa7251cd2335b542b2b4e3885e27f14c7c223b",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C04",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For all natural numbers n, k with k <= n and every real (n−k) x n matrix H whose rows are linearly independent over ℝ: (i) for every w in ℝ^(n−k) there is v in ℝ^n with H v = w; and (ii) if k > 0 then for every w there are v1 ≠ v2 in ℝ^n with H v1 = w and H v2 = w.",
+            "binders": [
+              {
+                "binder": "n k : ℕ",
+                "bin": "TYPING",
+                "citation": "[n,k,d] code, l. 29"
+              },
+              {
+                "binder": "k ≤ n",
+                "bin": "DECLARED",
+                "citation": "docstring; implicit in an [n,k,d] code and in H having n−k rows (l. 29-31); also neutralises ℕ truncated subtraction"
+              },
+              {
+                "binder": "H : Matrix (Fin (n - k)) (Fin n) ℝ",
+                "bin": "TYPING",
+                "citation": "l. 31, H viewed over ℝ, w ∈ ℝ^{n−k}, v ∈ ℝ^n"
+              },
+              {
+                "binder": "LinearIndependent ℝ (rows of H)",
+                "bin": "SOURCE",
+                "citation": "l. 31 'full row rank over ℝ' — the premise of 'Therefore'"
+              },
+              {
+                "binder": "0 < k (second conjunct)",
+                "bin": "SOURCE",
+                "citation": "l. 31 'not unique for k > 0'"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "k ≤ n made explicit (benign: implicit in the code parameters).",
+              "H generalised from a 0/1 matrix to an arbitrary real matrix with independent rows (strengthens Lean)."
+            ],
+            "convention_risks": [
+              "n − k is ℕ subtraction; excluded from truncation by k ≤ n",
+              "'not unique' rendered as existence of two distinct solutions for every w, equivalent given existence"
+            ],
+            "nonvacuity_witness": "n = 2, k = 1, H = [[1, 0]]",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "PROOF_STEP record; Lean states exactly the step 'full row rank over ℝ => Hv = w solvable for all w, non-uniquely when k > 0' with the dimensions of l. 31.",
+            "reviewer": "subagent",
+            "statement_sha256": "982c584948355eaed42b670480fa7251cd2335b542b2b4e3885e27f14c7c223b"
+          }
+        }
+      },
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ],
+        "claim_id": "C04",
+        "confidence": 0.93,
+        "evidence": "H is $(n-k)\\times n$ with real rank $n-k$ (C03), so $v\\mapsto Hv$ is onto $\\mathbb R^{n-k}$; kernel dimension $=k$, so for $k>0$ solutions are not unique. Steane instance: H=[1111111;1111000;1100110;1010101] has real rank 4, nullity 3; the general solution of $Hv=e_1$ has 3 free parameters.",
+        "passes": {
+          "restate": "Full-row-rank real (n-k) x n H: for all w there is v with Hv=w; non-unique iff k>0.",
+          "attack": "k=0 (unique), Steane k=3: consistent.",
+          "proof_steps": "rank-nullity OK",
+          "hypothesis_ledger": "Full row rank from C03; dim C^perp = n-k for self-orthogonal C of dim k (row count matches w in R^{n-k}).",
+          "cross_statement": "Sound as linear algebra; the defect is in what C05 does with v, not here."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Surjectivity from rank = number of rows; non-uniqueness from nullity k > 0."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.97,
+      "audit": {
+        "claim_id": "C04",
+        "label": "Solvability and non-uniqueness of Hv = w over R",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          31,
+          31
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C03"
+        ],
+        "assumptions": [
+          "k ≤ n",
+          "rows of H linearly independent over ℝ (C03)"
+        ],
+        "deviations": [
+          "k ≤ n made explicit (benign: implicit in the code parameters).",
+          "H generalised from a 0/1 matrix to an arbitrary real matrix with independent rows (strengthens Lean)."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Lean PASSED on a statement audited faithful (k <= n made explicit). Uses C03 (proved).",
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::0",
+      "snippet_type": "PROPOSITION",
+      "location": "Method",
+      "content": "Now I report how to execute P(2α)_L. Let G and H be the generator and parity check matrices a classical self-orthogonal [n, k, d] code C, respectively. Without lost of generality, I write H as [ L | G ] where L corresponds to\r\n\r\nthe logical operation of the resultant Steane-like quantum code. Surely, H is of full row rank over F_2, the finite field of two elements; and hence it must also be of full row rank over ℝ. Therefore, for any given w ∈ ℝ^{n−k}, the equation Hv = w has solution in ℝ^n though it is not unique for k > 0. In particular, by setting the jth component of w, namely, w_j to δ_{jℓ} for a fixed ℓ = 1, 2,···, n−2k, then any one of the solutions v corresponds to the logical operation P(α)_L acting on the ℓth logical qubit via\r\n\r\nP(α)_L = ⊗_{j=1}^n P(α v_j).    (4)\r",
+      "route": "verify-math",
+      "route_rationale": "General statement needs CSS-code machinery and the unexplained block structure [L|G]; its Steane instance is formalised as C06. Real-linear Hv=w ignores that codeword bits combine by XOR, not by real addition.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "severity": "critical",
+        "category": "Counterexample",
+        "defect_location": "Method, l. 31-33: claim that any real solution v of Hv = e_l gives P(alpha)_L = tensor_j P(alpha v_j) (Eq. (4))",
+        "exact_quote": "then any one of the solutions v corresponds to the logical operation P(α)_L acting on the ℓth logical qubit via",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "Steane [[7,1,3]] code (C = doubly-even [7,3] code, Eq. (5)): H rows L=1111111, G = 1111000, 1100110, 1010101 (read off Eq. (5)); v=(-1,1,0,0,0,0,1) solves Hv=e_1 over R, yet tensor_j P(alpha v_j) (= Eq. (6)) multiplies 6 kets of |0>_L by 1 and 2 kets by e^{2i alpha}: not a logical operator for alpha not in pi*Z. Moreover the 16 real equations v.x = 0 (x in C), v.x = 1 (x in 1+C) are inconsistent (rank A = 7, rank [A|b] = 8), so NO real solution v gives a transversal P(alpha)_L for all alpha.",
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [],
+        "claim_id": "C05",
+        "confidence": 0.95,
+        "evidence": "The operator $\\bigotimes_j P(\\alpha v_j)$ multiplies the basis ket $|x\\rangle$ by $e^{i\\alpha\\, v\\cdot x}$, with $v\\cdot x$ the real dot product of the 0/1 vector $x$. Codewords are formed by XOR, $x=\\ell\\oplus a\\oplus b\\oplus\\dots$, and $v\\cdot(x\\oplus y)\\neq v\\cdot x+v\\cdot y$ in general. $Hv=e_\\ell$ fixes $v\\cdot h$ only on the rows $h$ of H, not on their XOR combinations, so the phase is not constant on each coset. Script checks/C05_C06_steane.py: exponents $v\\cdot x$ on the kets of $|0\\rangle_L$: [0,0,0,2,0,2,0,0]; on $|1\\rangle_L$: [1,1,1,-1,1,-1,1,1]. For alpha=pi/4 the operator leaks out of the code space (leakage norm 0.612) and has fidelity only 0.75 with logical T. Global feasibility: rank A = 7, rank [A|b] = 8, so no real v at all yields a transversal P(alpha)_L for every alpha on the Steane code - consistent with Eastin-Knill (no code admits a continuous family of transversal logical gates).",
+        "passes": {
+          "restate": "For any self-orthogonal [n,k,d] C with H=[L|G] (rows stacked), any real v with Hv=e_l makes tensor_j P(alpha v_j) act as P(alpha) on logical qubit l, for all real alpha.",
+          "attack": "Steane instance computed exactly: fails; in fact infeasible for every real v.",
+          "proof_steps": "No proof given; the implicit step 'the phase of |l+a> is alpha(h_l.v + sum g.v)' treats XOR as real addition - WRONG.",
+          "hypothesis_ledger": "Self-orthogonality and full rank are used only to get existence of v; the property actually needed (real linearity of v.x over the code) is never available.",
+          "cross_statement": "C06 is the paper's own application and fails identically; the recursion (C08) and main result (C11) rely on Eq. (4) being a transversal FT P(2 alpha)_L and collapse with it. Also contradicts Eastin-Knill."
+        },
+        "prover_hint": "refute",
+        "prover_note": "Steane code, v=(-1,1,0,0,0,0,1): Hv=e_1 holds, but codeword 0101101 (in C) gets phase exponent 2 while 0000000 gets 0; take alpha=pi/2."
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.9,
+      "audit": {
+        "claim_id": "C05",
+        "label": "Eq. (4): transversal logical phase gate from a real solution of Hv = e_ℓ",
+        "audit_status": "REFUTED",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          29,
+          33
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04"
+        ],
+        "assumptions": [
+          "C self-orthogonal",
+          "H = [L | G] as stated l. 29"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python",
+          "lean"
+        ],
+        "reasoning": "Eq. (4) treats the XOR of codeword bits as real addition. Python (adversary): on the Steane code, v = (-1,1,0,0,0,0,1) solves Hv = e_1 (the paper's own Eq. (6)), yet the transversal gate puts phase exponents 0 and 2 on different kets of |0>_L; no real v makes the transversal product a logical phase gate for all alpha (augmented system rank 8 vs 7). The Steane instance C06 is refuted in Lean on an audited statement. A transversal logical P(alpha) for all alpha on a code with transversal Cliffords would also contradict Eastin-Knill. The general claim has no Lean statement (PARTIALLY formalisable), so the basis is Python plus the Lean-refuted instance.",
+        "checks": [
+          "checks/C05_C06_steane.py",
+          "checks/C08_eq4_steane.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::1",
+      "snippet_type": "EQUATION",
+      "location": "Method",
+      "content": "Clearly, P(α)_L can be computed in O(n^3) time by Gaussian elimination. To simplify matter, one could amend k more rows to H that are orthogonal to the ℓth row in L to make the resultant n × n matrix invertible (both in F_2 and ℝ). Then the solution v is unique. Applying this method to the Steane’s seven qubit code [10]\r\n\r\n|ℓ⟩_L = 1/(2√2) ∑_{a,b,c=0}^1 |ℓ + a + b + c, ℓ + a + b, ℓ + a + c⟩ ⊗ |ℓ + a, ℓ + b + c, ℓ + b, ℓ + c⟩    (5)\r\n\r\n\r\n![Figure 0](data:image/jpeg;base64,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)\r\n\r\n\r\n\r\n![Figure 1](data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAyADIAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/wAALCABWAWABAREA/8QAHQABAAICAwEBAAAAAAAAAAAAAAEGBwgCBAUDCf/EAGAQAAEDAwMCAgMGDQsNEQAAAAECAwQABREGBxIIIRMxFSJBCRRRcZPRFxgZIzJXWGGRlZbS0xYkJjU3QlRVd7K1KDM4ZGVzgYOEocPU8CUnQ0ZIUmJmdHaClKOktMHx/9oACAEBAAA/AP1R5DOO9OYxnvTmB8Ncq48u5FOYyB37+3FSO4qaVGagqArlSlKUpSse9Qeubjtjsdr/AFhaG47lzsdjl3GKiWgraU40ytaQtIKSU5HcZFaz7e6l61dydB6b1dap2y7Ntv1tj3OM1LYuSXkNPNpcQFhIICgFDIBIz7T51YPR3XJ/Gex3yV0/NqPeHXJnHpPY/P8Aerp+b/tmp9Hdcn8Z7HfJXT82no7rk/jPY75K6fm1At3XIT+2ex/yV0/NoLf1yHyuexx/xd0/NqfR3XJ/Gex3yV0/Np6O65P4z2O+Sun5tPR3XH/Gex/yV0/Nq09FO9evN4rHuNG3ERYk6h0lq2Xppxen2HW4q/AQ3yUnxFFRysrwSEnGMgeVbIDsO9TSoJxUch9/8FOY+L46kHIqCoA47/gqUkKAI8jQqxn71RzH+D4aBYPlk/8A3UjvVHvutX7NuVbrO8phq0OWGfdZDziTzbUw/ESDnPZIS8skY74HwYNU09ufrPcLT0LWukbJa5Gj5rJl2+JcX32Lhc4xBKHkkIKGPET6yEKCiUlHItlZDfeZ3+sN92ssGs9N87mjUchiBaIrra21uSnXS0G3QElTYaUlwuEA8EtOEZx3yHAfctVoiJu85h2UhtCH5SUBhtxzHdQSSeIJBwMnHwnzrzddTLzb7A/PsLTc6XFxIVBcaUszGkglbKCnulah9icKHLAIIJquJ3PE4bf3+2lDuj9TNpQqS82Qtpb7aXIi1EZ48lAtEH9+4gZzgKyLzCR3/wA9cuXn96gOfZXxkPtxm3HXXUMtNp5LW4QkJAySST5DA86w506dTFt6j5Ot5On7HcI2ndP3Y2uDf3ykxL0Eg8nY6h3ICgQQf3qm1ZypSEZpT2Hz1NKjNVPV27mhtATmoWqNZWDTcx1rx2493ujEVxbeSOYS4sEpyk9/Lsfgq0sSG5LLbzLiXWnEhaFoUFJUD3BBHmK+lKw51kd+lHeEf9VLlj/yzldvpOOOl3aAHv8AsQtPl/2NqqVpXre05f5z4uGh9b6Xs0e9L06/qG72+N6Pjz0yPe3hOrZkOKbBdIRzUkIB81DIq+Tt34sa6azuUmW1bNF6JZcF7uL7K1lx5LCJCg1x80NNqTyIClKWvgAOBKvO266lLXrfUcCw3PSeqNA3C6NqdtCdVxGGEXUJSVuJjraedBWlGFlCuKuOVAEJUU5Z9/R/HLHjN++AORa5jkB8OKpl41nM0xuJZrTckIdtGolLi22S0yoKjy2mluqZdV9iQ4hC1IPY8mynCsgi8JOE4zk1r3uh1oWHanWd80tdND60nXW3IhOx0W6HFX6VRKkCO0YYVISp0+MrgUkJVkEgEDNbAxn/ABo6HFNrZKkhRbcxyRn2HBIyPI19vZWo3ufva8dSn8rN68v8XW3VKgqxXj6uvTmnNM3e7NNNPuQYjskNvuKbbVwQpRClJQspGAe4So/eNYMf6n9RWnZ/T26V10PBa0bd27VIBg6gU/PbYnvMNMqDKoiEqUDIQSkuD993OMVlJnWUm97lytM2nw241iZZkXiQ80oha30OeBGaPYcgEB1ZJPFJaAB8QlNxTOjl4xkvNmQByLQUOYGfPHnjv51TbrrOXpnca0Wi5hLto1EpUa2SWmlAx5bTS3VMuq7pIcQ2tSD2OUKTg5BF3Q6lSexzVV3M1PL0rYYEyEGVOv3m1wFeMnknw5E5hhZHcesEuKKfv48/I89wNbN6E0yu6LZEp9ciPDjRS94XjPvvIZbRzPZOVOJyT5DJOBXXn6qm2nce0WySlsWS7w3Ex5BQeSZraufhcvI+IyVqAOP6wrHLJAuCVADHwfBWDt79Csbn62f0fIdUyzfdA3+2KcQQFIDz8BHIEhWCOWfsT8R8jiDTemdrmdO2y7bgRdRWPdCzxosadpS0Xy6RlypcVttvNtt7EgIkMOFtJbLKSgg+vhSXAnhtns3fdldEdO0TUc5FvkMa3nT7rAdmZbZduEW4BiOgJAbJSt1tJSCR4ilcFLyCbnq+VbpPUpqY7l2mdP0lb9P21rTMBy0Pz7fJdddfVNdU0htxBfQW46AVcSEqwB3zXY6J42o7RtzORryddTqK0qXbZLV1adQzBjMSZPgtpcX6rquCgtTiSQELaSCUpGPM2zg3droo0PZp9zRcNTXxuOmySmnCvi69KVIgOcsDAYaS24SAeIYVx5YHLN8zXF7j7tW3SKLHDdtM23P3L0sbkpLyENLbQpHvfwCCeb7WPrg7ciccQFXtCPVz2z/mFaw6x2a6nLjq29zdPdQ9rsdhfmPOwLW5oyJIVEjqWS20XD3WUpwnke5xmtXeoNfUtM3GsGwEXfuPrDUWsYzirpGt+mY9tRbLdg8nn5LYLiAoJWOKQCpPbPrpCszbbdIPUZtHo63aU0b1CWCyaft6C3GisaEieWclaiSVKWo91KUSSTkk1Z/oGdWvs6nLR+QkOo+gZ1bfdOWj8hIdPoGdW33Tlo/ISHUfQN6tfunLT+QsOvzL6+Ng969M79e/deSZe4M3UCmYtsv9utfhNz1pbATHbZbSQhxOccEg5+yGSTje3px6c+rDTuyOjrcxvhE0KwxAAa05cNLRbg/b2yolDSn1ElRCSOxPqZ4/vayR9A3q1P8AynLR+QkOn0DOrb7py0fkJDrHHUls51NWnp/3Hnak6hLXqCwR9PzXZ9rb0bEjqlsJZWVtB1PdBUnICh3Gc1tL0m9ulzZ/J7/qQtPrff8AebXsrAfTxsfN3If3Ge1dqC/HQrm4t2u0fREu1IhRpChcDJjSHHVtJfeaX9adCOQQVJTnOCk5Q2Njw7DpTeiHqh1m8R42s7/JuEZLap361fUJLbSmQkrWfe7zafC4nPkkKGM0HTW5l03J3RsOp5lku0GXCi3NvSGkxp+UhNtcVGJEi7PuBKEurQz4aG2iA14621LWVZGPuM6PsptZddNtXyLu1BudquusNQz7JLVcIjbyyLih5xTIW80hcjj4CSoFDY7FKCqs9brWmSmy7CWfT1zfgSk6ttLrRubq0S34jEWQ5JQsK5LK1MJWFA98rwopGTVw0PerlC3C3MXf9XTJNjtEqM3Gi3BERmNCQ5GbfP1xDKFnCllILi1dgM5PrHB/VFcp963ksOqLJpld2c2dUxeHUPWSU89dVTHUx34sNzw+ClNMfXsoKz4vgDHqKIzczerrc97NNe8tT3ROmbhpyRd/Qy4jDbS1IcjNtlXiMe+EZTIUooKwQpKRhOFA5Ut8+Nc4UeXDkNyoj6A4y+ysLQ4gjIUlQ7EEe0V+cHTlt1vbrDXvULK2z3eg7fWhrc68tSLfK04xcVPP80kuBxzukFJQniP+bn21nD6BnVqPLqctH5CQ6fQM6tvunLR+QkOsl7Fbdb1aQvtykbm7twtwra9GS3FhxdOsW0sO8wS4Vt91erkYPw59leZ1s6slWfYXVOn7VFuUy/ajiei4rdsgSZDiWnnW2ZDwUyg8S0y6t3CiM8Pb3q16O2S0h4Gnryly8agRCS1Mth1DcZctMdYbKUPtsvqw07wUQDxBTyIGO9VXbT0rp/W/UQ3Hfj3O/G9NXOBCU6VqS0u0Rkx0KSSkpSXGFpABCfVVhXY414/X0fZXai76ZRe4268K52q6ay1DNskpc+M28oi4pecLIU82hyRxDCSscG09ilBVWfd1rXKFq2Bs2nrpIgS0artbiDdHVolvRGIclyShYOVlamErSoKz3XhRSO49jRd9tulNw917jedTzhBt0yKhLFxu7z8eI25FZeX4bSlEJy64rHFPYHiMJAAtm94/YhaiO/7J7BnA/uvErWe+yo1z3cVH3UsL+o9Qsalutwg2b0cJnO0MNOM25mIyUltSXg+lxxfIlLqgHFIBSE5S01ZNQWjbDaTTF+bEbW67yzNYj+/FyjbY7T65DzRecJUrhCUYpPrZU4BkpPOsnWnWl7n7qXvSb1ihMWm3W+LcE3NNyUt11L630NpMcsAJPKM9y+uHACCMkkJ9mVpBqbru3amMlaHoVtk21MfiOKkvOx3Con4QY6Rj/pGvfLCVHJAz3GSPZXl6n0tD1bZJNrnhwMuqQ4lxhfB1pxCw406hX71aFoQtJ9hSPPFdmzRJMS3RGZsv39MaaSh6SGg0HlgYK+A7AkjOB2HsrytdaOa1xp2TYJMl2PbJw8Ge2z2XIjEEOMhecoCweJUO4SVccEhQ6dy0AzctV6Yu3vx2PBsDL4j2hhtCY63nEIbQ8rtkFtsOJSEkD66c5wK8DV22+qbtuHE1TZtXxrQYluctrMN+zCUkIddacdUpfjIJJUw3jGMDPnnIvOkbRLsGl7TbJ1zfvU2JFbYfuMlIS5KWlICnFAdgVEE4+/XqqRy//apGn9lNGaY3J1Jr+12JiJqzULLMe5XJC18n22gAgcc8U9gnJSAVcE5zxFXgeXfuamlKitR+uoY3C6Y8e3c63/zVVts2nigfFXOlYc6yT/Un7w/91Ll/8Zyuz0nY+lc2g9YDOkLRnv5/rRqsqkJPfkM/HVea0ixb9YyL/Ble9DOaDdxihIU3LUkcWnfhStCfVyPsk4BHqpIsAAxkKH4e34Kn1E4HL2jHf21Wf1EQ5mumtVT3zMlQoq4dsaUniiEhziX1J7+stwoQCo/YpSEpAysr8C4dO+3V1vE+6TNNRZE2dI99S1redxIc5ZytPPiryGARgYxjHasi8UjOCPPPnjFUfU+yOidZagVfL1ZWpt1U0GDLMh1DgbBBCQUrGBkJOPhAPcgVbLHZrdpuzwLRa4zUK3QWERo0VkYQ00hISlKR8AAArVb3P39uOpTHf/fZvXYf4utuRU0rh4fcnNSE8fwY71XZ+kkuawi6iiSnIUwMCHNQhIUibHT4im21g+RQtxSkqHcclgghVWDhjuO/xk1WRoSLM10jVM91UyZDirhW1tSeKISHOJfKcH1luFtGVHuEoCU4ysq67+zehJVzcuT2i9OvXFx8yVy3LSwp1TxVyLhUUZKirvyznIBzmvS1npNrV9qjQnX1R0MXGDcQpCQolUaU1ICcH2KLQSfgBJrsI0zb16iN+Uxzugh+8UvKUSEM8+akpT5DkoJKiO6uCM54jHmuaLD+4jeqX7jJeEe2G3RLYUoDDClu83nwePIrWEtI7nCUtnA9dVU3U21Ws7lrLUt8s2vmbGLxAYtobTYw85Gaa8coUhzx05cCpLquRHsR29XvlsDFTSoxQDFAMUwKmlKUpSlaj9dX7oXTF/Kbb/5qq23T9iPiqaVUN3Nvmd1tsdWaLky3IEe/2yRbHJTSAtbKXW1IKgkkAkcs1rLp/oN17pexW6zWnqa3Ct9rt8duJEiMNspbZaQkJQhIz2ASABXf+kq3N+6m3H/Az89PpKtzvup9yPwM/nUHRVud91PuP+Bn56xN1V7Jbs9PewWrtw4PUruBd5VlbjqbhSVtttu+JJaZOVJORgOE/wCCvM2S2p3c3T3d3a0bI6kdfQGNFOWlLEppbalyffcVTyuaScDiRgY8xWbB0U7mgY+mm3H/AAM/PT6Src37qbcf8DPz0+kq3N+6m3H/AAM/PUfSV7mgn+ql3IPwdmfnrJ/S301p6btPaot51VcdXTNQXt2+y7jc2UNuqfcbQleeJIVko5Z+FRrNY8qmlKUpUAYqfKlKjFMVNKUpSlKUpSlKVqP11fuhdMX8ptv/AJqq23T9iPiqaVFMUxTFMVrB7pt/YO7o/wB5g/0hHqu9HX9lV1Sf33TH9GuVuDimKYpimMVNKUpSlKUpSlKUpSlKUpSlKUrUfrq/dC6Yv5Tbf/NVW26fsR8VTSlKVBOBQd61f903OOh7dDPb6zB/pCNVe6O+3VV1R9v+F0x/Rq63BByMihVippSlKUpSlKUpSlKUriVAZznt7cU5j4vj9lQHASR5Y8/vVyBzU0riVAff+KoDiScD8Nc6UripYTnJ8q1I66VBW4XTFj7Ztv7f+FVbbIWCAPaK5DvU0pSqLvluBJ2p2e1trOJEbnybBaJVzaivLKUPKaaUsIJHcAlPsrWXRfUP1Xa70hY9S2XYvSkm0XiCzcITy9VpQXGHUBbailRyMpUDg96qXURF6tOoPZvUm3s7ZfTFoi3pDKFzY+qmXHG/DfbeBCSoA5LYH+GvO2o071Y7V7l7j6wj7OaanP60VbVPRXtVMoTG96RywngoKyrkFZOfKshjqF6qDqX9Tv0GNE+nfenpD0cNZN+P728Tw/GKArIRz9XJ7E5xnBxk7o/6gtS7+WTXStW6ag6XvultSyNOSoUCWZLfiMoQVnmfPClqGRkEAY7VsABgY86mlKUpSlKUpSlKUpWOuoeZIt2yWuJUR5yPIatTy23WV8FoIScEH2GvM3z3jY240xc4tt99TtYSI3G22+BEVIdS8654EZawElKEqeISkuYCiCBnirHnTtaxLjbNI67tN5cm2+zT12e+IUfAWlLjiYr4fawA2tiQGnFpVx4JQ537AKzMhfq98ZHY48s1y5fHXXVcIyVFKpDSVDsQpYBFeBrrcfT23Wkbxqi/3WNBs1qjqkyZDjqQAkA4AyRlSjhKR5lRAHcisI9F27G4e8ultSbga6VEtWmtQXIydIWVcdLMuFbRlKS6vt4gcwlQJzk81BXFSUp2LTcYwSMyWAfb9cHz1PpKL/CWPlB89PSUX+EsfKD56xD1V9QbfT7s3ddWQYbd9vZeYt9ptvM8ZE19fBpKinOEj1lHuMhJAIJBrQbe3pn1d6V2LvG7G5morxrfWeuocS5RrfPEeNY0OthSmYqEFSUPNKKkh1JxjACe2TnrarW+uelPqT0xs3rjW0ncDbzWcJxOk77cy2JUGUyMrjPO5BXkcUjurJcZ4gZUK3cbucVSAffTHfv/AFxPz1PpKL/CmPlB89PSUX+EsfKD56ekov8ACWPlB89PSUX+EsfKD56w51jToznSpvCEvsqUdK3HACwc/rddet0nKCel7aHJ8tIWnvj+02u9ctwuqfaXayaqFqncLT9omoeEdyI7OSt9pfHnhxtGVI9XByoAdxjzFa39Qvule1idgtRXbbbchLOt3mEizsxrd40tL4d7c2H0cA2QhXJSskJUSkFRSD2vc09nte6OtG4OtN1Y9yVrzU9xj4m3WSmQp2GmOl5stqBOBzfdSpIOAWwnA41YugD9vOpX+Vq9f6OtuaUpSlKUpSlKUpSlKxp1J4+gRrzJx/uQ/wBz5D1T3rEWsNvdSaW3wkKskKJqVGttQx9RP++5JYVEbt8NDaGH8NrJjpfS08hYJ4urSnwxyLlWOXt9I0zoVvQt1vJv+oNwb5IfvFwSnwUoQ7l6WY7alKKG0MtJZbClKKeTZPLBSbpc5N7a39sUFnUtyZsMixzJ71lQzFMdbrT8ZpJ5FkvAESFqIDg7pT5AEKyNbp0e6QWJkOQ1LivIC232FhaFpPkUqHYj79a2ax9za6eddasvOpb5oZ6ZebxMeuE2Qm9Tmw6+6srcVxS8EpypROAABnsK081P0N7Ubo9XsbafbfRUnTuktHNIn63v650xx15TqOTMNgvOLSOQUjKuIPdwg/W/W2tT7lf0zLSD9D14Z/u9ce3/AK9T9Ss6ZftfPfj64fp6fUrOmX7Xz34+uH6en1Kzpl+189+Prh+nrB3Wb7mvtloXYq7ak2o29cc1HZ5DE5+N6VnyHJMJCj74aQhTigTxIUewIShWDnscJay2p6TtcsdP9122tsaAzqrV8WDqKzyL7JVMjw1Ah9p5tb5U0lKhjxU47HIUQQasFp6UdgN+uruw6K2k0tLlbc6TZkSdbXuLdZTsOc4oAR4zD6lL7hYOVIUnmkucT6gVW3jfuV3TKsZO3z34+uH6euX1Kzpl+189+Prh+np9Ss6ZftfPfj64fp6fUrOmX7Xz34+uH6en1Kzpl+189+Prh+nrG3Ur7m90+be9P25Gp7Dod2FerRp+bOhSTeZznhPNsrUhXFTxSrBA7EEVfYe3u6e5/RVsdpzbDWMTQqpVgsovN4c5iW3BEJvkIpSk/XCcdiUZAxzGTm7bM9BOyuykBtq2aOi3u6EK8e86gQidLeKsZJK08EjsOyEpHbyySTrztd0eQup3erW+4e6u3MLSuh7euTpzTOjWoXo15baHFpVMkBniSohSilQWfWVlJ4oQTmvpy6XNcdM250y1ae1sb1sY/AUYun726p2fbJnPlhhQQEeEcrJOU55DKSU8j5Xuf5ze+pTPc/RZvX+jrbmlKUpSlKUpSlKUpSujerLD1BbJVtuMZqZBlNlp5h1OUrSc5BrshojOMf7d66D+m7dKvsO9PQo7t2hsOxY81bYLrTTpQXEJV7Aottkj28BVX1XshozW1/8ATd6sjU26+CI/vsvuoWGwQeA4rGBkA/GkHzAxbbBYoGmLJAtFritwrbBYRGjRmRhDTaAEpSB7AAAK7qkkiuBbJ88Y88edfQDAAqaUrgUE5rXbcX3PXYDdHUTt9v23kM3J0YcctsqRAS4ck8lIYWhJV3+yIye2ay9tvtPpLaKweg9Gaft+m7QXS+qLb2A2lbhABWr4VEJSCT3wKtqU8RippSlYb6yjnpR3hT7f1KXI/wDtnK022R91p2l222b0JpG56a1nIuNhsUG2SXYkOIplbrLCG1FBVKBKSUnBIBx7BVzPuzmy5/4q67H+Qwv9boPdndl0gAaU132/tGF/rdSPdntl8gfqV12f8hhf63Vh9zB1nC3EsG+Gq7a1IYt9+3IuVzjNSkpS6hp5plxAWEkgKCVDIBIz7T51uuk8kgjyIzU0pSlKUpSlKUpX/9k=)\r\n\r\n\r\nfor ℓ = 0, 1 as an example, I obtain the following logical implementation of the P(α) gate\r\n\r\nP(α)_L = P(−α) ⊗ P(α) ⊗ 1^⊗4 ⊗ P(α).            (6)\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Formalised via the phase each computational-basis ket of |ℓ⟩_L picks up (kets distinct), allowing a global phase.",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::1",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C06.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C06 — Eq. (6): transversal logical phase gate on Steane's seven-qubit code,\nMethod, paper lines 35–49.\n\nVerbatim: Eq. (5) \"|ℓ⟩_L = 1/(2√2) ∑_{a,b,c=0}^1 |ℓ + a + b + c, ℓ + a + b, ℓ + a + c⟩ ⊗\n|ℓ + a, ℓ + b + c, ℓ + b, ℓ + c⟩\"; \"for ℓ = 0, 1 as an example, I obtain the following logical\nimplementation of the P(α) gate  P(α)_L = P(−α) ⊗ P(α) ⊗ 1^⊗4 ⊗ P(α).\"\n\nTranslation: in Eq. (5) the additions are mod 2 (bits), qubits numbered 1..7 left to right.\nThe ket indexed by (ℓ,a,b,c) has bits x₁ = ℓ⊕a⊕b⊕c, x₂ = ℓ⊕a⊕b, x₇ = ℓ⊕c (among others).\nU(α) = P(−α) ⊗ P(α) ⊗ 1^⊗4 ⊗ P(α) is diagonal in the computational basis and multiplies that\nket by exp(iα(−x₁ + x₂ + x₇)). The 8 kets of |ℓ⟩_L are pairwise distinct (the map\n(a,b,c) ↦ (x₄,x₆,x₇) = (ℓ⊕a, ℓ⊕b, ℓ⊕c) is injective) and the kets of |0⟩_L and |1⟩_L are\ndistinct, so U(α) acts as the logical P(α) = diag(1, e^{iα}) on span{|0⟩_L,|1⟩_L} — even only\nup to a global phase e^{iθ} — iff for every ℓ,a,b,c:\n  exp(iα(−x₁ + x₂ + x₇)) = e^{iθ} · exp(iαℓ).\nDeviations from the paper: the claim is WEAKENED to allow an arbitrary global phase θ\n(depending on α); the paper asserts equality exactly. The statement is for all real α, as the\npaper's P(α) is for arbitrary α.\n-/\n\nnamespace PaperAudit.C06\n\nopen Complex\n\n/-- Bit of qubit 1 of the ket indexed by (ℓ,a,b,c) in Eq. (5). -/\ndef x1 (ℓ a b c : Bool) : ℕ := (xor (xor (xor ℓ a) b) c).toNat\n/-- Bit of qubit 2. -/\ndef x2 (ℓ a b _c : Bool) : ℕ := (xor (xor ℓ a) b).toNat\n/-- Bit of qubit 7. -/\ndef x7 (ℓ _a _b c : Bool) : ℕ := (xor ℓ c).toNat\n\n/-- Integer multiple of α in the phase U(α) puts on the ket (ℓ,a,b,c): −x₁ + x₂ + x₇. -/\ndef phaseCoeff (ℓ a b c : Bool) : ℤ :=\n  -(x1 ℓ a b c : ℤ) + (x2 ℓ a b c : ℤ) + (x7 ℓ a b c : ℤ)\n\ndef claim : Prop :=\n  ∀ α : ℝ, ∃ θ : ℝ, ∀ ℓ a b c : Bool,\n    Complex.exp (((α * (phaseCoeff ℓ a b c : ℝ) : ℝ) : ℂ) * I)\n      = Complex.exp ((θ : ℂ) * I) * Complex.exp (((α * (ℓ.toNat : ℝ) : ℝ) : ℂ) * I)\n\nend PaperAudit.C06\n",
+          "compiler_feedback": "'PaperAudit.C06.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "1079fdcde2bc65b034855229e34be2a0e34d9a4d362d5c728d933aa6f4e1e3a3",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C06",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "Definitions: for Booleans ℓ,a,b,c, x1 = toNat(ℓ⊕a⊕b⊕c), x2 = toNat(ℓ⊕a⊕b), x7 = toNat(ℓ⊕c), phaseCoeff = −x1 + x2 + x7 ∈ ℤ. Claim: for every real α there exists a real θ such that for all Booleans ℓ,a,b,c: exp(i·α·phaseCoeff(ℓ,a,b,c)) = exp(iθ)·exp(i·α·toNat(ℓ)).",
+            "binders": [
+              {
+                "binder": "α : ℝ",
+                "bin": "SOURCE",
+                "citation": "l. 47 P(α) for arbitrary α (Eq. (2), l. 21)"
+              },
+              {
+                "binder": "∃ θ : ℝ (global phase)",
+                "bin": "DECLARED",
+                "citation": "docstring; global phases are ignored in the paper's gate convention (l. 19 'up to a global phase'). Moreover the instance ℓ=a=b=c=0 has phaseCoeff = 0 and toNat ℓ = 0, forcing e^{iθ} = 1, so the existential is equivalent to exact equality"
+              },
+              {
+                "binder": "ℓ a b c : Bool with mod-2 bit formulas x1, x2, x7",
+                "bin": "TYPING",
+                "citation": "Eq. (5), l. 37: ket |ℓ+a+b+c, ℓ+a+b, ℓ+a+c⟩⊗|ℓ+a, ℓ+b+c, ℓ+b, ℓ+c⟩, additions mod 2; qubit 1, 2, 7 bits match"
+              },
+              {
+                "binder": "phaseCoeff = −x1 + x2 + x7",
+                "bin": "TYPING",
+                "citation": "Eq. (6), l. 47: P(−α) on qubit 1, P(α) on qubit 2, identity on 3-6, P(α) on qubit 7; P(β) multiplies |1⟩ by e^{iβ}"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Operator identity 'U(α) implements logical P(α) on span{|0⟩_L,|1⟩_L}' encoded as per-ket phase equalities; equivalent because U(α) is diagonal and the 8 kets of each |ℓ⟩_L are distinct ((a,b,c) ↦ (x4,x6,x7) is injective — checked).",
+              "Global phase θ allowed (declared); immaterial since θ ≡ 0 mod 2π is forced by the all-zero ket."
+            ],
+            "convention_risks": [
+              "Bool.toNat and ℕ→ℤ→ℝ casts are exact on {0,1}",
+              "equality is of complex exponentials, so phases are compared mod 2π as intended"
+            ],
+            "nonvacuity_witness": "No hypotheses; α = 0, θ = 0 makes every instance 1 = 1; α = π/2 is a nontrivial instance.",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "The bit formulas and the gate placement reproduce Eqs. (5)-(6) exactly, and the per-ket encoding is equivalent to the operator claim on the code space; the declared global-phase relaxation is forced trivial by the ℓ=a=b=c=0 ket.",
+            "reviewer": "subagent",
+            "statement_sha256": "1079fdcde2bc65b034855229e34be2a0e34d9a4d362d5c728d933aa6f4e1e3a3"
+          }
+        }
+      },
+      "fallback_result": {
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "severity": "critical",
+        "category": "Counterexample",
+        "defect_location": "Method, Eq. (6), l. 49",
+        "exact_quote": "P(α)_L = P(−α) ⊗ P(α) ⊗ 1^⊗4 ⊗ P(α).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "alpha = pi/2 (also pi/4, 0.3, any alpha not in pi*Z). In Eq. (5) with l=0, a=1, b=0, c=1 the ket is x=(0,1,0,1,1,0,1): x1=0, x2=1, x7=1, so the operator gives phase e^{2i alpha} = -1 at alpha=pi/2, while the ket a=b=c=0 (x=0000000) gets phase 1. Not a global phase on |0>_L.",
+        "alternate_readings": [
+          "Up to a global phase: still false (phases 1 and e^{2i alpha} on the same logical state).",
+          "Any other qubit ordering of Eq. (5): still false, since the linear system over all 16 codewords is inconsistent for every real v."
+        ],
+        "new_claim_suggested": null,
+        "checks": [],
+        "claim_id": "C06",
+        "confidence": 0.97,
+        "evidence": "Operator phase on $|x\\rangle$ is $e^{i\\alpha(-x_1+x_2+x_7)}$ with $x_1=\\ell\\oplus a\\oplus b\\oplus c$, $x_2=\\ell\\oplus a\\oplus b$, $x_7=\\ell\\oplus c$. For $\\ell=0$, $a\\oplus b=1$, $c=1$ the exponent is 2; for every other ket of $|0\\rangle_L$ it is 0. Script checks/C05_C06_steane.py: exponents on $|0\\rangle_L$ kets [0,0,0,2,0,2,0,0], on $|1\\rangle_L$ [1,1,1,-1,1,-1,1,1]. Logical block at alpha=pi/2: diag(0.5, 0.5i), leakage norm 0.866 - not even logical S. At alpha=pi/4: diag(0.75+0.25i, 0.707+0.354i), leakage 0.612. Note v=(-1,1,0,0,0,0,1) does satisfy Hv=e_1 with L=1111111 and the generators 1111000, 1100110, 1010101 read off Eq. (5), so Eq. (6) is a faithful output of the C05 method and the failure is the method's.",
+        "passes": {
+          "restate": "U(alpha)=P(-alpha) x P(alpha) x 1^{x4} x P(alpha) maps |l>_L to e^{i theta} e^{i alpha l}|l>_L (l=0,1) on the Eq. (5) states.",
+          "attack": "Direct 128-dimensional state-vector computation; fails for every tested alpha not in pi*Z.",
+          "proof_steps": "'Applying this method' - inherits the WRONG step of C05.",
+          "hypothesis_ledger": "Qubit ordering as in Eq. (5); alternative orderings cannot rescue it since no real v works at all (C05 infeasibility).",
+          "cross_statement": "Contradicts the claim that S=P(pi/2) is recovered (alpha=pi/2 gives a non-logical operator)."
+        },
+        "prover_hint": "refute",
+        "prover_note": "Exhibit two kets of |0>_L (a=b=c=0 and a=1,b=0,c=1) with phase exponents 0 and 2; at alpha=pi/2, e^{i pi} = -1 != 1."
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.96,
+      "audit": {
+        "claim_id": "C06",
+        "label": "Eq. (6): transversal P(α)_L for Steane's seven-qubit code",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          35,
+          49
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C05"
+        ],
+        "assumptions": [
+          "qubit ordering as written in Eq. (5)"
+        ],
+        "deviations": [
+          "Operator identity 'U(α) implements logical P(α) on span{|0⟩_L,|1⟩_L}' encoded as per-ket phase equalities; equivalent because U(α) is diagonal and the 8 kets of each |ℓ⟩_L are distinct ((a,b,c) ↦ (x4,x6,x7) is injective — checked).",
+          "Global phase θ allowed (declared); immaterial since θ ≡ 0 mod 2π is forced by the all-zero ket."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Lean REFUTED on a statement audited FAITHFUL_WITH_DEVIATIONS. The global-phase weakening makes the claim easier to satisfy, so refuting it is stronger. The refuting instance alpha = pi/2 (logical S) is in the paper's intended domain. The adversary's Python agrees (fidelity with logical T is 0.75 at alpha = pi/4).",
+        "checks": [
+          "checks/C05_C06_steane.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::0",
+      "snippet_type": "COMPLEXITY_BOUND",
+      "location": "Method",
+      "content": "Clearly, P(α)_L can be computed in O(n^3) time by Gaussian elimination. To simplify matter, one could amend k more rows to H that are orthogonal to the ℓth row in L to make the resultant n × n matrix invertible (both in F_2 and ℝ). Then the solution v is unique. Applying this method to the Steane’s seven qubit code [10]\r",
+      "route": "verify-math",
+      "route_rationale": "Complexity claim and an under-specified row-completion recipe.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "'orthogonal' over F_2: true (dimension count).",
+          "'orthogonal' over R with 0/1 rows: fails for Steane (L = all-ones) - uncharitable, not reported."
+        ],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ],
+        "claim_id": "C07",
+        "confidence": 0.8,
+        "evidence": "Gaussian elimination on an (n-k) x n system costs O(n^3) arithmetic operations: OK. Existence of the k extension rows (not argued in the paper, but true over F_2): $L_\\ell\\in C^\\perp$, $L_\\ell\\notin C$, so $L_\\ell^\\perp\\not\\supseteq C^\\perp$ and $\\dim L_\\ell^{\\perp}/(L_\\ell^{\\perp}\\cap C^{\\perp})=(n-1)-(n-k-1)=k$; hence k F_2-orthogonal rows completing H to an F_2-invertible n x n matrix exist, and F_2-invertible => odd integer det => R-invertible. Steane instance found: rows 0000011, 0000101, 0001001 give real det -1. Random check: 1070/1070 F_2-invertible 0/1 matrices have odd real det.",
+        "passes": {
+          "restate": "v is computable in O(n^3); one can append k rows orthogonal to L_l to get an n x n matrix invertible over F_2 and R, making v unique.",
+          "attack": "Steane k=3 instance constructed; F_2 => R invertibility random check.",
+          "proof_steps": "complexity OK; existence of rows GAP (not argued, true over F_2 by dimension count).",
+          "hypothesis_ledger": "'orthogonal' must be read over F_2 (over R a 0/1 row orthogonal to L=1111111 must be 0, so that reading fails for the Steane code).",
+          "cross_statement": "Linear-algebra content sound; the 'P(alpha)_L' it computes is wrong per C05/C06, but that defect belongs to C05."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Dimension count in F_2^n for row existence; an F_2-unit determinant lifts to a nonzero integer determinant."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C07",
+        "label": "O(n^3) computation and invertible extension of H",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          35,
+          35
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversary: Gaussian elimination is O(n^3), and the k completion rows exist over F_2 by a dimension count. The paper leaves this unargued, but it is not a defect.",
+        "checks": [
+          "checks/C03_C04_C07_rank.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::ALGORITHM_GUARANTEE::0",
+      "snippet_type": "ALGORITHM_GUARANTEE",
+      "location": "Method",
+      "content": "As the S = P(π/2) has a FT implementation [3, 4, 13] and the P(α)_L gate execution in Eq. (4) is transversal, by recursively applying the quantum circuits in Figs. 1 and 2, I can implement any P(πℓ/2^m) gate in a FT manner with m, ℓ ∈ Z^+ and ℓ < 2^m in O(n) times through the recursion P(πℓ/2^m) ⇐ P(πℓ/2^{m−1}) ⇐ P(πℓ/2^{m−2}) ⇐ ··· ⇐ P(πℓ/4) that doubles the rotation angle modulo 2π in each iteration. Actually, the idea of recursively generating gates starting from the Clifford gates had been pointed out by Gottesman in Ref. [4]. Nonetheless, he did not develop this idea further.\r",
+      "route": "verify-math",
+      "route_rationale": "Fault-tolerance and circuit cost are not formalisable without inventing a model; figures unreadable.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C08",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.8,
+        "severity": "critical",
+        "category": "Misapplied result",
+        "defect_location": "Method, l. 51 (recursion paragraph), first sentence",
+        "exact_quote": "the P(α)_L gate execution in Eq. (4) is transversal",
+        "evidence": "The recursion's fault tolerance is justified by the transversality of Eq. (4). Eq. (4) is false: for Steane's code (the paper's own instance) a transversal $\\otimes_j P(\\alpha v_j)$ acts as $P(\\alpha)_L$ for all $\\alpha$ iff $v\\cdot x=\\ell+\\theta$ for every ket $x$ of $|\\ell\\rangle_L$ in Eq. (5). checks/C08_eq4_steane.py: the 16x8 real system has rank A = 8, rank [A|b] = 9 -> NO real v exists. For the paper's Eq. (6) $v=(-1,1,0,0,0,0,1)$ the exponent $v\\cdot x-\\ell$ takes values 0 and 2 on the kets of $|0\\rangle_L$ ((a,b,c)=(0,1,1),(1,0,1) give 2) and 0 and -2 on $|1\\rangle_L$, so Eq. (6) is not a logical gate for generic $\\alpha$ (only for $\\alpha\\in\\pi\\mathbb Z$). Independently, a transversal $P(\\alpha)_L$ for every $\\alpha$ together with the transversal $H_L$, CNOT$_L$ of Steane-like codes would be a transversal universal set, contradicting Eastin-Knill. The dependence is load-bearing: (i) the FT verification of $|\\Theta(\\alpha)\\rangle_L$ (l. 17) measures $P(\\alpha)_LX_LP(-\\alpha)_L = e^{-i\\alpha}P(2\\alpha)_LX_L$ (identity checked in checks/C14_teleport.py) controlled on a cat state, which needs a transversal $P(\\alpha)_L$ / $P(2\\alpha)_L$; for $2\\alpha=\\pi/4$ (T) and finer angles no transversal implementation exists on the Steane code. (ii) If Eq. (4) held, the recursion would be unnecessary. Secondary: the cost 'in O(n) times' ignores the recursion depth $m-1$ (each level is one teleportation plus a possible correction), so the cost is at least $\\Omega(m)$ logical steps, not $O(n)$ independent of $m$. The statement itself (FT implementability of dyadic phase gates) is true by standard Clifford-hierarchy teleportation with distilled magic states; the paper's argument does not establish it.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "Steane code: no real v satisfies Eq. (4); Eq. (6) gives relative phase e^{2iα} on the kets with (a,b,c)=(0,1,1),(1,0,1) of |0>_L.",
+        "checks": [
+          "checks/C08_eq4_steane.py",
+          "checks/C14_teleport.py"
+        ],
+        "passes": {
+          "restate": "For m,l in Z+, l<2^m, P(pi l/2^m)_L can be implemented FT via the teleportation recursion P(pi l/2^m) <= ... <= P(pi l/4), base correction S^l FT; cost O(n).",
+          "attack": "Teleportation recursion with P(2a) correction verified (C14 script). Transversal step Eq.(4) refuted by linear algebra on the Steane code.",
+          "proof_steps": "S FT: OK (cited). Teleportation with P(2a) correction: OK. Magic-state FT verification: WRONG (needs FT P(a)_L, supplied only by false Eq.(4)). Eq.(4) transversal: WRONG. Cost O(n): WRONG/GAP (ignores depth m).",
+          "hypothesis_ledger": "Uses C05 (Eq. 4) and C06 (Eq. 6) as given; both false for generic alpha. FT S cited, fine.",
+          "cross_statement": "If C05 held, P(alpha)_L would be directly transversal and the recursion and Fig. 2 would be pointless; the paper asserts both. Contradicts Eastin-Knill."
+        },
+        "alternate_readings": [
+          "'O(n) times' = O(n) physical gates per recursion level: then total O(mn), still not O(n).",
+          "Reading the FT magic-state preparation as distillation instead of the described cat-state verification would rescue the statement, but that is not the paper's argument."
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Not formalisable (FT cost model, figures); its formalisable core (Eq. 4/6) is refutable: no real v on the Steane code.",
+        "new_claim_suggested": "Magic-state verification step (l. 17): measuring P(α)_L X_L P(−α)_L requires an FT/transversal P(α)_L (equivalently controlled-P(2α)_L), which is unavailable for 2α=π/4 on Steane-like codes."
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C08",
+        "label": "Recursive FT implementation of P(πℓ/2^m)",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          51,
+          51
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C05",
+          "C06",
+          "C14"
+        ],
+        "assumptions": [
+          "Eq. (4) correct",
+          "Fig. 2 teleportation circuit correct"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "The recursion's fault tolerance rests on the transversal P(alpha)_L of Eq. (4), which is false (C05, refuted; C06, refuted in Lean). Verifying the magic state needs P(alpha)_L X_L P(-alpha)_L, i.e. a fault-tolerant controlled P(2 alpha)_L, which the paper does not have. The cost 'O(n)' also ignores the recursion depth m. The adversary suggested a separate claim for the magic-state verification step (l. 17); it is reported here instead.",
+        "checks": [
+          "checks/C08_eq4_steane.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::1",
+      "snippet_type": "COMPLEXITY_BOUND",
+      "location": "Conclusions",
+      "content": "Conclusions — In summary, to approximate a phase gate P(α) (with 0 < α < 2π) to a precision of at least ϵ, one simply finds non-negative integers m, ℓ such that |α − πℓ/2^m| < δ with δ ≤ ϵ/⌈log_2(1/ϵ)⌉ and apply the above procedure to execute P(πℓ/2^m) in a FT way. In other words, to approximate any SU(2) operator to ϵ > 0 in operator norm, one decomposes the operator as three phase gates plus two H gates and apply FT implementation to each phase gate with angle of rotation accurate to ϵ log_2(1/ϵ) log_2 log_2(1/ϵ) ··· until log_2 log_2 ··· log_2(1/ϵ) becomes O(1). In this way, one obtains a computational efficient method to approximate any single qubit gate to an accuracy of ϵ using O(ϵ log[1/ϵ] log log[1/ϵ] ···) gates. In essence, this method is built upon approximating an arbitrary phase gate (or alternatively arbitrary rotation angle) to any given precision in a FT manner rather than the Solovay-Kitaev theorem for specific kind of set of operators in SU(2). For any given precision ϵ, the gates needed are drawn from the set {H, P(πℓ/2^m) : m, ℓ ∈ Z^+, ℓ < 2^m} where m = ⌈ϵ/ [log_2(1/ϵ) log_2 log_2(1/ϵ)···]⌉. Although it appears that a huge gate set, whose size increases as ϵ decreases, is needed, this collection is very natural in all major noisy intermediate-scale quantum computers to date. Note that superconducting transmon qubits [14], trapped ions [15] and neutral atoms [16] implementation of quantum computers to date, single qubit gates are executed by control pulses in which the angle of rotation on the Bloch sphere is proportional to the integral of effective Hamiltonian over time. For these quantum computers, one can apply P(α) on each qubit and hence P(α)_L on the logical qubit relatively easily. Whereas for photonic implementation [3, 17–19], P(α) and hence P(α)_L gates can be easily implemented via phase, polarization or amplitude modulators depending on the qubit representation. Finally, I remark that the construction reported here can be extended to FT implementation of qudits although its effectiveness decreases exponentially with the Hilbert space dimension of the qudit.\r",
+      "route": "verify-math",
+      "route_rationale": "Asymptotic gate count with iterated-log product terminated 'when O(1)'; mixed with FT cost model.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C09",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.9,
+        "severity": "critical",
+        "category": "Counterexample",
+        "defect_location": "Conclusions, l. 53, third sentence",
+        "exact_quote": "one obtains a computational efficient method to approximate any single qubit gate to an accuracy of ϵ using O(ϵ log[1/ϵ] log log[1/ϵ] ···) gates",
+        "evidence": "The gate count $O(\\epsilon\\log(1/\\epsilon)\\log\\log(1/\\epsilon)\\cdots)$ tends to 0 as $\\epsilon\\to0$, yet approximating a generic gate needs at least one gate, and by the paper's own cited lower bound (l. 15) $\\Omega(\\log 1/\\epsilon)$ gates. checks/C09_gatecount.py: $\\epsilon L(\\epsilon)$ = 2.6e-1 at $\\epsilon=10^{-2}$, 9.4e-3 at $10^{-4}$, 3.3e-6 at $10^{-8}$ (fewer than one gate). It also contradicts the Abstract/Introduction count $O(\\log[1/\\epsilon]\\log\\log[1/\\epsilon]\\cdots)$ (C11). Further, the same paragraph asks for each phase angle 'accurate to ϵ log_2(1/ϵ) log_2 log_2(1/ϵ)' - a tolerance larger than $\\epsilon$ for every $\\epsilon<1/2$ (0.58 vs 0.1 at $\\epsilon=0.1$), so by C01 it does not give operator-norm accuracy $\\epsilon$; it is also inconsistent with the preceding sentence's $\\delta\\le\\epsilon/\\lceil\\log_2(1/\\epsilon)\\rceil$ (2.5e-2 at $\\epsilon=0.1$). Minor: three phase-gate errors add, so each needs $\\epsilon/3$ (constant only).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "eps=1e-4: claimed count eps*log2(1/eps)*log2log2(1/eps)*... ~ 9.4e-3 < 1 gate; the Omega(log 1/eps) lower bound of l. 15 is violated asymptotically.",
+        "checks": [
+          "checks/C09_gatecount.py"
+        ],
+        "passes": {
+          "restate": "Approximating each of three phase angles to delta (or to eps*log*loglog...) and implementing dyadic P via recursion approximates any U in U(2) to eps using O(eps log(1/eps) loglog(1/eps)...) gates.",
+          "attack": "Asymptotics: count -> 0. Angle tolerance eps*L(eps) > eps.",
+          "proof_steps": "Phase-angle tolerance via C01: OK for delta<=eps/3. 'accurate to eps log...': WRONG (multiplied instead of divided). Gate count: WRONG (factor eps; no derivation).",
+          "hypothesis_ledger": "Relies on C01, C08 (defective), C13.",
+          "cross_statement": "Contradicts C11 (Abstract count) and C12 (Omega(log 1/eps) lower bound)."
+        },
+        "alternate_readings": [
+          "Typo reading: the leading 'ϵ' should be absent and the angle accuracy should be ϵ/(log...); under that reading the count equals C11's, which is still not derived anywhere."
+        ],
+        "prover_hint": "refute",
+        "prover_note": "eps*log2(1/eps)*... tends to 0, below the one-gate (and Omega(log 1/eps)) lower bound.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C09",
+        "label": "Conclusions: precision choice and gate count",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          53,
+          53
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C01",
+          "C08",
+          "C13"
+        ],
+        "assumptions": [
+          "C01",
+          "C08",
+          "Euler decomposition (C13)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "The stated count O(eps log[1/eps] ...) tends to 0 as eps -> 0, which contradicts the paper's own Omega(log 1/eps) lower bound (C12) and its Abstract. The angle tolerance 'eps log_2(1/eps) ...' is larger than eps (0.58 vs 0.1 at eps = 0.1). The claim is not formalisable (asymptotics with an undefined iterated-log product), so the adversary settled it with Python numerics.",
+        "checks": [
+          "checks/C09_gatecount.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::2",
+      "snippet_type": "EQUATION",
+      "location": "Conclusions",
+      "content": "Conclusions — In summary, to approximate a phase gate P(α) (with 0 < α < 2π) to a precision of at least ϵ, one simply finds non-negative integers m, ℓ such that |α − πℓ/2^m| < δ with δ ≤ ϵ/⌈log_2(1/ϵ)⌉ and apply the above procedure to execute P(πℓ/2^m) in a FT way. In other words, to approximate any SU(2) operator to ϵ > 0 in operator norm, one decomposes the operator as three phase gates plus two H gates and apply FT implementation to each phase gate with angle of rotation accurate to ϵ log_2(1/ϵ) log_2 log_2(1/ϵ) ··· until log_2 log_2 ··· log_2(1/ϵ) becomes O(1). In this way, one obtains a computational efficient method to approximate any single qubit gate to an accuracy of ϵ using O(ϵ log[1/ϵ] log log[1/ϵ] ···) gates. In essence, this method is built upon approximating an arbitrary phase gate (or alternatively arbitrary rotation angle) to any given precision in a FT manner rather than the Solovay-Kitaev theorem for specific kind of set of operators in SU(2). For any given precision ϵ, the gates needed are drawn from the set {H, P(πℓ/2^m) : m, ℓ ∈ Z^+, ℓ < 2^m} where m = ⌈ϵ/ [log_2(1/ϵ) log_2 log_2(1/ϵ)···]⌉. Although it appears that a huge gate set, whose size increases as ϵ decreases, is needed, this collection is very natural in all major noisy intermediate-scale quantum computers to date. Note that superconducting transmon qubits [14], trapped ions [15] and neutral atoms [16] implementation of quantum computers to date, single qubit gates are executed by control pulses in which the angle of rotation on the Bloch sphere is proportional to the integral of effective Hamiltonian over time. For these quantum computers, one can apply P(α) on each qubit and hence P(α)_L on the logical qubit relatively easily. Whereas for photonic implementation [3, 17–19], P(α) and hence P(α)_L gates can be easily implemented via phase, polarization or amplitude modulators depending on the qubit representation. Finally, I remark that the construction reported here can be extended to FT implementation of qudits although its effectiveness decreases exponentially with the Hilbert space dimension of the qudit.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "The iterated-log product is underspecified; formalised for an arbitrary value L ≥ 1 of the product, which holds for ϵ ≤ 1/2 since its first factor log_2(1/ϵ) ≥ 1. Statement audit S1: UNFAITHFUL, underspecified_source=true (the iterated-log product and its termination are undefined; the δ-accuracy reading is ambiguous) -> retargeted to informal; assumption-gap candidate.",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "UNVERIFIABLE",
+        "lean": {
+          "lean_status": "FAILED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Claims/C10.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C10 — Conclusions, paper line 53: the gate-set index m.\n\nVerbatim: \"For any given precision ϵ, the gates needed are drawn from the set\n{H, P(πℓ/2^m) : m, ℓ ∈ Z^+, ℓ < 2^m} where m = ⌈ϵ/ [log_2(1/ϵ) log_2 log_2(1/ϵ)···]⌉.\"\nContext (same paragraph): \"one simply finds non-negative integers m, ℓ such that\n|α − πℓ/2^m| < δ with δ ≤ ϵ/⌈log_2(1/ϵ)⌉\" for a phase gate P(α) with 0 < α < 2π.\n\nTranslation: L stands for the iterated-log product log_2(1/ϵ) log_2 log_2(1/ϵ) ···,\n\"terminated when log log ··· log(1/ε) becomes O(1)\" (l. 15). The paper does not define the\ntermination precisely, so L is a binder constrained only by `1 ≤ L`; and ϵ is restricted to\n(0, 1/2], where the first factor log_2(1/ϵ) is ≥ 1. With m = ⌈ϵ / L⌉, the claim that the\nneeded phase gates come from {P(πℓ/2^m) : ℓ ∈ Z^+, ℓ < 2^m} is rendered as its weakest\nconsequence: every angle α ∈ (0, 2π) is within ϵ of some πℓ/2^m with 0 < ℓ < 2^m (the paper\nneeds the stronger accuracy δ ≤ ϵ).\nDeviations from the paper: ϵ ≤ 1/2 (paper: ϵ ∈ (0,1], l. 5); L abstracted to any real ≥ 1;\naccuracy weakened from δ to ϵ.\n-/\n\nnamespace PaperAudit.C10\n\nopen Real\n\ndef claim : Prop :=\n  ∀ ε L : ℝ, 0 < ε → ε ≤ 1 / 2 → 1 ≤ L →\n    ∀ α : ℝ, 0 < α → α < 2 * π →\n      ∃ ℓ : ℕ, 0 < ℓ ∧ ℓ < 2 ^ (⌈ε / L⌉₊) ∧\n        |α - π * (ℓ : ℝ) / 2 ^ (⌈ε / L⌉₊)| < ε\n\nend PaperAudit.C10\n",
+          "compiler_feedback": "",
+          "axioms": [],
+          "project_kept": true,
+          "frozen_statement_sha256": "8366bf4289ca79e2dc3fbfb779c187c0f9395bd873151bbed77ab50ec06e8672",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C10",
+            "verdict": "UNFAITHFUL",
+            "scope": "WEAKENED_CONCLUSION",
+            "back_translation": "For all reals ε, L with 0 < ε ≤ 1/2 and L ≥ 1, and every real α with 0 < α < 2π, there is a natural number ℓ with 0 < ℓ < 2^m and |α − π ℓ / 2^m| < ε, where m = ⌈ε / L⌉₊ (natural ceiling).",
+            "binders": [
+              {
+                "binder": "ε : ℝ, 0 < ε",
+                "bin": "SOURCE",
+                "citation": "l. 53 'for any given precision ϵ'; l. 5 ϵ ∈ (0,1]"
+              },
+              {
+                "binder": "ε ≤ 1/2",
+                "bin": "EXCESS",
+                "citation": "paper's standing range is ϵ ∈ (0,1] (l. 5); restriction added so that the abstract L ≥ 1 is justified"
+              },
+              {
+                "binder": "L : ℝ, 1 ≤ L (stand-in for log_2(1/ϵ) log_2 log_2(1/ϵ) ···)",
+                "bin": "DECLARED",
+                "citation": "docstring; product defined only loosely ('terminated when ... O(1)', l. 15). Universal quantification over L makes Lean stronger, but the bound 1 ≤ L is only valid together with the EXCESS ε ≤ 1/2"
+              },
+              {
+                "binder": "α : ℝ, 0 < α < 2π",
+                "bin": "SOURCE",
+                "citation": "l. 53 'phase gate P(α) (with 0 < α < 2π)'"
+              },
+              {
+                "binder": "conclusion accuracy |α − πℓ/2^m| < ε",
+                "bin": "EXCESS",
+                "citation": "paper requires δ ≤ ϵ/⌈log_2(1/ϵ)⌉ (l. 53); weakened to ε (declared, but it makes the claim easier)"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 0,
+              "DECLARED": 1,
+              "EXCESS": 2
+            },
+            "added_hypotheses": [
+              "ε ≤ 1/2"
+            ],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Iterated-log product abstracted to an arbitrary L ≥ 1",
+              "domain restricted to ε ≤ 1/2",
+              "angle accuracy weakened from δ ≤ ϵ/⌈log_2(1/ϵ)⌉ to ϵ"
+            ],
+            "convention_risks": [
+              "⌈·⌉₊ of ε/L ∈ (0, 1/2] is always 1, so m = 1 for every admissible input: the claim collapses to 'every α ∈ (0,2π) is within ε of π/2'",
+              "2 ^ ⌈·⌉₊ is a natural power cast to ℝ, fine"
+            ],
+            "nonvacuity_witness": "ε = 1/2, L = 1, α = π/2 satisfies all hypotheses (hypotheses are jointly satisfiable).",
+            "underspecified_source": true,
+            "first_mismatch": "Added hypothesis ε ≤ 1/2 restricts the paper's precision range ϵ ∈ (0,1] (l. 5); together with the conclusion weakened from accuracy δ ≤ ϵ/⌈log_2(1/ϵ)⌉ to ϵ, a proof of the Lean statement would not certify the paper's claim. Also the paper never defines the iterated-log product precisely (l. 15, l. 53).",
+            "suggested_fix": "Replace `ε ≤ 1 / 2 → 1 ≤ L` by `ε ≤ 1 → 0 < L` (any positive value of the product) and the conclusion `< ε` by `< ε / (⌈Real.logb 2 (1 / ε)⌉₊ : ℝ)` (the paper's δ), or else fix L := Real.logb 2 (1/ε) explicitly.",
+            "rationale": "The Lean statement restricts ε and weakens the required accuracy, so it is not the paper's claim; the iterated-log product in the paper is itself underspecified. Note the encoding forces m = 1, so a refutation would still bear on the paper, but a proof would not.",
+            "reviewer": "subagent",
+            "statement_sha256": "8366bf4289ca79e2dc3fbfb779c187c0f9395bd873151bbed77ab50ec06e8672"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C10",
+        "outcome": "COUNTEREXAMPLE",
+        "error_detected": true,
+        "confidence": 0.93,
+        "severity": "critical",
+        "category": "Counterexample",
+        "defect_location": "Conclusions, l. 53, definition of m",
+        "exact_quote": "where m = ⌈ϵ/ [log_2(1/ϵ) log_2 log_2(1/ϵ)···]⌉",
+        "evidence": "For every $\\epsilon\\in(0,1/2]$ the first factor $\\log_2(1/\\epsilon)\\ge1$ and each retained factor is $\\ge1$, so the ratio lies in $(0,1/2]$ and $m=1$. The gate set is then $\\{H,P(\\pi\\ell/2):\\ell\\in\\mathbb Z^+,\\ell<2\\}=\\{H,S\\}$, Clifford only, which generates a finite group and cannot approximate a generic phase gate. checks/C10_m_value.py: for eps in {0.5,0.1,0.01,1e-3,1e-6,1e-12}: m=1, grid=[1.5708], worst gap over alpha in (0,2pi) = 4.71 > eps. Contradicts the preceding sentence, which needs $|\\alpha-\\pi\\ell/2^m|<\\delta$ with $\\delta\\le\\epsilon/\\lceil\\log_2(1/\\epsilon)\\rceil$, forcing $\\pi 2^{-m}\\lesssim 2\\delta$, i.e. $m\\approx\\log_2(\\pi/\\delta)\\to\\infty$. The formula should be of order $\\lceil\\log_2(1/\\delta)\\rceil$.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "eps=0.01: m=ceil(0.01/26.3)=1; available phase angles {pi/2}; alpha=pi/4 is at distance pi/4 > 0.01.",
+        "checks": [
+          "checks/C10_m_value.py"
+        ],
+        "passes": {
+          "restate": "For eps in (0,1], the needed phase gates are P(pi l/2^m), 0<l<2^m, with m=ceil(eps/L(eps)), L the iterated-log product; these suffice to approximate any phase to eps.",
+          "attack": "Evaluated m for eps in (0,1/2]: always 1.",
+          "proof_steps": "No proof; formula WRONG.",
+          "hypothesis_ledger": "eps in (0,1] standing; L>=1 holds for eps<=1/2.",
+          "cross_statement": "Inconsistent with the delta-condition in the same paragraph and with recursion depth m in C08."
+        },
+        "alternate_readings": [
+          "If l may be 0 the grid is {0, pi/2}: gap still > eps.",
+          "For eps in (1/2,1] the termination of the log product is unclear, but m stays 1 or 2; the claim fails for all small eps regardless."
+        ],
+        "prover_hint": "refute",
+        "prover_note": "For eps<=1/2 and L>=1, ceil(eps/L)=1; alpha=pi/4 is not within eps of pi/2.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C10",
+        "label": "Conclusions: required gate set index m",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          53,
+          53
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C09"
+        ],
+        "assumptions": [
+          "product of iterated logs is ≥ 1 for small ϵ (terminated when O(1))"
+        ],
+        "deviations": [
+          "Iterated-log product abstracted to an arbitrary L ≥ 1",
+          "domain restricted to ε ≤ 1/2",
+          "angle accuracy weakened from δ ≤ ϵ/⌈log_2(1/ϵ)⌉ to ϵ"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "A Lean statement was frozen, but the statement auditor rejected it as UNFAITHFUL with underspecified_source=true: the iterated-log product and its termination are undefined, and the required accuracy (delta vs eps) is ambiguous. No Lean evidence is used. Python (adversary): under every reading where the product is >= 1, m = ceil(eps/[...]) = 1 for eps <= 1/2, so the gate set is {H, S} with worst-case angle gap 4.71 >> eps. m should be about log_2(1/delta).",
+        "checks": [
+          "checks/C10_m_value.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::0",
+      "snippet_type": "THEOREM",
+      "location": "Abstract / Introduction",
+      "content": "The length of instruction sequence required to approximate a general SU(2) operator to a precision of ε using a fixed finite set of generators is at least Ω(log[1/ε]) [3]. Can this lower bound be attained using a computationally efficient procedure? This was the challenge posted by Nielsen and Chuang in their book [3]. Here I give a partial answer to this question by reporting an efficient way to approximate any SU(2) operator to an accuracy of ε using O(log[1/ε] log log[1/ε] log log log[1/ε] ··· ) gates with the product terminated when log log ··· log(1/ε) becomes O(1). (In what follows, all products in the form log(1/ε) log log(1/ε) ··· are implicitly assumed to be terminated when log log ··· log(1/ε) becomes O(1).) More importantly, this approximation can be performed in a FT manner.\r",
+      "route": "verify-math",
+      "route_rationale": "FT cost model not formalisable.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C11",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.75,
+        "severity": "critical",
+        "category": "Invalid inference",
+        "defect_location": "Introduction l. 15 (statement) vs. Method l. 51 and Conclusions l. 53 (the only supporting argument)",
+        "exact_quote": "using O(log[1/ε] log log[1/ε] log log log[1/ε] ··· ) gates",
+        "evidence": "The paper never derives the count $O(\\log(1/\\epsilon)\\log\\log(1/\\epsilon)\\cdots)$. The only place a count is stated in the derivation (Conclusions, C09) gives a different and impossible bound $O(\\epsilon\\log\\cdots)$, and the gate-set index $m$ (C10) evaluates to 1, so the procedure as specified cannot reach accuracy $\\epsilon$. The fault-tolerance part rests on the transversality of Eq. (4) (C05/C08), which fails for the Steane code (checks/C08_eq4_steane.py: no real v exists) and would contradict Eastin-Knill. The origin of the iterated-log factors is not explained (the recursion of l. 51 has depth $m\\approx\\log_2(1/\\delta)$ with O(1) logical gates per level, which would give $O(\\log 1/\\delta)$, not the stated product). The statement itself is not refuted: FT Clifford+T synthesis with $O(\\log 1/\\epsilon)$ gates is known from the literature; the defect is that the paper's argument does not establish it.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C08_eq4_steane.py",
+          "checks/C09_gatecount.py",
+          "checks/C10_m_value.py"
+        ],
+        "passes": {
+          "restate": "For every U in SU(2), eps in (0,1]: an efficient FT procedure approximates U to eps with O(log(1/eps) loglog(1/eps) ...) gates from a finite eps-dependent set.",
+          "attack": "Not refutable as stated (true via known synthesis results); attacked the derivation.",
+          "proof_steps": "Euler decomposition (C13): OK. Phase perturbation (C01): OK. Transversal Eq. (4): WRONG. Recursion FT (C08): depends on WRONG step. Gate count: absent / WRONG (C09 says O(eps...)). Gate set m (C10): WRONG.",
+          "hypothesis_ledger": "eps in (0,1]; Steane-like code; FT S. Uses an unproved (false) transversal P(alpha)_L.",
+          "cross_statement": "Abstract/Intro count vs Conclusions count O(eps log...) inconsistent; m=1 inconsistent with needing fine angles."
+        },
+        "alternate_readings": [
+          "Reading the Conclusions' 'O(ϵ log...)' as a typo for 'O(log...)' removes the inconsistency but leaves the count underived and the FT argument resting on Eq. (4)."
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Not formalisable (FT cost model); true by external results but unsupported by the paper's proof.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.75,
+      "audit": {
+        "claim_id": "C11",
+        "label": "Main result: O(log(1/ε) log log(1/ε) ···) FT gates",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          15,
+          15
+        ],
+        "proof_lines": [
+          19,
+          53
+        ],
+        "depends_on": [
+          "C08",
+          "C09",
+          "C10"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "The main gate count O(log . loglog . ...) is never derived. The only derivation (C09) gives O(eps log ...), m evaluates to 1 (C10), and fault tolerance rests on the false Eq. (4) (C05 refuted, C06 refuted in Lean). The statement is not refuted, but the paper's argument does not establish it. Rests on C08, C09 and C10.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::1",
+      "snippet_type": "PROPOSITION",
+      "location": "Introduction",
+      "content": "The length of instruction sequence required to approximate a general SU(2) operator to a precision of ε using a fixed finite set of generators is at least Ω(log[1/ε]) [3]. Can this lower bound be attained using a computationally efficient procedure? This was the challenge posted by Nielsen and Chuang in their book [3]. Here I give a partial answer to this question by reporting an efficient way to approximate any SU(2) operator to an accuracy of ε using O(log[1/ε] log log[1/ε] log log log[1/ε] ··· ) gates with the product terminated when log log ··· log(1/ε) becomes O(1). (In what follows, all products in the form log(1/ε) log log(1/ε) ··· are implicitly assumed to be terminated when log log ··· log(1/ε) becomes O(1).) More importantly, this approximation can be performed in a FT manner.\r",
+      "route": "verify-math",
+      "route_rationale": "Cited counting argument.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C12",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Standard volume-counting bound (Nielsen-Chuang Sec. 4.5): a finite set of $g$ gates yields at most $g^{\\ell}$ words of length $\\le\\ell$ (up to a constant); covering SU(2) (3-dimensional) by $\\epsilon$-balls needs $\\Omega(\\epsilon^{-3})$ balls, so $g^{\\ell}\\ge c\\,\\epsilon^{-3}$, i.e. $\\ell=\\Omega(\\log 1/\\epsilon)$. Correct as cited, for approximating every (generic) SU(2) operator.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "Worst case over U in SU(2) of the minimal word length over a fixed finite set achieving ||U-S||<eps is Omega(log 1/eps).",
+          "attack": "Specific U (e.g. a generator) need length 1; the bound is worst-case, as intended ('a general SU(2) operator').",
+          "proof_steps": "Cited counting argument: OK.",
+          "hypothesis_ledger": "Fixed finite set independent of eps - essential; the paper's own scheme uses an eps-dependent set.",
+          "cross_statement": "Contradicted by C09's O(eps log...) count; that is C09's defect."
+        },
+        "alternate_readings": [
+          "Per-operator reading (every U needs Omega(log 1/eps)) is false for U in the gate set; the worst-case reading is the intended one."
+        ],
+        "prover_hint": "prove",
+        "prover_note": "Counting: g^l words vs Theta(eps^-3) disjoint eps/2-balls in SU(2).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C12",
+        "label": "Lower bound Ω(log 1/ε) on sequence length",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          15,
+          15
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Cited volume-counting bound; the adversary confirms the standard reading.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::2",
+      "snippet_type": "PROPOSITION",
+      "location": "Method",
+      "content": "Method— I begin by denoting the computational basis of a two-dimensional Hilbert space by {|0⟩, |1⟩}. Recall that the set of all single qubit gates plus CNOT gate is universal, where CNOT|a, b⟩ = |a, a + b⟩ for a, b = 0, 1. Besides, up to a global phase, any single qubit gate can be decomposed as two rotations along z-axis and one rotation along x-axis, or equivalently generated using two Hadamard gates H and three phase gates P(α) where H|a⟩ = ∑_{b=0}^1 (−1)^{ab} |b⟩/√2 for a = 0, 1 and [6, 12]\r",
+      "route": "verify-math",
+      "route_rationale": "Standard; cited.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "checks": [
+          "checks/C13_euler.py"
+        ],
+        "claim_id": "C13",
+        "confidence": 0.95,
+        "evidence": "ZXZ Euler: $U=e^{i\\varphi}R_z(a)R_x(b)R_z(c)$; $R_x(b)=HR_z(b)H$ and $R_z(t)\\propto P(t)$, so $U\\propto P(a)HP(b)HP(c)$. Closed-form angles over 2000 Haar-random U(2): worst $2-|\\mathrm{tr}(U^\\dagger M)|=1.6\\times10^{-15}$. (A first local-optimiser run in checks/C01_C02_C13_numeric.py reported 60/200 failures; these are local minima of the optimiser, removed by the analytic construction.)",
+        "passes": {
+          "restate": "For all U in U(2) there are a,b,c,phi with U = e^{i phi} P(a) H P(b) H P(c).",
+          "attack": "Haar sampling with closed-form angles.",
+          "proof_steps": "cited standard result OK",
+          "hypothesis_ledger": "none",
+          "cross_statement": "Consistent with 'three phase gates plus two H gates' in the Conclusions."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Write the SU(2) part as [[p,q],[-conj q, conj p]]; b = 2 arccos|p|, a+c and a-c from arg p and arg(iq)."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C13",
+        "label": "Euler decomposition into H and three phase gates",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "citation",
+        "statement_lines": [
+          19,
+          19
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Cited Z-X-Z Euler decomposition, checked numerically on 2000 random unitaries with closed-form angles (max error 1.6e-15).",
+        "checks": [
+          "checks/C13_euler.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::2",
+      "snippet_type": "PROOF_STEP",
+      "location": "Method / FT preparation",
+      "content": "in a FT way using a procedure introduced in Ref. [3]. (See also Ref. [13] for a more effective alternative procedure discovered recently.) Specifically, one prepares copies of high fidelity |cat⟩ = (|0⟩^⊗n + |1⟩^⊗n)/√2 with n being the length of the Steane-like code using noisy state preparation and stabilizer measurement apparatus. Then these high fidelity |cat⟩ states are used to check if the states prepared by the circuit in the red region of Fig. 1 are error-free by measuring their stabilizer P(α)_L X_L P(−α)_L using noisy apparatus. This checking is carried out a few times and only those states that pass the test more often than fail the test are kept [3]. By using these high fidelity |Θ(α)⟩_L states as inputs, it is straightforward to verify the validity of the gate teleportation circuit in Fig. 2. More importantly, this gate teleportation circuit is FT if P(2α)_L is FT as well. (Actually, for α = π/4, this circuit is the one used to execute the T gate in a FT manner as there is a FT implementation of S_L = P(π/2)_L [3, 4].)\r\n\r\nMethod— I begin by denoting the computational basis of a two-dimensional Hilbert space by {|0⟩, |1⟩}. Recall that the set of all single qubit gates plus CNOT gate is universal, where CNOT|a, b⟩ = |a, a + b⟩ for a, b = 0, 1. Besides, up to a global phase, any single qubit gate can be decomposed as two rotations along z-axis and one rotation along x-axis, or equivalently generated using two Hadamard gates H and three phase gates P(α) where H|a⟩ = ∑_{b=0}^1 (−1)^{ab} |b⟩/√2 for a = 0, 1 and [6, 12]\r\n\r\nP(α) = |0⟩⟨0| + exp(iα)|1⟩⟨1|. (2)\r\n\r\nSo it remains to show how to approximate any P(α) in a FT way through a computationally efficient algorithm. Observe that ||P(α) − P(α + Δα)|| = [ (1 − cos Δα)^2 + sin^2 Δα ]^{1/2} ≤ |Δα|. Thus, to approximate the P(α) gate in a FT way to an accuracy of ε, it suffices to find a FT implementation of the gate P(α′) with |α − α′| < ε. (Here I mention on passing that the Z, S and T gates are nothing but the special cases of the phase gate with α = π, π/2 and π/4, respectively.)\r\n\r\nPick a Steane-like code and by circuit tracing, it is clear that Fig. 1 prepares the logical state\r\n\r\n|Θ(α)⟩_L ≡ (|0⟩_L + e^{iα} |1⟩_L) / √2    (3)\r",
+      "route": "verify-math",
+      "route_rationale": "Circuits are given only as images.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C14",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.6,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Teleportation identity verified symbolically (checks/C14_teleport.py): with ancilla $|\\Theta(\\alpha)\\rangle=(|0\\rangle+e^{i\\alpha}|1\\rangle)/\\sqrt2$, CNOT (ancilla control, data target), measuring data: outcome 0 leaves $P(\\alpha)\\psi$; outcome 1 leaves, after X, $P(-\\alpha)\\psi$, and a $P(2\\alpha)$ correction gives $P(\\alpha)\\psi$ - all True. So 'FT if P(2α)_L is FT' is right for the gadget given an FT magic state. Gap (reported as a finding under C08, new_claim_suggested there): the FT verification of $|\\Theta(\\alpha)\\rangle_L$ measures $P(\\alpha)_LX_LP(-\\alpha)_L=e^{-i\\alpha}P(2\\alpha)_LX_L$ (identity verified), which needs an FT controlled $P(2\\alpha)_L$; for $\\alpha\\le\\pi/8$ this is not transversal on Steane-like codes and the paper supplies it only via the false Eq. (4). Figures 1-2 are images, so the circuits cannot be traced.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C14_teleport.py"
+        ],
+        "passes": {
+          "restate": "Fig.1 prepares |Theta(alpha)>_L FT; Fig.2 teleports P(alpha)_L with a P(2alpha)_L correction; FT if P(2alpha)_L FT.",
+          "attack": "Checked both measurement branches symbolically; correction is P(2alpha) as claimed.",
+          "proof_steps": "Eq.(3) state: OK (definition). Teleportation correctness: OK. FT of gadget given FT P(2alpha)_L: OK. FT verification of the magic state: GAP (needs FT P(alpha)_L).",
+          "hypothesis_ledger": "Assumes FT CNOT_L, X_L, measurement (true for Steane-like codes) and FT P(2alpha)_L (recursive hypothesis).",
+          "cross_statement": "Verification step implicitly depends on C05 (Eq. 4)."
+        },
+        "alternate_readings": [
+          "If Fig. 2 uses CNOT with data as control, the branch phases swap but the correction is still P(2alpha) up to Pauli frame."
+        ],
+        "prover_hint": "prove",
+        "prover_note": "Symbolic 4-dim computation of both measurement branches.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.6,
+      "audit": {
+        "claim_id": "C14",
+        "label": "Eq. (3) and Fig. 2: magic-state preparation and teleportation",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          17,
+          27
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "circuits in Figs. 1 and 2 (images)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "The teleportation gadget algebra was checked symbolically: the outcomes give P(+-alpha) and the P(2 alpha) correction is right. Figures 1-2 are images and could not be traced. The magic-state verification gap is reported under C08.",
+        "checks": [
+          "checks/C14_teleport.py"
+        ]
+      }
+    }
+  ],
+  "findings": [
+    {
+      "snippet_id": "paper::EQUATION::1",
+      "category": "incorrect_equation",
+      "severity": "critical",
+      "confidence": 0.96,
+      "evidence": "Lean proved $\\neg$claim. At $\\alpha=\\pi/2$ the ket $(\\ell,a,b,c)=(0,1,0,1)$ acquires $e^{2i\\alpha}=-1$ while $(0,0,0,0)$ acquires $1$, so $P(-\\alpha)\\otimes P(\\alpha)\\otimes 1^{\\otimes 4}\\otimes P(\\alpha)$ is not a logical phase gate, even up to a global phase.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "P(α)_L = P(−α) ⊗ P(α) ⊗ 1^⊗4 ⊗ P(α).",
+      "claim_id": "C06",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::0",
+      "category": "incorrect_derivation",
+      "severity": "critical",
+      "confidence": 0.9,
+      "evidence": "The operator $\\bigotimes_j P(\\alpha v_j)$ multiplies the basis ket $|x\\rangle$ by $e^{i\\alpha\\, v\\cdot x}$, with $v\\cdot x$ the real dot product of the 0/1 vector $x$. Codewords are formed by XOR, $x=\\ell\\oplus a\\oplus b\\oplus\\dots$, and $v\\cdot(x\\oplus y)\\neq v\\cdot x+v\\cdot y$ in general. $Hv=e_\\ell$ fixes $v\\cdot h$ only on the rows $h$ of H, not on their XOR combinations, so the phase is not constant on each coset. Script checks/C05_C06_steane.py: exponents $v\\cdot x$ on the kets of $|0\\rangle_L$: [0,0,0,2,0,2,0,0]; on $|1\\rangle_L$: [1,1,1,-1,1,-1,1,1]. For alpha=pi/4 the operator leaks out of the code space (leakage norm 0.612) and has fidelity only 0.75 with logical T. Global feasibility: rank A = 7, rank [A|b] = 8, so no real v at all yields a transversal P(alpha)_L for every alpha on the Steane code - consistent with Eastin-Knill (no code admits a continuous family of transversal logical gates).",
+      "verifier": "verify-math-lean",
+      "exact_quote": "then any one of the solutions v corresponds to the logical operation P(α)_L acting on the ℓth logical qubit via",
+      "claim_id": "C05",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::COMPLEXITY_BOUND::1",
+      "category": "incorrect_bound",
+      "severity": "critical",
+      "confidence": 0.85,
+      "evidence": "The gate count $O(\\epsilon\\log(1/\\epsilon)\\log\\log(1/\\epsilon)\\cdots)$ tends to 0 as $\\epsilon\\to0$, yet approximating a generic gate needs at least one gate, and by the paper's own cited lower bound (l. 15) $\\Omega(\\log 1/\\epsilon)$ gates. checks/C09_gatecount.py: $\\epsilon L(\\epsilon)$ = 2.6e-1 at $\\epsilon=10^{-2}$, 9.4e-3 at $10^{-4}$, 3.3e-6 at $10^{-8}$ (fewer than one gate). It also contradicts the Abstract/Introduction count $O(\\log[1/\\epsilon]\\log\\log[1/\\epsilon]\\cdots)$ (C11). Further, the same paragraph asks for each phase angle 'accurate to ϵ log_2(1/ϵ) log_2 log_2(1/ϵ)' - a tolerance larger than $\\epsilon$ for every $\\epsilon<1/2$ (0.58 vs 0.1 at $\\epsilon=0.1$), so by C01 it does not give operator-norm accuracy $\\epsilon$; it is also inconsistent with the preceding sentence's $\\delta\\le\\epsilon/\\lceil\\log_2(1/\\epsilon)\\rceil$ (2.5e-2 at $\\epsilon=0.1$). Minor: three phase-gate errors add, so each needs $\\epsilon/3$ (constant only).",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "one obtains a computational efficient method to approximate any single qubit gate to an accuracy of ϵ using O(ϵ log[1/ϵ] log log[1/ϵ] ···) gates",
+      "claim_id": "C09",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::EQUATION::2",
+      "category": "incorrect_equation",
+      "severity": "critical",
+      "confidence": 0.85,
+      "evidence": "For every $\\epsilon\\in(0,1/2]$ the first factor $\\log_2(1/\\epsilon)\\ge1$ and each retained factor is $\\ge1$, so the ratio lies in $(0,1/2]$ and $m=1$. The gate set is then $\\{H,P(\\pi\\ell/2):\\ell\\in\\mathbb Z^+,\\ell<2\\}=\\{H,S\\}$, Clifford only, which generates a finite group and cannot approximate a generic phase gate. checks/C10_m_value.py: for eps in {0.5,0.1,0.01,1e-3,1e-6,1e-12}: m=1, grid=[1.5708], worst gap over alpha in (0,2pi) = 4.71 > eps. Contradicts the preceding sentence, which needs $|\\alpha-\\pi\\ell/2^m|<\\delta$ with $\\delta\\le\\epsilon/\\lceil\\log_2(1/\\epsilon)\\rceil$, forcing $\\pi 2^{-m}\\lesssim 2\\delta$, i.e. $m\\approx\\log_2(\\pi/\\delta)\\to\\infty$. The formula should be of order $\\lceil\\log_2(1/\\delta)\\rceil$.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "where m = ⌈ϵ/ [log_2(1/ϵ) log_2 log_2(1/ϵ)···]⌉",
+      "claim_id": "C10",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::ALGORITHM_GUARANTEE::0",
+      "category": "proof_gap",
+      "severity": "critical",
+      "confidence": 0.8,
+      "evidence": "The recursion's fault tolerance is justified by the transversality of Eq. (4). Eq. (4) is false: for Steane's code (the paper's own instance) a transversal $\\otimes_j P(\\alpha v_j)$ acts as $P(\\alpha)_L$ for all $\\alpha$ iff $v\\cdot x=\\ell+\\theta$ for every ket $x$ of $|\\ell\\rangle_L$ in Eq. (5). checks/C08_eq4_steane.py: the 16x8 real system has rank A = 8, rank [A|b] = 9 -> NO real v exists. For the paper's Eq. (6) $v=(-1,1,0,0,0,0,1)$ the exponent $v\\cdot x-\\ell$ takes values 0 and 2 on the kets of $|0\\rangle_L$ ((a,b,c)=(0,1,1),(1,0,1) give 2) and 0 and -2 on $|1\\rangle_L$, so Eq. (6) is not a logical gate for generic $\\alpha$ (only for $\\alpha\\in\\pi\\mathbb Z$). Independently, a transversal $P(\\alpha)_L$ for every $\\alpha$ together with the transversal $H_L$, CNOT$_L$ of Steane-like codes would be a transversal universal set, contradicting Eastin-Knill. The dependence is load-bearing: (i) the FT verification of $|\\Theta(\\alpha)\\rangle_L$ (l. 17) measures $P(\\alpha)_LX_LP(-\\alpha)_L = e^{-i\\alpha}P(2\\alpha)_LX_L$ (identity checked in checks/C14_teleport.py) controlled on a cat state, which needs a transversal $P(\\alpha)_L$ / $P(2\\alpha)_L$; for $2\\alpha=\\pi/4$ (T) and finer angles no transversal implementation exists on the Steane code. (ii) If Eq. (4) held, the recursion would be unnecessary. Secondary: the cost 'in O(n) times' ignores the recursion depth $m-1$ (each level is one teleportation plus a possible correction), so the cost is at least $\\Omega(m)$ logical steps, not $O(n)$ independent of $m$. The statement itself (FT implementability of dyadic phase gates) is true by standard Clifford-hierarchy teleportation with distilled magic states; the paper's argument does not establish it.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "the P(α)_L gate execution in Eq. (4) is transversal",
+      "claim_id": "C08",
+      "audit_status": "REVIEWED_ERROR"
+    },
+    {
+      "snippet_id": "paper::THEOREM::0",
+      "category": "unsupported_claim",
+      "severity": "critical",
+      "confidence": 0.75,
+      "evidence": "The paper never derives the count $O(\\log(1/\\epsilon)\\log\\log(1/\\epsilon)\\cdots)$. The only place a count is stated in the derivation (Conclusions, C09) gives a different and impossible bound $O(\\epsilon\\log\\cdots)$, and the gate-set index $m$ (C10) evaluates to 1, so the procedure as specified cannot reach accuracy $\\epsilon$. The fault-tolerance part rests on the transversality of Eq. (4) (C05/C08), which fails for the Steane code (checks/C08_eq4_steane.py: no real v exists) and would contradict Eastin-Knill. The origin of the iterated-log factors is not explained (the recursion of l. 51 has depth $m\\approx\\log_2(1/\\delta)$ with O(1) logical gates per level, which would give $O(\\log 1/\\delta)$, not the stated product). The statement itself is not refuted: FT Clifford+T synthesis with $O(\\log 1/\\epsilon)$ gates is known from the literature; the defect is that the paper's argument does not establish it.",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "using O(log[1/ε] log log[1/ε] log log log[1/ε] ··· ) gates",
+      "claim_id": "C11",
+      "audit_status": "REVIEWED_ERROR"
+    }
+  ],
+  "verdict": "CRITICAL_ERRORS",
+  "verdict_confidence": 0.92,
+  "summary": "14 claims. Lean settled 4 claims on independently audited statements: C01 (phase-gate perturbation bound), C03 (F_2 full rank implies R full rank) and C04 (Hv = w solvable, non-unique for k > 0) PROVED; C06 (Eq. (6), Steane transversal P(alpha)_L) REFUTED at alpha = pi/2. A fifth statement (C10) was rejected by the auditor as underspecified in the source and settled informally. The core method fails: Eqs. (4) and (6) treat bitwise XOR as real addition, so the transversal 'logical phase gate' is not logical (consistent with Eastin-Knill). The recursion (C08) and the main gate-count claim (C11) therefore lose their fault-tolerance basis. The quantitative formulas in the Conclusions are also wrong: the gate count O(eps log ...) (C09) and m = ceil(eps/...) = 1 (C10). Lean and the adversary agree on every claim both examined.",
+  "audit_summary": "14 claims identified · 3 proved in Lean · 2 refuted · 0 assumption gaps · 0 not formalizable · 0 unsettled · 14 reviewed informally",
+  "report_problems": []
+}

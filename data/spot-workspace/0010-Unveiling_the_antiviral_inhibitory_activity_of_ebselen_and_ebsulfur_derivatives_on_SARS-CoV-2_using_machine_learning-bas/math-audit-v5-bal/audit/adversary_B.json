@@ -1,0 +1,226 @@
+{
+  "reviews": [
+    {
+      "claim_id": "C08",
+      "outcome": "CANNOT_REVIEW",
+      "error_detected": false,
+      "confidence": 0.35,
+      "severity": null,
+      "category": null,
+      "defect_location": null,
+      "exact_quote": null,
+      "evidence": "**Restated.** Eq. (6) (l. 116) is the fitted GFA-MLR model $\\mathrm{pIC}_{50} = -0.507\\,(\\text{Mol. flexibility}) + 0.036\\,(\\text{Zagreb}) - 0.057\\,S_{aaCH} - 0.015\\,S_{dO} + 0.336\\,(\\text{Shadow length } LY) + 2.897$, fitted on 21 training compounds with 5 descriptors.\n\n**What cannot be reviewed.** The six coefficients are the output of a numerical fit in Materials Studio 8.0. Checking them needs the training activities (Table S1), the descriptor definitions and values (Table S2) and the regression output (Table S6) — none of which is present in this markdown reconstruction. That is unverifiable-by-construction, not an error. No coefficient standard errors, $t$-statistics or $p$-values are given anywhere in the main text, so not even a significance check is possible.\n\n**The one check that does not need the supplements, and it fails.** Eq. (1) (l. 27) defines the response as $\\mathrm{pIC}_{50} = 1/\\mathrm{IC}_{50}(\\mathrm{M})$. For the nanomolar-to-micromolar $\\mathrm{IC}_{50}$ range of these inhibitors that quantity is of order $10^4$–$10^8$:\n\n```\nIC50 =    0.10 uM -> Eq.(1) pIC50 = 1/IC50(M) =       1e+07   (-log10 scale would give  7.00)\nIC50 =  100.00 uM -> Eq.(1) pIC50 = 1/IC50(M) =       1e+04   (-log10 scale would give  4.00)\n  Eq. (6) intercept = 2.897\n  generous bound on |Eq. (6) output| with all descriptors at their largest plausible magnitude: 59.9\n  ratio = 167x even against that absurd bound\n```\n\nEven with every descriptor pushed to an absurd magnitude (Zagreb index 400, flexibility 50, E-state sums 100) Eq. (6) cannot exceed ~60, and for realistic values it returns 3–6. Together with \"residue values less than 1\" (l. 112) and RMSE values of 0.10–0.56, the response Eq. (6) actually models is unambiguously the conventional $-\\log_{10}\\mathrm{IC}_{50}(\\mathrm{M})$, not the Eq. (1) quantity.\n\n**Routing.** The faulty half of that pair is Eq. (1), which the inventory carries as its own claim C01 (statement lines 25–27). Per the step-ownership rule I do not re-flag it here; C08's own content stays unreviewable. If C01 is somehow returned clean, this inconsistency must still be charged to the paper.\n\n**Secondary observations (not defects).** 5 descriptors fitted on 21 compounds is a 4.2:1 observations-to-parameters ratio, at the edge of the usual QSAR guideline (>= 5:1) but not a violation. The descriptor set of Eq. (6) (5 GFA descriptors) is disjoint in part from the 4 Gini descriptors used by RF/ANN (l. 120), which is stated and intended, not inconsistent.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": null,
+      "checks": [
+        "checks/C08_scale_and_R2_RMSE_consistency.py"
+      ],
+      "passes": {
+        "restate": "Fitted 5-descriptor OLS model with intercept 2.897 predicting pIC50 on the 21-compound training set.",
+        "attack": "Scale attack: compare the attainable range of Eq. (6) with the range of the Eq. (1) quantity over the plausible IC50 window. Eq. (6) tops out near 60 under absurdly generous descriptor magnitudes, against 1e4-1e8 for Eq. (1) — incompatible. Coefficient-magnitude and sign attacks need Table S2 and are impossible.",
+        "proof_steps": "No proof: a numerically fitted equation. Step 'fit by GFA-MLR in Materials Studio' = OK (protocol stated, l. 31); step 'the fitted response is the pIC50 of Eq. (1)' = WRONG (scale incompatible by 3-7 orders of magnitude), but that step's defect is Eq. (1)'s, carried by C01.",
+        "hypothesis_ledger": "Stated: 21 training compounds, 5 GFA descriptors, GFA population 100 / 500 generations / mutation 0.100 (l. 31) — all used. Unstated and needed: that pIC50 is on the -log10 scale (fails against Eq. (1)); that the descriptors in Table S2 are the ones named. Nothing in the statement is unused.",
+        "cross_statement": "Eq. (6) vs Eq. (1): numerically incompatible (see evidence), defect owned by C01. Eq. (6) vs C09: the claim 'residue values less than 1' (l. 112) and RMSE(train) = 0.16 are mutually consistent on the -log10 scale and jointly impossible on the Eq. (1) scale — further confirmation the two equations describe different variables. Eq. (6) vs C14: the five descriptors of Eq. (6) are the five whose VIFs are reported, consistent."
+      },
+      "alternate_readings": [
+        "Reading A (charitable, and the one every later use of pIC50 presupposes): pIC50 means -log10(IC50(M)); Eq. (6) is then scale-plausible and the defect sits entirely in Eq. (1).",
+        "Reading B (literal): pIC50 means 1/IC50(M) as Eq. (1) says; Eq. (6) is then numerically impossible for this data set, and with it every reported R^2 and RMSE. Under both readings the paper contains one inconsistency, located at Eq. (1)."
+      ],
+      "prover_hint": "unclear",
+      "prover_note": "Nothing formalisable in Eq. (6) itself; the only formal content is the Eq. (1)/Eq. (6) scale conflict, already owned by C01.",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C09",
+      "outcome": "NO_DEFECT_FOUND",
+      "error_detected": false,
+      "confidence": 0.6,
+      "severity": null,
+      "category": null,
+      "defect_location": null,
+      "exact_quote": null,
+      "evidence": "**Restated.** The MLR model of Eq. (6) has $R^2(\\text{train}) = 0.69$, $\\mathrm{RMSE}(\\text{train}) = 0.16$, $\\mathrm{RMSE}(\\text{test}) = 0.56$ (ll. 112–114), and the paper concludes it \"was predictively accurate and acceptable\". Audited content: do these numbers meet the paper's own stated criteria, and are they internally consistent?\n\n**Against the paper's own criteria.** The only numerical acceptance criterion the paper states is $R^2 > 0.6$ (l. 65). $0.69 > 0.6$ holds. No RMSE threshold is stated anywhere, so the RMSE figures cannot contradict a stated criterion. \"Residue values less than 1\" (l. 112) is compatible with $\\mathrm{RMSE}(\\text{test}) = 0.56$ over 6 compounds (that needs $\\sum e_i^2 = 1.88$, attainable with all $|e_i| < 1$).\n\n**Attack that did not reach a finding (worth recording).** All three models are fitted on the *same* 21 compounds and the same response, so the total sum of squares $\\mathrm{SS}_{tot}$ implied by each reported $(R^2, \\mathrm{RMSE}_{train})$ pair must agree. Allowing $\\pm 0.005$ rounding on every printed literal and the standard $R^2 = 1 - \\mathrm{SS}_{res}/\\mathrm{SS}_{tot}$, $\\mathrm{RMSE} = \\sqrt{\\mathrm{SS}_{res}/21}$:\n\n```\n  MLR  R^2=0.69 RMSE=0.16 -> SStot in [1.602, 1.875], implied SD(y_train) in [0.276, 0.299]\n  RF   R^2=0.82 RMSE=0.14 -> SStot in [2.069, 2.523], implied SD(y_train) in [0.314, 0.347]\n  ANN  R^2=0.89 RMSE=0.10 -> SStot in [1.648, 2.205], implied SD(y_train) in [0.280, 0.324]\n    MLR-RF: DISJOINT      MLR-ANN: overlap [1.648, 1.875]      RF-ANN: overlap [2.069, 2.205]\n```\n\nThe MLR and RF training pairs imply *disjoint* training-set variances for one shared training set. That is a real tension, but it is not a checkable defect, for three independent reasons: (i) the paper's own $R^2$ is Eq. (4), the explained-variance ratio, which for a non-OLS fit (RF, ANN) does not determine $\\mathrm{SS}_{res}$ at all, so the identity the test uses need not hold for RF; (ii) the MLR statistics come from Materials Studio and the ML statistics from scikit-learn, which may use different denominators ($n$ vs $n-p$) for \"RMSE\"; (iii) with two-decimal reporting the margins are thin. Flagging it would be \"vague discomfort\", so I do not. Recorded for the formaliser.\n\n**Judgement language, not a defect.** $\\mathrm{RMSE}(\\text{test})/\\mathrm{RMSE}(\\text{train}) = 0.56/0.16 = 3.50$ is a large generalisation gap, and calling the model \"predictively accurate\" on that basis is an overclaim; no $R^2(\\text{test})$, $Q^2$ or CCC is reported although the acceptance criterion is phrased in $R^2$. These are methodological weaknesses, not mathematical errors, and the paper states no criterion they violate.\n\n**Cross-statement.** Both MLR numbers are flatly contradicted by the abstract (0.83 and 0.27 at l. 7). That defect is reported once, on C13, which is the claim whose audited content is the abstract/body agreement.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": null,
+      "checks": [
+        "checks/C13_abstract_vs_body.py",
+        "checks/C08_scale_and_R2_RMSE_consistency.py"
+      ],
+      "passes": {
+        "restate": "For all i: R2_train(MLR) = 0.69 > 0.6 (the paper's criterion), RMSE_train = 0.16, RMSE_test = 0.56; conclusion 'predictively accurate and acceptable'.",
+        "attack": "(a) criterion match: 0.69 > 0.6 holds; (b) residual-bound consistency with RMSE_test = 0.56 over n = 6: holds; (c) shared-SStot consistency across the three models: MLR vs RF disjoint, but the test's premise (standard R^2) is not the paper's Eq. (4) for non-OLS fits, so inconclusive; (d) no stated RMSE threshold to violate.",
+        "proof_steps": "S1 read R^2 = 0.69 off the fit: OK (unverifiable but admissible). S2 compare with stated threshold 0.6: OK. S3 'therefore predictively accurate and acceptable': GAP — 'acceptable' follows from the stated R^2 criterion; 'predictively accurate' does not follow from a 3.5x train/test RMSE gap, but the paper fixes no criterion that makes this checkable.",
+        "hypothesis_ledger": "Stated and used: R^2 > 0.6 (l. 65), residuals < 1 (l. 112), 21/6 Kennard-Stone split (l. 112). Stated and NOT used: nothing. Used but not stated: an RMSE acceptance threshold (none exists in the paper) and an R^2(test) value (never reported) — both needed before 'predictively accurate' could be adjudicated; their absence makes the conclusion unfalsifiable rather than false.",
+        "cross_statement": "vs C04/C05: the R^2 quoted is the Eq. (4) quantity, whose defects (unboundedness, non-equality with the coefficient of determination out of sample) are owned by C04/C05; for the MLR training set Eq. (4) does coincide with the standard R^2 because OLS orthogonality holds in-sample, so 0.69 is a legitimate number here. vs C13: direct contradiction with the abstract, flagged there. vs C08: RMSE magnitudes of 0.1-0.6 only make sense on the -log10 pIC50 scale, confirming the Eq. (1) problem owned by C01."
+      },
+      "alternate_readings": [
+        "'R² of the training set = 0.69' could be read as a cross-validated R² rather than an in-sample one; under either reading it clears the paper's 0.6 threshold, so the claim survives both."
+      ],
+      "prover_hint": "prove",
+      "prover_note": "Only the arithmetic sub-claim is formal: 0.69 > 0.6 and RMSE_test = 0.56 is compatible with all |residual| < 1 over n = 6 (needs sum e^2 = 1.8816 < 6).",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C10",
+      "outcome": "PROOF_DEFECT",
+      "error_detected": true,
+      "confidence": 0.72,
+      "severity": "minor",
+      "category": "Cross-statement inconsistency",
+      "defect_location": "QSAR model construction (RF), l. 122, first sentence — the reported RF optimum, against the stated search protocol at l. 45 and Table 1(a) (ll. 81–96)",
+      "exact_quote": "The best RF model was constructed by conditions consisting of a max depth of 10, a max feature of 4, a min_sample_leaf of 2, and a min_samples_split of 2.",
+      "evidence": "**Restated.** The best RF uses max depth 10, max features 4, min_samples_leaf 2, min_samples_split 2, 30 estimators, and achieves $R^2(\\text{train}) = 0.82$, $\\mathrm{RMSE}(\\text{train}) = 0.14$, $\\mathrm{RMSE}(\\text{test}) = 0.18$. The optimum is asserted to be the result of the grid search of Table 1(a) (\"The optimized hyperparameter of the RF model is shown in Table 1(a).\", l. 45).\n\n**The defect.** The reported optimum cannot have come from the stated search. Three places disagree about which RF hyperparameters were varied:\n\n| source | hyperparameters |\n|---|---|\n| l. 45, text | \"varying four parameters\": (1) Max feature, (2) Min_sample_leaf, (3) Min_samples_split, (4) number of estimators — **no max depth** |\n| Table 1(a), ll. 81–96 | n_estimators, Max depth, Min samples split, Min samples leaf — **no max features row** |\n| l. 122, reported optimum | max depth **and** max feature **and** min_samples_leaf **and** min_samples_split **and** n_estimators — **five values** |\n\nSet membership, computed:\n\n```\n  max_depth = 10: in grid [8, 9, 10, 11, 12] -> True\n  max_features = 4: NO ROW for 'max_features' in Table 1(a) -> not searched\n  min_samples_leaf = 2: in grid [1, 2, 3] -> True\n  min_samples_split = 2: in grid [1, 2, 3] -> True\n  n_estimators = 30: in grid [30, 50, 70, 90] -> True\n```\n\nSo an \"optimal\" value is reported for a hyperparameter that the stated grid does not contain, while the grid contains a hyperparameter (max depth) that the text's own enumeration of the four varied parameters excludes. The core of this is **text-internal and needs no table at all**: l. 45 says four parameters were varied and names them; l. 122 reports five optimal values, and the fifth (max depth) is not among the four named. A row lost in the markdown reconstruction of Table 1 cannot repair that — if the real Table 1(a) had five rows, then \"varying four parameters\" at l. 45 is wrong instead. Either way one of the two statements is false.\n\n**Why it matters (and why only minor).** The reported metrics 0.82 / 0.14 / 0.18 are not invalidated; what is wrong is the account of how the model was selected, so the RF result is not reproducible from the stated protocol. The reader cannot tell whether max features was tuned (and over what range) or fixed.\n\n**Things I checked and did *not* flag.** (i) max depth 10 with 21 training compounds is effectively unbounded depth (a 21-point tree with min_samples_leaf 2 can never reach depth 10), so that axis of the grid {8,…,12} is entirely inert — all five values give the identical forest. Methodologically vacuous, but not a false statement. (ii) max features = 4 out of 4 Gini-selected descriptors disables feature subsampling altogether, making the model bagged trees rather than a random forest; admissible (it is scikit-learn's own default behaviour) and not claimed otherwise. (iii) The RF numbers 0.82 and 0.18 are the only ones in the paper that *agree* with the abstract. (iv) RMSE(test)/RMSE(train) = 1.29, a healthy gap.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": "The reported optimum includes max features = 4, and max features has no row in Table 1(a) {n_estimators, max depth, min samples split, min samples leaf}; equivalently, l. 45 names exactly four varied parameters not including max depth, while l. 122 reports five optimal values including max depth 10.",
+      "checks": [
+        "checks/C12_grid_admissibility.py",
+        "checks/C13_abstract_vs_body.py"
+      ],
+      "passes": {
+        "restate": "Best RF = argmax over the Table 1(a) grid; its coordinates are (max_depth 10, max_features 4, min_samples_leaf 2, min_samples_split 2, n_estimators 30), with metrics 0.82 / 0.14 / 0.18.",
+        "attack": "Membership of each reported coordinate in the stated grid; cardinality of the varied-parameter set at l. 45 vs the reported optimum; degeneracy of the max-depth axis for n = 21; admissibility of max_features = 4 with 4 descriptors (admissible).",
+        "proof_steps": "S1 'four parameters were varied, namely ...' (l. 45): OK as a statement. S2 'the grid is Table 1(a)': OK. S3 'the optimum is (max depth 10, max feature 4, leaf 2, split 2, 30 trees)': WRONG as a conclusion of S1-S2 — one coordinate lies outside the stated parameter set under either source, and the count (5) contradicts l. 45's (4). S4 metrics 0.82/0.14/0.18: OK (not recomputable, no internal contradiction).",
+        "hypothesis_ledger": "Stated: the Table 1(a) grid, GridSearchCV with n-fold CV (l. 49), 4 Gini-selected descriptors (l. 120). Used but not stated: a search range for max features (never given) and the value of n in 'n-fold cross-validation' (never given). The first is exactly the missing item that makes the reported optimum unjustified.",
+        "cross_statement": "l. 45 vs Table 1(a) vs l. 122: three mutually inconsistent accounts of the RF search space (the defect). l. 122 vs abstract l. 7: RF is the one model whose numbers agree (0.82, 0.18). l. 122 vs l. 160: consistent (RF second best under both). Table 1(a) min_samples_split = 1 is a separate defect, charged to C12."
+      },
+      "alternate_readings": [
+        "Reading A: 'max feature' at l. 45 and l. 122 is a mis-naming of 'max depth' — but l. 122 reports BOTH a max depth of 10 AND a max feature of 4, so they are distinct parameters and this reading is unavailable.",
+        "Reading B: the markdown reconstruction dropped a 'Max features' row from Table 1(a). Then Table 1(a) had five rows and l. 45's 'varying four parameters' is the false statement instead. The inconsistency survives either way; only its location moves.",
+        "Reading C: max features was fixed at 4 (all descriptors) rather than searched, and l. 122 merely records the setting. This is the most charitable reading, and it still contradicts l. 45, which lists Max feature first among the four parameters that were varied."
+      ],
+      "prover_hint": "refute",
+      "prover_note": "Refute by set membership: 4 is reported optimal for a parameter absent from the stated grid, and |{varied at l. 45}| = 4 < 5 = |{optima at l. 122}|; bookkeeping, not Lean-worthy.",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C11",
+      "outcome": "NO_DEFECT_FOUND",
+      "error_detected": false,
+      "confidence": 0.65,
+      "severity": null,
+      "category": null,
+      "defect_location": null,
+      "exact_quote": null,
+      "evidence": "**Restated.** The best ANN has architecture 4-(5-5-5)-1 — 4 input neurons (the 4 Gini-selected descriptors), 3 hidden layers of 5 neurons, 1 output — with $R^2(\\text{train}) = 0.89$, $\\mathrm{RMSE}(\\text{train}) = 0.10$ (l. 122) and $\\mathrm{RMSE}(\\text{test}) = 0.05$ (l. 140).\n\n**Internal consistency of the architecture notation.** \"4-(5-5-5)-1\" is read in place at l. 122: first position = input layer of 4 neurons = number of Gini-selected descriptors (4 at l. 120, consistent); second position = \"three hidden layers with each with five neurons\" — the bracket (5-5-5) has length 3 and entries 5, so the number of hidden layers *is* the length of that list and the gloss is self-consistent, if loosely worded; third position = 1 output. No contradiction.\n\n**Grid admissibility, verified against scikit-learn 1.7.2.** 3 hidden layers and 5 neurons both lie in Table 1(b)'s grid ({1,2,3} × {2,…,8}); every (layers, neurons) combination in that grid, every learning rate in {0.01, 0.05, 0.1} and every batch size in {1, 3, 7} instantiates and fits without error on a 21 × 4 design. Unlike Table 1(a), Table 1(b) contains no inadmissible value.\n\n**Numbers, cross-checked three ways.** $R^2 = 0.89$ appears at l. 122 and again at l. 160; $\\mathrm{RMSE}(\\text{test}) = 0.05$ appears at l. 140 and again at l. 160. The body and discussion agree with each other. Only the abstract disagrees (0.92 and 0.09, l. 7); that defect is reported once, on C13.\n\n**Attacks that did not produce a finding.** (i) Parameter count: $4\\cdot5 + 5\\cdot5 + 5\\cdot5 + 5\\cdot1 = 75$ weights plus $5+5+5+1 = 16$ biases $= 91$ free parameters against 21 training compounds, i.e. 4.33 parameters per training point. Severe over-parameterisation and a legitimate referee objection, but not a false statement and not a constraint violation — an over-parameterised MLP still fits and still has a well-defined RMSE. (ii) $\\mathrm{RMSE}(\\text{test}) = 0.05 < \\mathrm{RMSE}(\\text{train}) = 0.10$ is a red flag on a 6-compound test set but is perfectly possible (an easy test split), not a contradiction; it carries essentially no statistical weight, which is a methodological point. (iii) \"one output layer with inhibitory layers\" (l. 122) is garbled prose — a typo, not flagged. (iv) \"n-fold cross-validation\" (l. 49) never fixes $n$ — an omission, not an error. (v) l. 49 says \"the five hyperparameters of the ANN model are examined\" while Table 1(b) prints four rows (max_iter missing); recorded under C12, and plausibly a reconstruction loss rather than a paper defect.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": null,
+      "checks": [
+        "checks/C13_abstract_vs_body.py",
+        "checks/C12_grid_admissibility.py"
+      ],
+      "passes": {
+        "restate": "Layer-size list [4,5,5,5,1]; metrics R2_train = 0.89, RMSE_train = 0.10, RMSE_test = 0.05.",
+        "attack": "Architecture notation vs its own gloss (consistent); grid membership of (3 layers, 5 neurons) in Table 1(b) (verified in sklearn 1.7.2); free-parameter count vs n_train = 21 (91 vs 21 — over-parameterised but admissible); RMSE_test < RMSE_train (possible on n = 6); triple cross-check of the four numbers across ll. 122, 140, 160 (agree).",
+        "proof_steps": "S1 Gini selects 4 descriptors (l. 120): OK. S2 input layer = 4 neurons: OK. S3 grid search over Table 1(b) selects 3x5 hidden: OK (inside the grid). S4 metrics 0.89 / 0.10 / 0.05: OK internally, not recomputable without the data. S5 'robust and stable performance': GAP — a 91-parameter model on 21 points with a 6-point test set cannot support 'robust and stable', but no stated criterion is violated.",
+        "hypothesis_ledger": "Stated and used: 4 Gini descriptors, Table 1(b) grid, GridSearchCV with n-fold CV. Stated and not used: max_iter (named at l. 49, never tabulated or reported). Used but not stated: the activation function, the solver, the value of n in n-fold CV, and the random seed — all needed to reproduce the numbers, none fatal to the claim as stated.",
+        "cross_statement": "l. 122 / l. 140 / l. 160 mutually consistent (0.89, 0.10, 0.05). Abstract l. 7 inconsistent with all three (0.92, 0.09) -> charged to C13. vs C10: the 4 descriptors come from the RF Gini ranking, consistent with l. 120-122. vs C15: external RMSE 0.35 is 7x the test RMSE 0.05, a tension owned by C15. vs C16: l. 160's ordering uses these very numbers and is correct against them."
+      },
+      "alternate_readings": [
+        "'4-(5-5-5)-1' could in principle mean 4 inputs, one hidden layer of 555 neurons, etc.; the paper glosses it explicitly at l. 122 as 3 hidden layers of 5, which is the reading taken and the only one consistent with Table 1(b)'s grid.",
+        "'R² of 0.89 for the training set' could be a cross-validated score; under either reading it exceeds the 0.6 threshold and matches l. 160, so the claim survives both."
+      ],
+      "prover_hint": "prove",
+      "prover_note": "Formal content is arithmetic: the layer list [4,5,5,5,1] has 75 weights + 16 biases = 91 parameters, and (3,5) lies in {1,2,3} x {2,...,8}.",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C12",
+      "outcome": "COUNTEREXAMPLE",
+      "error_detected": true,
+      "confidence": 0.88,
+      "severity": "minor",
+      "category": "Domain/Constraint violation",
+      "defect_location": "Table 1(a), 'Min samples split' row (l. 86 of the Table 1 block, ll. 81–96)",
+      "exact_quote": "| Min samples split             | 1, 2, 3                      |",
+      "evidence": "**Restated.** Table 1(a) states the RF grid searched: n_estimators ∈ {30,50,70,90}, max depth ∈ {8,…,12}, min samples split ∈ {1,2,3}, min samples leaf ∈ {1,2,3}; Table 1(b) the ANN grid. The paper states the search was run with \"the Grid-Search CV of Scikit-learn\" (l. 49), so admissibility is decided by the scikit-learn parameter constraints.\n\n**The defect: `min_samples_split = 1` is not an admissible value.** Verified directly (scikit-learn 1.7.2, 21 × 4 design):\n\n```\n  REJECTED min_samples_split = 1: InvalidParameterError: The 'min_samples_split' parameter of\n    RandomForestRegressor must be an int in the range [2, inf) or a float in the range (0.0, 1.0].\n    Got 1 instead.\n  OK       min_samples_split = 2\n  OK       min_samples_split = 3\n\n--- the whole Table 1(a) grid through GridSearchCV, error_score='raise' ---\n  grid REJECTED: InvalidParameterError: The 'min_samples_split' parameter of RandomForestRegressor\n    must be an int in the range [2, inf) or a float in the range (0.0, 1.0]. Got 1 instead.\n```\n\nRun without `error_score='raise'`, the same grid reports `180 fits failed out of a total of 540` — exactly the third of the grid with min_samples_split = 1, scored `nan`. So the grid as printed cannot have been executed as printed.\n\n**Both readings of the column fail.** The column \"1, 2, 3\" could be integer counts or floats (fractions of $n$). Checked:\n\n```\n  int reading:    REJECTED 1          OK 2        OK 3\n  float reading:  OK 1.0              REJECTED 2.0   REJECTED 3.0\n```\n\nUnder the integer reading the value 1 is inadmissible; under the float reading 2.0 and 3.0 are. There is no reading of the printed row on which all three values are admissible, so this is not an artefact of an uncharitable reading.\n\n**It is a genuine constraint violation, not an API technicality.** Independently of scikit-learn, \"the minimum number of data points placed in a node before the node is split\" $= 1$ is void: splitting a node requires at least 2 samples to produce two non-empty children, so the thresholds 1 and 2 define the same estimator and the grid point 1 is either meaningless or a duplicate of 2. The library's lower bound of 2 encodes exactly that.\n\n**Not flagged, but noted.** (i) Table 1(b) prints four hyperparameters while l. 49 says \"the five hyperparameters of the ANN model are examined\" — max_iter is described in the text but has no row. Plausibly a row lost in this markdown reconstruction, so I leave it as unverifiable rather than a finding. (ii) min samples leaf = 1 *is* admissible (it is scikit-learn's default) — only the split row is bad. (iii) batch size 1 and 3 with 21 training points are unusual but admissible, as verified. (iv) max depth ∈ {8,…,12} is inert for 21 training points (no tree can reach depth 8 with min_samples_leaf ≥ 1 and 21 samples in any meaningful way beyond ~5), so that axis of the grid does nothing — vacuous, not false. (v) The absence of a 'max features' row against the reported optimum \"max feature of 4\" is a distinct defect, charged to C10.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": "min_samples_split = 1, printed in Table 1(a). RandomForestRegressor(min_samples_split=1) raises InvalidParameterError: the parameter must be an int in [2, inf) or a float in (0.0, 1.0]. Passing the full Table 1(a) grid to GridSearchCV(error_score='raise') aborts with the same error; without raising, 180 of 540 fits fail.",
+      "checks": [
+        "checks/C12_grid_admissibility.py"
+      ],
+      "passes": {
+        "restate": "Table 1(a): the RF grid is the Cartesian product {30,50,70,90} x {8,...,12} x {1,2,3} x {1,2,3} over (n_estimators, max_depth, min_samples_split, min_samples_leaf); Table 1(b): the ANN grid over (hidden layers, neurons, learning rate, batch size).",
+        "attack": "Instantiate and fit every printed value with the library the paper names, individually and as a product grid; test both the int and the float reading of the '1, 2, 3' columns; check the semantic content of min_samples_split = 1 independently of the API.",
+        "proof_steps": "No proof — a table of settings. The implicit inference 'this grid was searched with scikit-learn GridSearchCV' (l. 49) is WRONG for one third of Table 1(a): those 180 of 540 fits raise InvalidParameterError and are scored nan.",
+        "hypothesis_ledger": "Stated and used: GridSearchCV of scikit-learn (l. 49), n-fold CV (l. 49, n unspecified), 21 training compounds. Used but not stated: the scikit-learn version. The defect is version-robust for every release carrying the current parameter-validation framework (which is what Google Colab, named at l. 41, ships); min_samples_split >= 2 is a long-standing constraint.",
+        "cross_statement": "Table 1(a) vs l. 45: the text names four varied RF parameters (max feature, min_sample_leaf, min_samples_split, n_estimators) that are not the four tabulated (n_estimators, max depth, min samples split, min samples leaf) — reported on C10. Table 1(a) vs l. 122: the reported optimum min_samples_split = 2 lies in the grid, so the inadmissible point 1 did not propagate into the selected model; this is why severity is minor. Table 1(b) vs l. 122: the ANN optimum (3 layers, 5 neurons) lies inside its grid."
+      },
+      "alternate_readings": [
+        "Integer reading (the natural one, since 2 and 3 can only be counts): min_samples_split = 1 is inadmissible.",
+        "Float reading (fractions of n): 1.0 is admissible but means 'require all 21 samples to split', while 2.0 and 3.0 are inadmissible. Either way the printed row contains at least one value no scikit-learn estimator accepts.",
+        "Charitable reading 'the authors wrote the default/lower end loosely and really searched {2,3}': then Table 1(a) misstates the grid, which is still an error of record, merely a smaller one."
+      ],
+      "prover_hint": "refute",
+      "prover_note": "Witness: min_samples_split = 1 in Table 1(a); scikit-learn requires an int >= 2 or a float in (0,1], and a 1-sample node admits no 2-way split, so the grid point is void under any reading.",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C13",
+      "outcome": "COUNTEREXAMPLE",
+      "error_detected": true,
+      "confidence": 0.93,
+      "severity": "critical",
+      "category": "Cross-statement inconsistency",
+      "defect_location": "Abstract, l. 7, both statistics sentences — against the body at ll. 112–114 (MLR), l. 122 (RF, ANN), l. 140 (ANN test RMSE) and the discussion at l. 160",
+      "exact_quote": "the R² values of MLR, RF, and ANN models for the training set were 0.83, 0.82, and 0.92, respectively. The RMSE values of the test were considered for model evaluation, and the results were 0.27, 0.18, and 0.09 for MLR, RF, and ANN models, respectively.",
+      "evidence": "**Restated.** The abstract asserts $R^2(\\text{train}) = (0.83, 0.82, 0.92)$ and $\\mathrm{RMSE}(\\text{test}) = (0.27, 0.18, 0.09)$ for (MLR, RF, ANN). Audited content: do these agree with the body's values for the same six quantities, for the same models and the same Kennard–Stone split?\n\n**Four of the six contradict the body.** Computed comparison of literals read off the manuscript:\n\n```\nmetric     model   abstract    body  equal?   ratio\nR2_train   MLR         0.83    0.69   False   1.203\nR2_train   RF          0.82    0.82    True   1.000\nR2_train   ANN         0.92    0.89   False   1.034\nRMSE_test  MLR         0.27    0.56   False   0.482\nRMSE_test  RF          0.18    0.18    True   1.000\nRMSE_test  ANN         0.09    0.05   False   1.800\n```\n\nBody sources, quoted: MLR — \"the training set = 0.69, RMSE of the training set = 0.16, and RMSE of the test set = 0.56\" (l. 114); ANN — \"R² of 0.89 for the training set, RMSE of 0.10 for the training\" (l. 122) and \"set, and RMSE of 0.05 for the test set\" (l. 140).\n\n**It is not rounding.** $|0.83-0.69| = 0.14$, $|0.27-0.56| = 0.29$, $|0.92-0.89| = 0.03$, $|0.09-0.05| = 0.04$ — all far above the $0.005$ a shared two-decimal rounding could explain. The MLR test RMSE differs by a factor of 2.07.\n\n**The abstract is the outlier, and the discussion confirms it.** The discussion (l. 160) independently states \"the statistical parameters of the ANN model had the highest R², which was 0.89, and the lowest RMSE of the test set was 0.05\" — i.e. it repeats the *body's* ANN numbers, not the abstract's:\n\n```\ndiscussion (l. 160) vs body for the ANN:\n  R2_train: discussion 0.89 vs body 0.89 -> True\n  RMSE_test: discussion 0.05 vs body 0.05 -> True\n```\n\nSo two independent places in the paper give 0.89/0.05 and only the abstract gives 0.92/0.09.\n\n**A further internal inconsistency inside the abstract's own numbers.** The abstract's $R^2$ ranking is MLR (0.83) > RF (0.82) > ANN is best; the body's is ANN > RF (0.82) > MLR (0.69):\n\n```\n  abstract by R2: ['ANN', 'MLR', 'RF']   by test RMSE: ['ANN', 'RF', 'MLR']\n  body     by R2: ['ANN', 'RF', 'MLR']   by test RMSE: ['ANN', 'RF', 'MLR']\n```\n\nThe abstract's figures reverse the MLR/RF order on $R^2$ while its own test-RMSE order keeps RF ahead of MLR — internally incoherent as a model comparison, besides disagreeing with the body.\n\n**Why critical.** These are the paper's headline statistics, the ones a reader and a meta-analysis take away, and four of six are not the paper's own results. Only the RF pair (0.82, 0.18) survives. The pattern — every discrepancy flatters the model in the abstract except RF, which is untouched — is consistent with the abstract reporting an earlier or different model run that was never reconciled with the body.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": null,
+      "counterexample": "MLR R²(train): abstract 0.83 (l. 7) vs body 0.69 (l. 114). MLR RMSE(test): abstract 0.27 vs body 0.56. ANN R²(train): abstract 0.92 vs body 0.89 (l. 122, repeated l. 160). ANN RMSE(test): abstract 0.09 vs body 0.05 (l. 140, repeated l. 160). Four simultaneous numerical contradictions about the same six quantities.",
+      "checks": [
+        "checks/C13_abstract_vs_body.py"
+      ],
+      "passes": {
+        "restate": "For each model m in {MLR, RF, ANN}: abstract_R2(m) = body_R2(m) and abstract_RMSEtest(m) = body_RMSEtest(m). Fails for m = MLR and m = ANN in both metrics.",
+        "attack": "Direct literal comparison; rounding tolerance test (+-0.005); triangulation against the discussion (l. 160), which sides with the body; internal coherence of the abstract's own ranking.",
+        "proof_steps": "The abstract offers no derivation, only a summary. S1 'the R^2 values ... were 0.83, 0.82, 0.92': WRONG for MLR and ANN against ll. 114, 122. S2 'the results were 0.27, 0.18, 0.09': WRONG for MLR and ANN against ll. 114, 140. S3 'Therefore, the ANN model was the best-obtained model': OK — the conclusion happens to survive under both number sets (ANN is best by R^2 and by test RMSE either way), so the paper's downstream choice of the ANN is not undermined; only the reported evidence is.",
+        "hypothesis_ledger": "Stated and used: same three models, same Kennard-Stone 21/6 split, same R^2 (Eq. 4) and RMSE (Eq. 5) definitions, same 'training set' / 'test' qualifiers in both places. There is no hypothesis under which the two sets of numbers could both be right: they are labelled identically and refer to the same fitted models. Nothing in the statement is unused.",
+        "cross_statement": "Abstract vs C09 (MLR body numbers): contradicts both. Abstract vs C10 (RF): agrees exactly. Abstract vs C11 (ANN body numbers): contradicts both. Abstract vs C16 (discussion, l. 160): C16's quoted 0.89 and 0.05 are the body's, so the abstract contradicts the discussion too. C16's ordering claim is correct against the body and would remain correct against the abstract's test RMSEs, so C16 itself is not invalidated."
+      },
+      "alternate_readings": [
+        "Could the abstract's R² be a test-set or cross-validated R² while the body's is in-sample? No: both say 'for the training set' / 'of the training set', and the body reports no test R² at all, so there is no second quantity for the abstract's numbers to refer to.",
+        "Could the abstract's RMSE be a training RMSE? No: the abstract says 'The RMSE values of the test', and the body's training RMSEs are 0.16 / 0.14 / 0.10, which match neither 0.27 nor 0.09.",
+        "Could the two sets come from two different splits or model runs? That is the most likely explanation of how the error arose, but it is not a reading that rescues the paper: nothing in the text announces two runs, and the same labels are used for both."
+      ],
+      "prover_hint": "refute",
+      "prover_note": "Refute by exhibiting the pair of literals: 0.83 != 0.69 and 0.27 != 0.56 (MLR), 0.92 != 0.89 and 0.09 != 0.05 (ANN); pure decimal comparison, no Lean needed.",
+      "new_claim_suggested": null
+    },
+    {
+      "claim_id": "C14",
+      "outcome": "NO_DEFECT_FOUND",
+      "error_detected": false,
+      "confidence": 0.55,
+      "severity": null,
+      "category": null,
+      "defect_location": null,
+      "exact_quote": null,
+      "evidence": "**Restated.** From (i) all pairwise descriptor correlations below 0.7 and (ii) all VIFs below 10 (both read off Table S3), the paper concludes the five MLR descriptors \"were not multicollinear and could not lead to problems in model interpretation and stability\" (l. 118).\n\n**Attack on the pairwise half — it is genuinely insufficient, and I built the counterexample.** Five descriptors on $n = 21$ points, the first four centred, mutually orthogonal and of equal norm, the fifth their exact sum:\n\n```\n5 descriptors, x5 = x1+x2+x3+x4 exactly\npairwise |r| values: [0.  0.  0.  0.  0.  0.  0.5 0.5 0.5 0.5]\nmax pairwise |r| = 0.5  < 0.7 -> True\n\nauxiliary-regression VIF of each descriptor:\n  descriptor 1: R^2_aux = 1.000000000000  VIF = inf   (likewise 2, 3, 4, 5)\n```\n\nEvery pairwise correlation is 0 or 0.5, comfortably under 0.7, while the design matrix is exactly singular and every VIF is infinite. So \"pairwise $r < 0.7$\" alone does **not** exclude multicollinearity — three or more descriptors can be pairwise weak and jointly collinear.\n\n**Why this is not a finding against the paper.** The paper does not rest on the pairwise bound alone: it adds \"Further confirmed, the VIF values for each descriptor were less than 10\". VIF < 10 is the standard operational criterion for absence of serious multicollinearity, and it is exactly the criterion my counterexample violates (VIF = ∞). With the VIF clause present, the inference is the conventional QSAR diagnostic and I cannot exhibit a case satisfying *both* stated conditions that is nevertheless meaningfully collinear. The pairwise sentence is redundant, not wrong.\n\n**The remaining weaknesses are a gap and an overclaim, not a checkable defect.** (i) \"could not lead to problems in model interpretation and stability\" is stronger than VIF < 10 licenses — the threshold is a rule of thumb, and with $n = 21$ and 5 predictors coefficient standard errors can still be large. That is an overstatement of a heuristic, which the deciding table makes a GAP. (ii) Table S3 is absent from this reconstruction, so neither threshold claim can be checked against the actual numbers — unverifiable by construction, not an error. (iii) \"The correlation matrix between the two descriptors is less than 0.7\" compares a matrix to a scalar and says \"the two\" of five: loose prose, and under the only sensible reading (every off-diagonal entry < 0.7) the sentence is fine.\n\n**The real defect in this neighbourhood belongs to C03.** Eq. (3) never says which $R^2$ enters $\\mathrm{VIF} = 1/(1-R^2)$, and the only $R^2$ the paper defines is Eq. (4), the model $R^2$. Read literally that yields one VIF per model, not the per-descriptor VIFs l. 118 reports:\n\n```\n  VIF = 1/(1-0.69) = 3.226   [MLR training R^2, l. 114]\n  VIF = 1/(1-0.82) = 5.556   [RF  training R^2]\n  VIF = 1/(1-0.89) = 9.091   [ANN training R^2]\n```\n\nAll three happen to fall under 10, so even the literal reading does not contradict l. 118 — but the quantity would be the wrong one. The charitable reading (the standard descriptor-on-other-descriptors auxiliary regression) is surely what was computed; under it C14 is sound. The missing definition is C03's defect, not C14's, and I do not re-flag it here.",
+      "missing_hypothesis": null,
+      "stated_elsewhere": "The auxiliary-regression reading of the R² in Eq. (3) is never stated in the paper; assumptions.md records it as an implicit assumption needed at ll. 59–63. It is the reading C14 needs, and the gap is owned by claim C03.",
+      "counterexample": "Counterexample to the pairwise half ONLY (not to the claim as stated, which also invokes VIF < 10): five descriptors on n = 21 with x5 = x1+x2+x3+x4 and x1..x4 centred orthonormal give max pairwise |r| = 0.5 < 0.7 while every VIF is infinite.",
+      "checks": [
+        "checks/C14_pairwise_vs_vif.py"
+      ],
+      "passes": {
+        "restate": "(all pairwise |r| < 0.7) AND (all VIF < 10) => the five descriptors are not multicollinear and cannot cause interpretation/stability problems.",
+        "attack": "Built an exact counterexample to the pairwise-only implication (max |r| = 0.5, all VIF = inf). Tried and failed to build one satisfying both stated conditions: VIF < 10 for every descriptor bounds the auxiliary R^2 by 0.9, which is precisely the standard 'no serious multicollinearity' certificate. Also evaluated Eq. (3) under its literal reading (model R^2): gives 3.23 / 5.56 / 9.09, all < 10, so no contradiction arises there either.",
+        "proof_steps": "S1 'all pairwise correlations < 0.7' (from Table S3): OK as a premise, unverifiable here. S2 'all VIF < 10' (from Table S3): OK as a premise, unverifiable here. S3 'therefore not multicollinear': OK — standard inference from S2; S1 alone would be WRONG (counterexample above), but S1 is not load-bearing. S4 'and could not lead to problems in model interpretation and stability': GAP — overstates a rule of thumb into a guarantee.",
+        "hypothesis_ledger": "Stated and used: pairwise r < 0.7 (redundant), VIF < 10 (load-bearing). Used but not stated: that the VIF of Eq. (3) is computed from the descriptor-on-other-descriptors auxiliary regression — without it 'the VIF values for each descriptor' has no referent. That unstated hypothesis is exactly C03's missing definition; the paper does use it, and under it C14 goes through.",
+        "cross_statement": "vs C02: 'correlation matrix ... less than 0.7' uses the r of Eq. (2), consistent. vs C03: Eq. (3) defines VIF from an unspecified R^2; C14 silently supplies the auxiliary-regression reading — the one genuine inconsistency in the pair, owned by C03. vs C08/C09: the five descriptors are those of Eq. (6), consistent. l. 120 repeats the VIF rationale for the RF/ANN descriptor set (Table S4) with the same structure and the same gap."
+      },
+      "alternate_readings": [
+        "'The correlation matrix between the two descriptors is less than 0.7' — Reading A (charitable, taken): every off-diagonal entry of the 5x5 pairwise correlation matrix is below 0.7. Reading B (literal): a matrix is compared to a scalar, which is type-incorrect prose. Under A the claim is sound; B is a wording defect, not a mathematical one, so it is not a finding.",
+        "'not multicollinear' — Reading A: no *serious* multicollinearity by the conventional VIF < 10 criterion (sound). Reading B: exact absence of linear dependence among the descriptors (false of any real descriptor set, since generic correlations are non-zero). B is uncharitable and nothing in the paper depends on it."
+      ],
+      "prover_hint": "unclear",
+      "prover_note": "The formalisable fragment 'all pairwise |r| < 0.7 => no multicollinearity' is refutable (witness above), but the paper does not assert it alone; 'not multicollinear' has no definition in the paper, so the claim as stated is not formalisable.",
+      "new_claim_suggested": null
+    }
+  ]
+}

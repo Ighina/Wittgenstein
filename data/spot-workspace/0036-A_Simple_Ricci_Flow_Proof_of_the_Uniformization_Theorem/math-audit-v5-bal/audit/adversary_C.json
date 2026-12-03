@@ -1,0 +1,117 @@
+{
+ "reviews": [
+  {
+   "claim_id": "C18",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Set $x=e^{-BT}\\in(0,1]$, $E=\\frac{(\\kappa_0-1)A^2}{4\\pi A-\\kappa_0A^2}$, $X=\\frac{4\\pi A-\\kappa_TA^2}{4\\pi A-A^2}$. sympy: $1/(1+E)-\\frac{4\\pi A-\\kappa_0A^2}{4\\pi A-A^2}=0$ (l. 89 consistent) and $(X-\\frac1{1+xE})/(\\mathrm{LHS}_{3.3}-\\mathrm{RHS}_{3.3}) = \\frac{A(\\kappa_0-1)(A\\kappa_0-4\\pi)}{(A-4\\pi)(4\\pi-A\\kappa_0+xA(\\kappa_0-1))}>0$ on $\\kappa_0>1$, $0<A<4\\pi/\\kappa_0$. 20000 random instances: 0 equivalence violations. The rearrangement is an exact equivalence. Note: the premise (l. 93) of this rearrangement is itself false for small A (see C20 evidence) - that is C17's defect, not C18's.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": "kappa(0)>1 from l. 45 (non-standard metric) and A<4pi/kappa(0) from l. 87",
+   "counterexample": null,
+   "checks": [
+    "checks/C18_rearrangement.py"
+   ],
+   "passes": {
+    "restate": "kappa0>1, 0<A<min(4pi/kappa0,4pi/kappaT), x=e^{-BT}>0: X>=1/(1+xE) <=> x(4piA-kappaT A^2)/(4piA-kappa0 A^2) >= (kappaT-1)/(kappa0-1).",
+    "attack": "boundary kappaT<1, kappaT>kappa0, x->0, A near 4pi/kappa0: equivalence holds (positive factor).",
+    "proof_steps": "multiply by 1+xE>0: OK; 1-X=(kappaT-1)A^2/(4piA-A^2): OK; divide by kappa0-1>0: OK",
+    "hypothesis_ledger": "kappa0>1 used for division sign and E>0; A<4pi/kappa0 used for denominator sign; A<4pi/kappaT not needed.",
+    "cross_statement": "e^{-C} definition matches l. 89. Premise from l. 93 is false (C17)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Clear positive denominators (4piA-kappa0A^2>0, 4piA-A^2>0, 1+xE>0); field_simp + nlinarith / div_le_div_iff.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C19",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "sympy: $B-2=\\frac{4(A-2\\pi)^2}{A(4\\pi-A)}\\ge0$ for $A\\in(0,4\\pi)$, equality at $A=2\\pi$; $\\lim_{A\\to0^+}B=+\\infty$.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": "A in (0,4pi) l. 25",
+   "counterexample": null,
+   "checks": [
+    "checks/C19_B_ge_2.py"
+   ],
+   "passes": {
+    "restate": "For 0<A<4pi, (A^2+(4pi-A)^2)/(A(4pi-A)) >= 2.",
+    "attack": "A=2pi gives equality; endpoints excluded.",
+    "proof_steps": "AM-GM a^2+b^2>=2ab with a=A,b=4pi-A>0: OK",
+    "hypothesis_ledger": "A(4pi-A)>0 needed and given.",
+    "cross_statement": "Same B as l. 53, l. 71."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "le_div_iff with A*(4pi-A)>0, then nlinarith [sq_nonneg (A-2pi)].",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C20",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "As an implication the step is valid: $B=B(A)\\ge2$ so $e^{-B(A)T}\\le e^{-2T}$, and the ratio $\\frac{4\\pi-\\kappa_TA}{4\\pi-\\kappa_0A}\\to1$, hence $\\limsup_{A\\to0}e^{-B(A)T}\\cdot\\mathrm{ratio}\\le e^{-2T}$; if (3.3) holds for all small $A$ then $(\\kappa_T-1)/(\\kappa_0-1)\\le e^{-2T}$, contradicting the assumption. Literally, the display 'e^{-2T} >= e^{-BT}*1' keeps $B$ fixed although $B(A)\\to\\infty$; the true limit of the LHS is $0$ (checks/C20_limit.py: A=0.1 -> 3.9e-6, A=0.01 -> 2.9e-55), so (3.3) for all small A would even give $\\kappa(T)\\le1$ for every $T>0$, contradicting l. 45 ($\\kappa>1$ for non-standard metrics). This 'proves too much' signal localises the real defect upstream, not here. Upstream (not in this batch; belongs to C17 / Prop 3.1 C15-C16): the inequality at l. 93, $\\frac{4\\pi A-\\kappa(T)A^2}{4\\pi A-A^2}\\ge\\frac{1}{1+e^{-BT-C}}$, is false for every sufficiently small $A$ whenever $\\kappa(T)>1$: $1-\\mathrm{LB}=\\frac{(\\kappa(T)-1)A}{4\\pi-A}\\sim(\\kappa(T)-1)A/4\\pi$ while $1-f\\approx e^{-BT}(\\kappa(0)-1)A/4\\pi$ with $B\\sim4\\pi/A\\to\\infty$. checks/C20_limit.py ($\\kappa_0=3,\\kappa_T=2.8,T=0.1$): A=0.1: 1-LB=0.0144, 1-f=6.3e-8; A=0.01: 1-LB=1.4e-3, 1-f=4.7e-58; LB>=f False at every A tested. Tightness of (2.4) as $A\\to0$ gives $I_A^2\\approx\\mathrm{LB}$, not $\\mathrm{LB}\\ge f$; in fact it contradicts Prop 3.1 itself.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C20_limit.py"
+   ],
+   "passes": {
+    "restate": "kappa0>1, T>0, (3.3) for all small A>0 with B=B(A) => (kappaT-1)/(kappa0-1) <= e^{-2T}.",
+    "attack": "B(A)->inf makes LHS ->0; implication only gets stronger. Hypothesis of the implication is unsatisfiable when kappaT>1.",
+    "proof_steps": "B>=2 => e^{-BT}<=e^{-2T}: OK; ratio->1: OK; 'e^{-BT}*1' as a limit: notationally sloppy (limsup reading OK); final strict contradiction: OK",
+    "hypothesis_ledger": "T>0 used in e^{-BT}<=e^{-2T}; kappa0>1 for division.",
+    "cross_statement": "Premise (3.3) comes from l. 93 (C17), which is false for small A whenever kappa(T)>1; combined with C20 the argument would give kappa(T)<=1 for all T>0, contradicting l. 45."
+   },
+   "alternate_readings": [
+    "Literal: B held fixed while A->0 (ill-formed; B depends on A).",
+    "Charitable: limsup over A->0 with B(A)>=2 - valid."
+   ],
+   "prover_hint": "prove",
+   "prover_note": "From hyp on A in (0,delta): e^{-B(A)T}*ratio(A) <= e^{-2T}*ratio(A); take A->0 (Tendsto) to get RHS <= e^{-2T}.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C21",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.55,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Conditional step: given (3.2), $\\kappa-1\\le(\\kappa_0-1)e^{-2t}$. An upper bound alone gives $L^1$ control: with area $4\\pi$ and Gauss-Bonnet, $\\int(K-1)=0$, so $\\int|K-1|=2\\int(K-1)_+\\le8\\pi(\\kappa_0-1)e^{-2t}$; Andrews-Bryan Sec. 5 likewise derives convergence from an upper curvature bound, so the hint 'needs two-sided bound' is not confirmed. The step inherits the falsity of its premise: (3.2) is not established (C14), and is false at small t in general since at a degenerate maximum ($\\Delta K=0$) $\\partial_tK=\\Delta K+2K(K-1)$ gives $d\\kappa/dt=2\\kappa(\\kappa-1)>0$ whereas (3.2) requires $\\le-2(\\kappa-1)$ at t=0. That defect belongs to C14. Since $\\kappa\\ge1$ by Gauss-Bonnet, the one-sided bound does make $\\kappa-1\\to0$ exponentially as l. 105 says.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [],
+   "passes": {
+    "restate": "If kappa(t)-1 <= c e^{-2t} along normalized RF on S^2 (area 4pi), then the flow converges smoothly to the round metric.",
+    "attack": "Upper bound + kappa>=1 (Gauss-Bonnet) gives kappa->1; standard RF smoothing/compactness then gives convergence.",
+    "proof_steps": "citation [7, Sec. 5]: GAP (not reproduced, plausibly applicable)",
+    "hypothesis_ledger": "needs long-time existence (implicit assumption) and (3.2).",
+    "cross_statement": "premise (3.2)=C14 is not validly proved (l. 93 false; Prop 3.1 inconsistent with tightness of (2.4))."
+   },
+   "alternate_readings": [],
+   "prover_hint": "unclear",
+   "prover_note": "Not formalisable (Ricci flow); conditional implication plausible via Andrews-Bryan Sec. 5.",
+   "new_claim_suggested": null
+  }
+ ]
+}

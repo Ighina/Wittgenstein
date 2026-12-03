@@ -1,0 +1,242 @@
+{
+ "reviews": [
+  {
+   "claim_id": "C17",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Exact arithmetic: $16\\cdot 5\\cdot 10^6\\cdot 2 = 1.6\\cdot10^8$ bit/s; $1/(5\\,\\text{MHz}) = 200$ ns. Script: `C17 rate 160000000 period ns 200`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C17_C18_C20_rates.py"
+   ],
+   "passes": {
+    "restate": "N=16 subcarriers, each 5 Msym/s QPSK (2 bit/sym): total 160 Mbit/s; symbol period 200 ns.",
+    "attack": "Only possible traps: bits/symbol for QPSK (2, correct), per-subcarrier vs total rate (per-subcarrier stated, times 16). Abstract l.5 repeats 160 MBit/s consistently.",
+    "proof_steps": "arithmetic: OK",
+    "hypothesis_ledger": "No hypotheses beyond QPSK=2 bit/symbol.",
+    "cross_statement": "Consistent with abstract l.5 and with C18 (period 200 ns used there)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "norm_num: 16*5e6*2 = 1.6e8 and 1/5e6 = 2e-7.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C18",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.9,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Eq. (7) gives subcarrier $n$ the frequency $n/N$ cycles per (non-oversampled) sample; with $T$ samples per 200 ns symbol the sample rate is $18.375/200\\,\\text{ns}=91.875$ MHz, spacing $91.875/16 = 5.7421875$ MHz $\\to$ 5.74 MHz. Occupied span $N\\Delta f = 91.875$ MHz < 100 MHz channel, consistent with the mask. Script: `C18 sample rate MHz 91.875 spacing MHz 5.7421875`. Side remark: an FFT window of N=16 samples lasts 174.1 ns, leaving 25.85 ns for transitions, consistent with the 21.8 ns rectangular pulse of l.162.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C17_C18_C20_rates.py"
+   ],
+   "passes": {
+    "restate": "With T=18.375 samples per symbol period 200 ns and N=16, subcarrier spacing = (T/T_sym)/N = 5.7421875 MHz, i.e. 5.74 MHz.",
+    "attack": "Tried alternative formulas spacing = 1/T_sym (5 MHz) or B/N (6.25 MHz): neither matches, but the paper's own eq. (7) fixes spacing = f_s/N, which yields 5.742. Non-integer T only enters as a rate ratio.",
+    "proof_steps": "spacing formula from eq. (7): OK (implicit); arithmetic: OK; rounding to 5.74: OK",
+    "hypothesis_ledger": "Implicit: sample rate = T/T_sym (T = samples per block, l.54) and eq. (7) frequency n/N per sample; recorded in assumptions.md and follows from the paper's definitions.",
+    "cross_statement": "Abstract l.5 repeats 5.74 MHz; C20 uses the same formula and also matches; C29's 'about 1/N of bandwidth' consistent (5.74 vs 6.25 MHz)."
+   },
+   "alternate_readings": [
+    "spacing = 1/T_sym would give 5 MHz (does not match, but is not the paper's model)"
+   ],
+   "prover_hint": "prove",
+   "prover_note": "norm_num: (18.375/2e-7)/16 = 5742187.5 and |5742187.5 - 5.74e6| < 5e3.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C19",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.88,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "$10\\log_{10}16 = 12.041$ dB ('12.0 dB'); T-fold bound $10\\log_{10}18.375 = 12.642$ dB. All reported temporal combining gains (12.6, 12.2, 12.5, 12.1 dB) are at most 12.64 dB and exceed 12.04 dB, so 'can exceed 12 dB as T > N' is consistent with the T-fold gain of l.60/68. Script: `C19 BF 16: 12.041  T-fold 18.375: 12.642`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C19_C21_C22_dB.py"
+   ],
+   "passes": {
+    "restate": "Beamforming gain with 16 antennas = 10log10 16 = 12.0 dB; with T-fold temporal gain and T=18.375>16, temporal gains above 12 dB are possible (bound 12.64 dB).",
+    "attack": "Checked whether any reported gain exceeds the T-fold upper bound 12.64 dB: none does (12.6 closest). FFT receiver 12.2 dB > 12.04 dB requires the smooth window to span more than N samples, possible since T>N; not a contradiction.",
+    "proof_steps": "dB arithmetic: OK; 'exceeds 12 dB because T>N': OK given T-fold gain claim (C07)",
+    "hypothesis_ledger": "Relies on T-fold gain (l.60, C07) under matched filtering; used as stated.",
+    "cross_statement": "Consistent with C07 and C18 (same T). C21 reports exactly N-fold gain with a rectangular N-sample FFT window, consistent pattern."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "log bounds: 12 < 10*log10 16 < 12.05 and 10*log10 18.375 > 12.6.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C20",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.92,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "$32\\cdot2\\cdot10^6\\cdot2=1.28\\cdot10^8$; $1/(2\\,\\text{MHz})=500$ ns; spacing $(46/500\\,\\text{ns})/32 = 2.875$ MHz, reported 2.88 MHz. Consistency bonus: an FFT window of 32 samples lasts 347.83 ns, leaving 152.17 ns of transition, matching the 152 ns squared-sine pulse of l.194. Script: `C20 rate 128000000 period ns 500`, `C20 spacing MHz 2.875 ... transition ns 152.17`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C17_C18_C20_rates.py"
+   ],
+   "passes": {
+    "restate": "N=32, 2 Msym/s QPSK: 128 Mbit/s; period 500 ns; T=46 gives spacing 2.875 MHz = 2.88 MHz to two decimals.",
+    "attack": "2.875 rounds to 2.88 under half-up and half-even. Same formula as C18, consistent.",
+    "proof_steps": "all three arithmetic items: OK",
+    "hypothesis_ledger": "none beyond C18's spacing model",
+    "cross_statement": "Consistent with C18 formula and with pulse duration 152 ns."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "norm_num: 32*2e6*2=1.28e8, 1/2e6=5e-7, (46/5e-7)/32 = 2875000.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C21",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.82,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "$10\\log_{10}32 = 15.05$ dB equals the transmit-beamforming gain with 32 antennas. The FFT receiver with rectangular windowing integrates exactly N=32 samples (the sinusoidal period $L_s\\le s<ST-L_e$, l.109; see the 152 ns transition budget in the C20 check), so its gain is N-fold = 15.05 dB, not the T-fold 16.6 dB. 'exactly the same' is consistent. Script: `C21 BF 32: 15.051  T-fold 46: 16.628`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C19_C21_C22_dB.py"
+   ],
+   "passes": {
+    "restate": "Combining gain of the rectangular-windowed FFT receiver (N=32) is 15 dB = 10log10 32, identical to beamforming with 32 antennas.",
+    "attack": "Hint (T-fold gain would predict 16.6 dB): the T-fold gain is for the full matched filter; l.109 says the FFT receiver discards the transition period and keeps N samples, so the gain is N-fold. Hint refuted.",
+    "proof_steps": "15 dB = 10log10 32 (rounded): OK; 'exactly the same': OK under N-sample window",
+    "hypothesis_ledger": "Implicit: FFT window of exactly N samples (l.109 'Discarding the signal during the transition phase').",
+    "cross_statement": "Consistent with C07 (T-fold as upper bound for full matched filter) and C20."
+   },
+   "alternate_readings": [
+    "If 'combining gain' meant the T-fold full matched filter, 16.6 dB would be expected; but the sentence explicitly refers to the rectangular-windowed FFT receiver."
+   ],
+   "prover_hint": "prove",
+   "prover_note": "log bounds: 15 < 10*log10 32 < 15.1.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C22",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.9,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Channel of 100 MHz centred at 0 (Fig. 9 axis -75..75 MHz) has its edge at 50 MHz; $70/50 = 1.4$, i.e. 40% above the edge frequency. Script: `C22 70/50 = 1.4`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C19_C21_C22_dB.py"
+   ],
+   "passes": {
+    "restate": "With band edge at 50 MHz offset from the carrier, 70 MHz = 1.4 x 50 MHz, i.e. 40% above the edge.",
+    "attack": "Alternate measure: 20 MHz beyond the edge is 20% of the 100 MHz bandwidth; but '40% above the edge' naturally reads relative to the edge frequency 50 MHz. Survives the natural reading.",
+    "proof_steps": "arithmetic: OK",
+    "hypothesis_ledger": "Baseband frequency axis centred at 0 (Fig. 9 axis).",
+    "cross_statement": "No conflict."
+   },
+   "alternate_readings": [
+    "relative to edge frequency 50 MHz: 40% (true)",
+    "relative to full bandwidth 100 MHz: 20% (would be false; uncharitable)"
+   ],
+   "prover_hint": "prove",
+   "prover_note": "norm_num: 70 = 50*(1+0.4).",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C29",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.65,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Subcarrier spacing 5.74 MHz (C18) vs B/N = 100/16 = 6.25 MHz: 'about 1/N' holds for the nominal tone. Tension noted but not a checkable defect: l.162 says instantaneous frequencies 'always keep between the lowest and highest subcarrier frequency' and l.134 has edge subcarriers perform -3pi/2 shifts via large frequency excursions toward the band centre, so a VCO's instantaneous frequency swing during transitions may cover several subcarrier spacings; l.164 says individual subcarrier spectra have significantly more sidelobes than the aggregate. 'About 1/N of the bandwidth' is thus a statement about the dominant (sinusoidal-phase) tone; l.158 asserts per-antenna narrowband consistently. Informal and hedged ('about').",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C17_C18_C20_rates.py"
+   ],
+   "passes": {
+    "restate": "Each antenna's signal occupies roughly B/N of the channel bandwidth.",
+    "attack": "Attack via transition excursions: a -3pi/2 shift over ~25-40 ns means a mean deviation of roughly 19-30 MHz, i.e. several spacings, so the VCO tuning range exceeds B/N, although signal power stays concentrated near its tone. 'Bandwidth' is undefined for this signal; no concrete contradiction.",
+    "proof_steps": "no proof; informal assertion: GAP (bandwidth notion undefined)",
+    "hypothesis_ledger": "None stated.",
+    "cross_statement": "Consistent with l.158 and C18; mild tension with l.162/l.134 on instantaneous-frequency range."
+   },
+   "alternate_readings": [
+    "occupied (power) bandwidth about B/N: plausible",
+    "instantaneous-frequency tuning range about B/N: doubtful per l.162"
+   ],
+   "prover_hint": "unclear",
+   "prover_note": "Not formalizable; nominal spacing 5.74 MHz vs 100/16 MHz supports the power-bandwidth reading only.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C31",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.7,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Numbers: rectangular pulse SIR 9.7/18.3 dB (l.166), squared-sine SINR 9.7/20.9 dB (l.184); FFT receiver improves by 2.6 dB, average matched filter by 0. Calling 2.6 dB 'minor' is a judgment, not a mathematical claim. l.184 says 'SINR' although l.166 states no Gaussian noise was added: a labelling slip (SIR), not a numerical error. Combining gains 12.5/12.1 vs 12.6/12.2 dB: 'almost unaffected' correct, both below the T-fold bound 12.64 dB. Side note: the 43.5 ns squared-sine pulse is longer than the 25.85 ns transition budget outside an N=16-sample FFT window (C18 check); the smooth window may account for this; no contradiction derivable.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C17_C18_C20_rates.py",
+    "checks/C19_C21_C22_dB.py"
+   ],
+   "passes": {
+    "restate": "Squared-sine vs rectangular pulse: SI(N)R 9.7 to 9.7 dB (AMF), 18.3 to 20.9 dB (FFT): improvement 2.6 dB described as minor; combining gains almost unchanged.",
+    "attack": "Checked differences and the T-fold bound; checked SIR/SINR labelling. Nothing numerically inconsistent; 'minor' subjective.",
+    "proof_steps": "difference 2.6 dB: OK; 'almost unaffected' (0.1 dB): OK; SINR label: terminology slip (not mathematical)",
+    "hypothesis_ledger": "No noise added (l.166), so SINR = SIR here; harmless.",
+    "cross_statement": "Consistent with C19 and C18."
+   },
+   "alternate_readings": [
+    "'minor improvement' refers to the 2.6 dB FFT gain (subjective)",
+    "'SINR' read as SIR since noise-free"
+   ],
+   "prover_hint": "unclear",
+   "prover_note": "Informal numerical comparison; only the 2.6 dB difference and the 12.64 dB bound are checkable.",
+   "new_claim_suggested": null
+  }
+ ]
+}

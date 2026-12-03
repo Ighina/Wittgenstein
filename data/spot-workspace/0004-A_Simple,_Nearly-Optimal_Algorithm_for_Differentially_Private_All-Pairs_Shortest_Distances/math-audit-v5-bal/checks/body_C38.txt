@@ -1,0 +1,19 @@
+theorem proved : claim := by
+  intro n k hn hk
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hn0 : (0:ℝ) < n := by linarith
+  have hL : 0 ≤ Real.log n := Real.log_nonneg hn1
+  have hN : 1 ≤ (n:ℝ) ^ ((1:ℝ)/k) := Real.one_le_rpow hn1 (by positivity)
+  have h1 : Real.exp (-(50 / 8) * (n : ℝ) ^ ((1 : ℝ) / k) * Real.log n) ≤ Real.exp (-4 * Real.log n) := by
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg hL (sub_nonneg.mpr hN)]
+  have h2 : Real.exp (-4 * Real.log n) = 1 / (n:ℝ)^4 := by
+    have : Real.exp (4 * Real.log n) = (n:ℝ)^4 := by
+      have := Real.exp_nat_mul (Real.log n) 4
+      rw [Real.exp_log hn0] at this
+      simpa using this
+    rw [neg_mul, Real.exp_neg, this, one_div]
+  refine h1.trans (h2.le.trans ?_)
+  have h2n : (2:ℝ) ≤ n := by exact_mod_cast hn
+  apply one_div_le_one_div_of_le (by positivity)
+  nlinarith [pow_pos hn0 3]

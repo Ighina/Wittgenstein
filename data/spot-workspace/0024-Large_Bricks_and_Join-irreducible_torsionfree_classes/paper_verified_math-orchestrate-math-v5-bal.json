@@ -1,0 +1,2502 @@
+{
+  "paper_name": "paper",
+  "paper_path": "C:\\Users\\Iacopo\\Documents\\Github\\Wittgenstein\\data\\spot-workspace\\0024-Large_Bricks_and_Join-irreducible_torsionfree_classes\\paper.md",
+  "pipeline": "orchestrate-math-v5",
+  "tag": "orchestrate-math-v5-bal",
+  "lean_project": "MATH_VERIFICATION/Paper",
+  "lean_project_kept": true,
+  "audit_dir": "math-audit-v5-bal",
+  "totals": {
+    "snippets_extracted": 29,
+    "routed_to_math": 21,
+    "routed_to_lean": 8,
+    "lean_passed": 7,
+    "lean_refuted": 1,
+    "lean_failed": 0,
+    "fallbacks_run": 8,
+    "errors_detected": 2,
+    "claims_proved": 7,
+    "claims_refuted": 1,
+    "assumption_gaps": 1,
+    "not_formalizable": 0,
+    "unsettled": 1,
+    "reviewed_informally": 29,
+    "statements_frozen": 8,
+    "statement_audits_failed": 0
+  },
+  "results": [
+    {
+      "snippet_id": "paper::THEOREM::0",
+      "snippet_type": "THEOREM",
+      "location": "Introduction",
+      "content": "Theorem 1.1 ([3, Theorem 1.0.5]). There is a bijection between the set of completely join-irreducible torsionfree classes in an abelian length category A and the set of bricks of A.\r",
+      "route": "verify-math",
+      "route_rationale": "Torsion classes in abelian length categories are not in Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C01",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Duality argument; statement matches the known BCZ classification. Missing bibliography entry [3] is not a math error.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "For an abelian length category A, B -> F(B) (smallest torsionfree class containing brick B) is a bijection {isoclasses of bricks} -> {completely join-irreducible torsionfree classes}.",
+          "attack": "BCZ prove it for torsion classes; torsionfree classes of A are the torsion classes of A^op (again an abelian length category with the same bricks), and joins correspond. So the torsionfree version is a formal consequence. Degenerate A = 0: no bricks, and 0 is the empty join, so no CJI classes - consistent.",
+          "proof_steps": "No proof (cited).",
+          "hypothesis_ledger": "Only hypothesis: A abelian length category; matches BCZ's setting.",
+          "cross_statement": "Consistent with Cor 2.10's use (CJI iff f = filtcogen(B), B brick). Reference [3] is missing from the bibliography (l.187 starts at [4]) - bibliographic, not mathematical."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Cited (BCZ Thm 1.0.5); torsionfree version follows by duality tors(A^op) = torsf(A), or via F(B) = smallest torsionfree class containing B.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C01",
+        "label": "Theorem 1.1",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          13,
+          13
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "A abelian length category"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::0",
+      "snippet_type": "PROPOSITION",
+      "location": "Introduction",
+      "content": "However, in general we might have torsionfree classes which are join-irreducible, but not completely join-irreducible. Clearly, such classes can only occur when the lattice of torsionfree classes is infinite.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Pure lattice theory.",
+      "lean_result": {
+        "snippet_id": "paper::PROPOSITION::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C02.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C02 — Introduction, paper line 15.\n\nVerbatim: \"However, in general we might have torsionfree classes which are join-irreducible,\nbut not completely join-irreducible. Clearly, such classes can only occur when the lattice of\ntorsionfree classes is infinite.\"\n\nTranslation: the lattice of torsionfree classes is a complete lattice `L`. \"Join-irreducible\"\nis Definition 2.1/2.7 (l. 51): `l` is not the bottom and `l = x ⊔ y → l = x ∨ l = y`.\n\"Completely join-irreducible\" (l. 9): `l` cannot be written as the join of an arbitrary set of\nstrictly smaller elements, i.e. for every `S` with all elements `< l`, `sSup S ≠ l`.\nThe claim is the contrapositive \"finite ⇒ every join-irreducible is completely join-irreducible\".\nDeviations from the paper: the lattice is abstracted to an arbitrary finite complete lattice\nin universe `Type` (the claim is lattice-theoretic and the paper offers no other reason).\n-/\n\nnamespace PaperAudit.C02\n\n/-- Definition 2.7 (l. 51). -/\ndef JoinIrred {L : Type} [CompleteLattice L] (l : L) : Prop :=\n  l ≠ ⊥ ∧ ∀ x y : L, l = x ⊔ y → l = x ∨ l = y\n\n/-- Completely join-irreducible (l. 9). -/\ndef CompletelyJoinIrred {L : Type} [CompleteLattice L] (l : L) : Prop :=\n  ∀ S : Set L, (∀ s ∈ S, s < l) → sSup S ≠ l\n\ndef claim : Prop :=\n  ∀ (L : Type) [CompleteLattice L] [Finite L] (l : L), JoinIrred l → CompletelyJoinIrred l\n\nend PaperAudit.C02\n",
+          "compiler_feedback": "'PaperAudit.C02.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "7469f4df047aa0394fac06f505e276d8d0250024003485fa2be734d8058eea88",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C02",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every type L carrying a complete-lattice structure and a Finite instance, and every l : L: if (l != bottom and for all x y, l = x sup y implies l = x or l = y) then for every set S of L all of whose elements are strictly below l, sSup S != l.",
+            "binders": [
+              {
+                "binder": "L : Type",
+                "bin": "DECLARED",
+                "citation": "docstring: lattice of torsionfree classes abstracted to an arbitrary lattice; l. 7 (complete lattice of torsionfree classes)"
+              },
+              {
+                "binder": "[CompleteLattice L]",
+                "bin": "SOURCE",
+                "citation": "l. 7 'complete lattice structure of the set of torsion (torsionfree) classes'"
+              },
+              {
+                "binder": "[Finite L]",
+                "bin": "SOURCE",
+                "citation": "l. 15 contrapositive of 'can only occur when the lattice ... is infinite'"
+              },
+              {
+                "binder": "l : L",
+                "bin": "TYPING",
+                "citation": "l. 15"
+              },
+              {
+                "binder": "JoinIrred l (l != bot and l = x sup y -> l = x or l = y)",
+                "bin": "SOURCE",
+                "citation": "l. 15, Definition 2.7 l. 51"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 3,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "The specific lattice of torsionfree classes is replaced by an arbitrary finite complete lattice in universe Type; the paper's 'Clearly' is purely lattice-theoretic, and the general statement implies the instance (a finite lattice is order-isomorphic to one in Type)."
+            ],
+            "convention_risks": [
+              "sSup of the empty set is bottom; JoinIrred excludes l = bottom, so S = empty is handled consistently with the paper's 'not the 0' clause",
+              "CompletelyJoinIrred matches l. 9 (not an arbitrary join of strictly smaller elements)"
+            ],
+            "nonvacuity_witness": "L = Bool, l = true",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Contrapositive of l. 15 stated for any finite complete lattice, with the paper's definitions of join-irreducible (l. 51) and completely join-irreducible (l. 9). Generalisation only strengthens the statement in a way the paper's own justification licenses.",
+            "reviewer": "subagent",
+            "statement_sha256": "7469f4df047aa0394fac06f505e276d8d0250024003485fa2be734d8058eea88"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C02",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C02_finite_lattice_ji_cji.py`: `lattices tested (labelled, natural): 51 violations: 0`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C02_finite_lattice_ji_cji.py"
+        ],
+        "passes": {
+          "restate": "In a finite lattice L, l join-irreducible (l != 0, l = x v y => l in {x,y}) implies l != sup{x : x < l}.",
+          "attack": "Empty-join convention: sup of the empty set is 0 != l, consistent with Def 2.7 requiring l != 0. Exhaustive check over all lattices with <= 6 elements: no violation.",
+          "proof_steps": "No proof given ('Clearly'); the standard argument (finite induction on joins) is valid. OK.",
+          "hypothesis_ledger": "Finiteness used to make the join finite. The lattice of torsionfree classes is complete, so 'infinite' is the right negation.",
+          "cross_statement": "Consistent with Def 2.7 and the l.9 definition of CJI."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Finite lattice: the set below l is finite, so its join is a finite join; induction with JI (and l != bottom for the empty join) gives join < l.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C02",
+        "label": "Intro remark: JI but not CJI only in infinite lattices",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          15,
+          15
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "L finite complete lattice"
+        ],
+        "deviations": [
+          "The specific lattice of torsionfree classes is replaced by an arbitrary finite complete lattice in universe Type; the paper's 'Clearly' is purely lattice-theoretic, and the general statement implies the instance (a finite lattice is order-isomorphic to one in Type)."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.95).",
+        "checks": [
+          "checks/C02_finite_lattice_ji_cji.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::1",
+      "snippet_type": "PROPOSITION",
+      "location": "Introduction",
+      "content": "In fact, as a consequence of [11], we always have at least one such torsionfree class in the lattice of torsionfree classes of a τ-tilting infinite algebra.\r",
+      "route": "verify-math",
+      "route_rationale": "τ-tilting theory absent from Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C03",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.6,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Gap only: the consequence of [11] is asserted without argument; nothing exhibitable as false.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "Every tau-tilting infinite finite-dimensional algebra has a torsionfree class in Lambda-mod that is JI but not CJI.",
+          "attack": "Sanity: Kronecker algebra, f = add(preprojectives) is the union of the strictly increasing chain add(P_1..P_n), hence not CJI; simp(f) is plausibly a chain of infinite height, so JI by Prop 2.9 - consistent with Cor 2.11. No counterexample found. tau-tilting finite algebras have a finite tors lattice, so by C02 the hypothesis is necessary.",
+          "proof_steps": "No proof; 'as a consequence of [11]' - derivation not spelled out. GAP, plausibly fillable.",
+          "hypothesis_ledger": "tau-tilting infinite used to get infinite chains; necessary by C02.",
+          "cross_statement": "Implicitly uses Cor 2.11 (C16)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Not formalisable; rests on Sentieri [11] (tau-tilting infinite => infinite chain of bricks) combined with Cor 2.11 (directed simp(f) of infinite height).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.6,
+      "audit": {
+        "claim_id": "C03",
+        "label": "Existence of JI non-CJI torsionfree classes for τ-tilting infinite algebras",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          17,
+          17
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "Λ τ-tilting infinite"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::2",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "**Remark 2.2.** We can see every monobrick as a poset with the following order relation Bi ≺ Bj if there exists a monomorphism f: Bi → Bj. This relation is clearly reflexive and transitive. Antisymmetry is a consequence of the definition of brick.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Brick rendered as: nontrivial module whose every nonzero endomorphism is bijective (equivalent to End being a division ring).",
+      "lean_result": {
+        "snippet_id": "paper::PROPOSITION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C04.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C04 — Remark 2.2, §2, paper line 31.\n\nVerbatim: \"We can see every monobrick as a poset with the following order relation Bi ≺ Bj if\nthere exists a monomorphism f: Bi → Bj. This relation is clearly reflexive and transitive.\nAntisymmetry is a consequence of the definition of brick.\"\n\nTranslation: a brick (l. 11, \"objects whose endomorphism ring is a skew-field\") over a ring `R`\nis a nonzero `R`-module `M` all of whose nonzero endomorphisms are bijective (equivalently\n`Module.End R M` is a division ring). Antisymmetry of ≺ on isomorphism classes: if there are\nmonomorphisms (injective linear maps) `f : B₁ → B₂` and `g : B₂ → B₁` between bricks, then\n`B₁ ≅ B₂`; we state the stronger-looking but equivalent-in-proof form \"f itself is bijective\".\nDeviations from the paper: modules over an arbitrary ring `R` in `Type` (the paper's Λ is a\nfinite-dimensional algebra; the remark claims antisymmetry follows from the brick property\nalone, without finite dimension). Conclusion: `Function.Bijective f`, which implies `B₁ ≅ B₂`.\n-/\n\nnamespace PaperAudit.C04\n\n/-- A brick: nonzero module whose nonzero endomorphisms are all invertible. -/\ndef IsBrick (R M : Type) [Ring R] [AddCommGroup M] [Module R M] : Prop :=\n  Nontrivial M ∧ ∀ φ : M →ₗ[R] M, φ ≠ 0 → Function.Bijective φ\n\ndef claim : Prop :=\n  ∀ (R : Type) [Ring R] (B₁ B₂ : Type) [AddCommGroup B₁] [Module R B₁]\n    [AddCommGroup B₂] [Module R B₂],\n    IsBrick R B₁ → IsBrick R B₂ →\n    ∀ (f : B₁ →ₗ[R] B₂) (g : B₂ →ₗ[R] B₁),\n      Function.Injective f → Function.Injective g → Function.Bijective f\n\nend PaperAudit.C04\n",
+          "compiler_feedback": "'PaperAudit.C04.proved' depends on axioms: [propext, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "4a1d797293f26922abcd41fe9634c67e407ad550704559233f6b213696f749e5",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C04",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every ring R and R-modules B1, B2 (in Type): if B1 is a brick and B2 is a brick, where IsBrick R M means M is nontrivial and every nonzero R-linear endomorphism of M is bijective, then for all R-linear maps f : B1 -> B2 and g : B2 -> B1, if f and g are injective then f is bijective.",
+            "binders": [
+              {
+                "binder": "R : Type, [Ring R]",
+                "bin": "DECLARED",
+                "citation": "docstring: arbitrary ring instead of finite-dimensional algebra Lambda (l. 21); l. 31 attributes antisymmetry to the brick definition alone"
+              },
+              {
+                "binder": "B1 B2 : Type, [AddCommGroup], [Module R]",
+                "bin": "TYPING",
+                "citation": "l. 29-31 bricks are modules"
+              },
+              {
+                "binder": "IsBrick R B1, IsBrick R B2 (Nontrivial and nonzero endos bijective)",
+                "bin": "SOURCE",
+                "citation": "l. 11 brick = endomorphism ring is a skew-field; l. 31"
+              },
+              {
+                "binder": "f : B1 ->l B2, Injective f",
+                "bin": "SOURCE",
+                "citation": "l. 31 Bi < Bj via a monomorphism"
+              },
+              {
+                "binder": "g : B2 ->l B1, Injective g",
+                "bin": "SOURCE",
+                "citation": "l. 31 Bj < Bi via a monomorphism"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 3,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [
+              "monobrick condition (l. 29) not assumed; it is not needed for antisymmetry, so dropping it only strengthens the statement"
+            ],
+            "deviations": [
+              "Arbitrary ring R instead of Lambda (generalisation, licensed by l. 31 'consequence of the definition of brick').",
+              "Conclusion 'f is bijective' instead of 'B1 is isomorphic to B2' (stronger; implies antisymmetry on isoclasses). In the brick setting both follow from the same argument, so no spurious refutation risk is expected, but a refutation of the Lean form would not by itself refute the paper."
+            ],
+            "convention_risks": [
+              "Brick encoded as Nontrivial plus 'nonzero endo is bijective'; this is equivalent to End_R(M) being a division ring (bijective linear maps have linear inverses)",
+              "monomorphism in module categories = injective linear map"
+            ],
+            "nonvacuity_witness": "R = Q, B1 = B2 = Q, f = g = id",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Encodes Remark 2.2's antisymmetry claim for bricks with the paper's definition of brick; the generalisation to any ring and the strengthened conclusion are declared and imply the paper's statement.",
+            "reviewer": "subagent",
+            "statement_sha256": "4a1d797293f26922abcd41fe9634c67e407ad550704559233f6b213696f749e5"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C04",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Antisymmetry holds up to isomorphism, which is how the monobrick is defined (isoclasses).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "On isoclasses of bricks, B_i < B_j and B_j < B_i (monomorphisms f, g) imply B_i = B_j up to iso.",
+          "attack": "Tried infinite-dimensional bricks (where monos both ways do not in general give an iso): the brick argument still works since g o f in End(B_i) is nonzero hence a unit. Zero module excluded by the brick definition.",
+          "proof_steps": "Implicit argument OK: gf nonzero mono -> unit -> g epi -> g iso.",
+          "hypothesis_ledger": "Uses brick (End skew-field) and B_i != 0 only.",
+          "cross_statement": "Consistent with Def 2.1 (order on isoclasses) and l.11 brick definition."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "g o f is a nonzero (mono o mono, B_i != 0) endomorphism of a brick, hence invertible; so g is surjective and mono, hence an iso. No finite-dimensionality needed.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C04",
+        "label": "Remark 2.2 (antisymmetry of ≺)",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          31,
+          31
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "Bi, Bj bricks"
+        ],
+        "deviations": [
+          "Arbitrary ring R instead of Lambda (generalisation, licensed by l. 31 'consequence of the definition of brick').",
+          "Conclusion 'f is bijective' instead of 'B1 is isomorphic to B2' (stronger; implies antisymmetry on isoclasses). In the brick setting both follow from the same argument, so no spurious refutation risk is expected, but a refutation of the Lean form would not by itself refute the paper."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.95).",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::3",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "- Every semibrick is a monobrick, the corresponding poset is just a discrete set.\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level; semibrick undefined in text.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C05",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C07_kronecker_semibrick.py`: Hom-dimension matrix is the identity for lambda in {0,1,2,1/3,-5,sqrt 2}.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C07_kronecker_semibrick.py"
+        ],
+        "passes": {
+          "restate": "A semibrick (pairwise non-isomorphic bricks with Hom(B_i,B_j) = 0 for i != j) is a monobrick whose poset is an antichain.",
+          "attack": "Checked on Kronecker regular simples R_lambda: Hom(R_a,R_b) = 0 for a != b, End = k. 'Semibrick' undefined in the text but the standard definition makes the claim immediate.",
+          "proof_steps": "Immediate; OK.",
+          "hypothesis_ledger": "No hypotheses.",
+          "cross_statement": "Consistent with C04."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Semibrick = pairwise Hom-orthogonal bricks; maps between distinct members are 0, nonzero endomorphisms are isos; the order relates B only to itself.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C05",
+        "label": "Examples 2.4 (i): semibricks are monobricks",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          36,
+          36
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": [
+          "checks/C07_kronecker_semibrick.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::4",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "- The collection of f-simple modules for a torsionfree class f in Λ-mod is a monobrick and the maximal elements of the corresponding poset are the minimal coextending modules for f [7, Remark 4.6].\r",
+      "route": "verify-math",
+      "route_rationale": "Torsion pairs not in Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C06",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.75,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Part 1 proved; part 2 terminology-dependent (see alternate_readings).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "simp(f) is a monobrick (f-simples are bricks and nonzero maps between them are mono); its maximal elements are the minimal coextending modules for f [7, Remark 4.6].",
+          "attack": "First part verified by the argument above (needs finite length only for the brick property). Second part is cited; it depends on the convention for 'minimal coextending module for f': if it means BCZ's dual of minimal extending modules giving UPPER covers f < filt(f u M) (Hom(M,f) = 0, so M not in f), maximal f-simples could not be such modules; if it means the bricks labelling LOWER covers of f (equivalently minimal extending modules of t, which lie in f with all proper quotients in t), the statement is the standard one. Cannot settle without the definition from [7]; not reported.",
+          "proof_steps": "Part 1 OK (implicit). Part 2 cited, not checked.",
+          "hypothesis_ledger": "Finite length used for the brick property.",
+          "cross_statement": "C07 reuses 'minimal coextending modules' consistently."
+        },
+        "alternate_readings": [
+          "'minimal coextending module for f' = brick labelling an upper cover of f (not in f): the maximal-elements part would then be false as stated.",
+          "= brick labelling a lower cover of f (a minimal extending module for t, lies in f): then it is correct; this is the charitable and likely intended reading of [7, Remark 4.6]."
+        ],
+        "prover_hint": "prove",
+        "prover_note": "Nonzero phi: B -> B' between f-simples: Im phi in f (submodule of B'); if ker phi != 0 then Im phi = B/ker phi is a proper quotient, in t and f, so 0 - contradiction; nonzero endomorphisms injective hence bijective (finite dim), so bricks.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.75,
+      "audit": {
+        "claim_id": "C06",
+        "label": "Examples 2.4 (ii): f-simples form a monobrick",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          37,
+          37
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::5",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "Notice that the poset corresponding to any monobrick in Λ-mod has at most countable height (only countably many dimensions of finite-dimensional modules) but it might have uncountable width (consider the case of some torsionfree class with uncountably many minimal coextending modules).\r",
+      "route": "verify-math",
+      "route_rationale": "Example for uncountable width not given.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C07",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C07_kronecker_semibrick.py`: Hom(R_a,R_b) = 0 for a != b, End = k; over uncountable k this gives an uncountable antichain.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C07_kronecker_semibrick.py"
+        ],
+        "passes": {
+          "restate": "Every chain in the poset of a monobrick of finite-dimensional bricks is countable (order type <= omega); some monobrick can have an uncountable antichain.",
+          "attack": "Height: strict order implies strict dim increase (an equal-dimension mono is an iso), so a chain injects into N. Width: needs k uncountable; Kronecker regular simples are pairwise Hom-orthogonal (script). Over countable k everything is countable, but the claim is only 'might'.",
+          "proof_steps": "Parenthetical justification OK.",
+          "hypothesis_ledger": "Finite dimensionality of members (standing: monobrick in Lambda-mod).",
+          "cross_statement": "Consistent with C04 and with Cor 2.10's finite-height usage."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "A proper mono between finite-dim modules strictly increases dimension, so dim embeds any chain into N; width: Kronecker over an uncountable field has the regular simples R_lambda as an uncountable semibrick.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C07",
+        "label": "Height/width of monobrick posets",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          39,
+          39
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04"
+        ],
+        "assumptions": [
+          "modules finite-dimensional"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": [
+          "checks/C07_kronecker_semibrick.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::1",
+      "snippet_type": "THEOREM",
+      "location": "§2 Monobricks",
+      "content": "**Theorem 2.5** ([7, Theorem 2.11]). *Let f be a torsionfree class in Λ-mod and simp(f) be the collection of f-simple modules. Then f = filt(simp(f)).*\r",
+      "route": "verify-math",
+      "route_rationale": "Torsion theory absent from Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C08",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Independent proof by minimal-length torsionfree quotient.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "For a torsionfree class f in Lambda-mod, f = filt(simp(f)).",
+          "attack": "Boundary f = 0: simp(f) empty, filt(empty) = {0}: holds. Independent proof sketch confirms the cited theorem (Enomoto Thm 2.11) in the finite-length setting.",
+          "proof_steps": "Cited; independent proof sketch OK.",
+          "hypothesis_ledger": "Finite length of Lambda-mod used.",
+          "cross_statement": "Used consistently in Cor 2.6, Prop 2.9 and Prop 3.9 (f-simples in Lambda-mod)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Induction on length: for 0 != M in f take a nonzero quotient M -> Q in f of minimal length; Q is f-simple (the torsionfree part of any proper quotient is a smaller quotient in f, hence 0), and the kernel is in f and shorter.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C08",
+        "label": "Theorem 2.5",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          41,
+          41
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::COROLLARY::0",
+      "snippet_type": "COROLLARY",
+      "location": "§2 Monobricks",
+      "content": "**Corollary 2.6.** *Let f be a torsionfree class. Assume there exist torsionfree classes v, w with f = v ∨ w. Then simp(f) ⊆ simp(v) ∪ simp(w).*\r",
+      "route": "verify-math",
+      "route_rationale": "Module categories / torsion pairs.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C09",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Hint 'direction of torsion-class inclusion' refuted: v ⊆ f gives t_v ⊇ t_f, which is what is needed. The 'cogen' phrasing is loose but the top-factor argument yields B ∈ v∪w directly.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "Torsionfree classes v,w ⊆ f with f = v∨w (= filt(v∪w) in Λ-mod). Every f-simple B lies in v or w and is then v-simple (resp. w-simple).",
+          "attack": "Tried B with a nontrivial filtration by objects of v∪w. The top factor B/B_{n-1} is a quotient of B in v∪w ⊆ f; if B_{n-1} ≠ 0 it is a proper quotient, hence in t_f ∩ f = 0, so the filtration collapses to length 1. No counterexample.",
+          "proof_steps": "join = filtcogen(v∪w): OK (filt of a submodule-closed class is submodule-closed); 'f-simples are not filtered by other torsionfree modules': GAP, filled by the top-factor argument; B ∈ v or w: OK; v-simple: OK, v ⊆ f ⇒ t_v = ⊥v ⊇ ⊥f = t_f (direction correct).",
+          "hypothesis_ledger": "Submodule-closure of v,w used; f = v∨w used to place B in the join and for v,w ⊆ f.",
+          "cross_statement": "Consistent with Theorem 2.5 (C08) and its use in Prop. 2.9."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Top-factor argument: an f-simple B in filt(v∪w) has last filtration factor a quotient of B lying in f, so it must be B itself; then t_f ⊆ t_v because v ⊆ f.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C09",
+        "label": "Corollary 2.6",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          45,
+          45
+        ],
+        "proof_lines": [
+          47,
+          47
+        ],
+        "depends_on": [
+          "C08"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::6",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "Proposition 2.9. Let f be a torsionfree class. Then f is join irreducible if and only if the monobrick of f-simple objects is directed.\r",
+      "route": "verify-math",
+      "route_rationale": "Torsionfree class lattice not in Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C10",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.88,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Hints 'v, w not proper' and 'empty case' refuted: properness shown via B2 ∉ v and B1 ∉ w; empty case treated explicitly.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "If f is join-irreducible then (simp(f), ≺) is directed (nonempty, every finite subset bounded).",
+          "attack": "Empty case: simp(f) = ∅ ⇒ f = filt(∅) = 0, not JI by Def. 2.7. Nonempty, non-directed: C11 gives B1,B2 with B1↑ ∩ B2↑ = ∅. Checked v,w ⊆ f, f = v∨w (f = filt(simp f), simp f ⊆ v∪w), v ≠ f, w ≠ f.",
+          "proof_steps": "empty case OK; pair B1,B2 OK (C11); v,w torsionfree OK; f = v∨w OK via Thm 2.5; v ≠ f OK (C12: B2 ∈ filtcogen(B1↑) ⇒ B2 ∈ cogen(B1↑) by top-factor argument ⇒ nonzero component B2 → B' ∈ B1↑, mono by Ex. 2.4 ⇒ B' ∈ B1↑ ∩ B2↑); w ≠ f OK (B1 → C_i mono puts C_i in B1↑).",
+          "hypothesis_ledger": "Uses Theorem 2.5, monobrick property of simp(f) (Ex. 2.4 / [7]) and f-simplicity; nothing unstated.",
+          "cross_statement": "Consistent with C11, C12, C08."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Contrapositive: B1,B2 with no common upper bound (C11); v = filtcogen(B1↑), w = filtcogen(simp f \\ B1↑); a nonzero component of an embedding into a finite sum is mono by the monobrick property.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C10",
+        "label": "Proposition 2.9 (⇒)",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          55,
+          55
+        ],
+        "proof_lines": [
+          57,
+          65
+        ],
+        "depends_on": [
+          "C08",
+          "C11",
+          "C12"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::0",
+      "snippet_type": "PROOF_STEP",
+      "location": "§2 Monobricks",
+      "content": "Then we can find f-simples B₁, B₂ such that B₁↑ := {B ∈ simp(f) | B₁ ≺ B} and B₂↑ are disjoint.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Pure order theory.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C11.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C11 — proof of Proposition 2.9 (⇒), §2, paper lines 57–59.\n\nVerbatim: \"assume that the monobrick is not directed. If the monobrick is empty, then f = 0 thus\nit is not join irreducible. So assume it is non-empty. Then we can find f-simples B₁, B₂ such\nthat B₁↑ := {B ∈ simp(f) | B₁ ≺ B} and B₂↑ are disjoint.\"\n\nTranslation: simp(f) with ≺ is a partial order `P` (Remark 2.2). Directed (Definition 2.8,\nl. 53): `P` nonempty and every finite subset has an upper bound. \"B₁↑ and B₂↑ are disjoint\"\nis: no `c` with `B₁ ≤ c` and `B₂ ≤ c`.\nDeviations from the paper: none (the nonemptiness hypothesis is the paper's \"So assume it is\nnon-empty\", l. 57). The poset is abstracted to an arbitrary partial order in `Type`.\n-/\n\nnamespace PaperAudit.C11\n\n/-- Definition 2.8 (l. 53). -/\ndef IsDirectedPoset (P : Type) [PartialOrder P] : Prop :=\n  Nonempty P ∧ ∀ s : Finset P, ∃ u : P, ∀ x ∈ s, x ≤ u\n\ndef claim : Prop :=\n  ∀ (P : Type) [PartialOrder P], Nonempty P → ¬ IsDirectedPoset P →\n    ∃ b₁ b₂ : P, ¬ ∃ c : P, b₁ ≤ c ∧ b₂ ≤ c\n\nend PaperAudit.C11\n",
+          "compiler_feedback": "C11.lean:44:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\n'PaperAudit.C11.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "eb76bb63228cf35a55923942aff4186312c8db40bf10717935c01f99b29a29e2",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C11",
+            "verdict": "FAITHFUL",
+            "scope": "SUB_STEP",
+            "back_translation": "For every partial order P (in Type): if P is nonempty and P is not directed, where directed means (P nonempty and every finite subset s of P has some u with x <= u for all x in s), then there exist b1, b2 in P such that there is no c with b1 <= c and b2 <= c.",
+            "binders": [
+              {
+                "binder": "P : Type, [PartialOrder P]",
+                "bin": "TYPING",
+                "citation": "l. 31 monobrick is a poset (Remark 2.2); l. 59 simp(f)"
+              },
+              {
+                "binder": "Nonempty P",
+                "bin": "SOURCE",
+                "citation": "l. 57 'So assume it is non-empty'"
+              },
+              {
+                "binder": "not IsDirectedPoset P",
+                "bin": "SOURCE",
+                "citation": "l. 57 'assume the monobrick is not directed'; Definition 2.8 l. 53"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "B1-up and B2-up disjoint (up-sets taken in simp(f) with reflexive order) is exactly 'no common upper bound'; encoded correctly",
+              "empty Finset has an upper bound iff P nonempty, consistent with Definition 2.8"
+            ],
+            "nonvacuity_witness": "P = a two-element antichain",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "PROOF_STEP record; the Lean statement is exactly the step of l. 57-59 stated for an arbitrary poset, which implies the instance simp(f).",
+            "reviewer": "subagent",
+            "statement_sha256": "eb76bb63228cf35a55923942aff4186312c8db40bf10717935c01f99b29a29e2"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C11",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.97,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C11_C15_posets.py`: `posets 242 C11 failures 0 C15 failures 0`. Hint 'pairwise vs finite directedness' refuted.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ],
+        "passes": {
+          "restate": "Nonempty poset P not directed ⇒ ∃ b1,b2 ∈ P with no common upper bound.",
+          "attack": "Exhaustive check of all 242 labelled posets on ≤ 4 points: nonempty + pairwise-bounded ⇒ directed. 0 failures.",
+          "proof_steps": "Single step, OK by finite induction.",
+          "hypothesis_ledger": "Nonemptiness used for S = ∅.",
+          "cross_statement": "Matches Def. 2.8."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Induction on |S|: an upper bound of {u, x}, with u bounding the rest, bounds S; nonemptiness covers S = ∅.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C11",
+        "label": "Prop. 2.9 proof step: non-directed gives two elements with disjoint up-sets",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          59,
+          59
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "P nonempty (l. 57)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.97).",
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::1",
+      "snippet_type": "PROOF_STEP",
+      "location": "§2 Monobricks",
+      "content": "Moreover v ≠ f. In fact f contains B₂. If B₂ ∈ v i.e. if B₂ is in filtcogen(B₁↑) using f-simplicity we would have B₂ is in cogen(B₁↑) but this would contradict our hypothesis on the disjointness of B₁↑ and B₂↑.\r\n\r\nIn a similar way, w ≠ f as it does not contain B₁: C does not contain, by definition, any module B such that B₁ embeds in B, so using f-simplicity we can conclude that B₁ ∉ filtcogen(C). This shows that f is not join-irreducible.\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C12",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Hint 'nonzero component of a map into a finite direct sum' refuted.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "With B1↑ ∩ B2↑ = ∅: B2 ∉ filtcogen(B1↑) and B1 ∉ filtcogen(simp(f) \\ B1↑).",
+          "attack": "Injective map from B2 ≠ 0 into a finite sum has a nonzero component. Reduction filt → cogen: the top filtration factor is a quotient of B in cogen(...) ⊆ f, hence equals B.",
+          "proof_steps": "filt → cogen via f-simplicity OK (cogen(B1↑) ⊆ f); nonzero component OK; mono by monobrick OK; contradiction OK.",
+          "hypothesis_ledger": "Uses monobrick property of simp(f) and B ≠ 0.",
+          "cross_statement": "Consistent with C10."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "B2 ↪ ⊕B'_i with B'_i ∈ B1↑: some component nonzero hence mono, giving a common upper bound; B1 ↪ ⊕C_i: a mono B1 → C_i puts C_i ∈ B1↑.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C12",
+        "label": "Prop. 2.9 proof step: v ≠ f and w ≠ f",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          63,
+          65
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C11"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::7",
+      "snippet_type": "PROPOSITION",
+      "location": "§2 Monobricks",
+      "content": "Proposition 2.9. Let f be a torsionfree class. Then f is join irreducible if and only if the monobrick of f-simple objects is directed.\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C13",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Hints 'existence of B_v' and 'f ≠ 0 part' are fillable gaps, not defects.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "If (simp(f), ≺) is directed then f ≠ 0 and f = v∨w ⇒ f = v or f = w.",
+          "attack": "f ≠ 0: directed ⇒ nonempty ⇒ an f-simple B ≠ 0 in f. Existence of B_v: if every f-simple were in w then f = filt(simp f) ⊆ w (Thm 2.5), contradicting w ⊊ f. Both branches B_vw ∈ v / ∈ w checked.",
+          "proof_steps": "C09 OK; existence of B_v, B_w GAP (uses Thm 2.5 silently), filled; B_vw OK by directedness; contradiction by closure under submodules OK.",
+          "hypothesis_ledger": "Nonemptiness from directedness gives f ≠ 0 (not mentioned, immediate).",
+          "cross_statement": "Consistent with C08, C09."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "w ⊊ f = filt(simp f) gives an f-simple B_v ∉ w, and B_v ∈ v by C09; likewise B_w; a common upper bound lies in v or w and submodule-closure contradicts.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C13",
+        "label": "Proposition 2.9 (⇐)",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          55,
+          55
+        ],
+        "proof_lines": [
+          67,
+          71
+        ],
+        "depends_on": [
+          "C09",
+          "C08"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::COROLLARY::1",
+      "snippet_type": "COROLLARY",
+      "location": "§2 Monobricks",
+      "content": "Corollary 2.10 ([3], [6]). Let f be a torsionfree class in Λ-mod. Then f is completely join irreducible if and only if the monobrick of f-simple modules is directed and has finite height (i.e. it has a maximum).\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level; the order-theoretic core is C15.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C14",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Hint 'B f-simple' confirmed true; hint 'finite height vs maximum': the 'i.e.' is an equivalence only together with directedness, which is how it is stated. No defect.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "f ⊆ Λ-mod torsionfree: f CJI ⇔ simp(f) directed and of finite height ('i.e.' has a maximum).",
+          "attack": "Checked the 'standard computation': for U ≠ 0 and g: B/U → X ≠ 0, X filtered by submodules of B, the least filtration step containing im g gives a nonzero composite B → B/U → X_i/X_{i-1} ↪ B with kernel ⊇ U, contradicting brick. Top element: an f-simple B' ∈ filtcogen(B) lies in cogen(B), a nonzero component is mono, so B' ≺ B. Finite height: chains below B bounded by dim B. Reverse: finite height + directed ⇒ greatest element (C15).",
+          "proof_steps": "CJI ⇔ filtcogen(B) OK as cited (Thm 1.1 dualised to torsionfree classes of a length category); B f-simple GAP ('standard computation'), filled; equivalence via top element OK.",
+          "hypothesis_ledger": "Finite dimensionality (standing assumption on Λ-mod) used for the finite-height bound.",
+          "cross_statement": "Consistent with C15 and C16."
+        },
+        "alternate_readings": [
+          "finite height = bounded chain length: holds",
+          "finite height = every chain finite: still holds (Zorn gives a maximal element, directedness makes it greatest; with a top B chains are bounded by dim B)"
+        ],
+        "prover_hint": "prove",
+        "prover_note": "CJI ⇔ f = filtcogen(B) for a brick B (dual of [3]); B is f-simple (nonzero map B/U → X ∈ filtcogen(B) gives a nonzero non-invertible endomorphism of B); B is the top of simp(f); conversely a top B gives simp(f) ⊆ cogen(B).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C14",
+        "label": "Corollary 2.10",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          75,
+          75
+        ],
+        "proof_lines": [
+          77,
+          77
+        ],
+        "depends_on": [
+          "C01",
+          "C15"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::2",
+      "snippet_type": "PROOF_STEP",
+      "location": "§2 Monobricks",
+      "content": "Proof. Being completely join irreducible is equivalent to the existence of a (finitely-generated) brick B such that f = filtcogen(B), moreover a standard computation shows that the brick B is f-simple. Using this characterisation, it is immediate to see that the equivalence holds as the monobrick being directed and of finite height means that there exists a top element. □\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Dimension modelled as a strictly monotone ℕ-valued function.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C15.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C15 — order-theoretic core of Corollary 2.10, §2, paper lines 75 and 77.\n\nVerbatim (l. 75): \"the monobrick of f-simple modules is directed and has finite height (i.e. it\nhas a maximum).\" (l. 77): \"the monobrick being directed and of finite height means that there\nexists a top element.\"\n\nTranslation: the poset `P` of f-simples (Remark 2.2), whose elements are finite-dimensional\nmodules; a proper monomorphism strictly increases dimension, modelled by a strictly monotone\n`d : P → ℕ` (notation.md, l. 39). Directed: Definition 2.8 (l. 53). Finite height: there is a\nuniform bound `n` on the size of chains (every chain is finite with at most `n` elements).\n\"Has a maximum\": a greatest element. The claim is the paper's \"i.e.\" equivalence.\nDeviations from the paper: the dimension function `d` is the implicit finite-dimensionality\nof Λ-mod (l. 21, l. 39); without it the \"⇐\" direction is false for abstract posets.\n-/\n\nnamespace PaperAudit.C15\n\n/-- Definition 2.8 (l. 53). -/\ndef IsDirectedPoset (P : Type) [PartialOrder P] : Prop :=\n  Nonempty P ∧ ∀ s : Finset P, ∃ u : P, ∀ x ∈ s, x ≤ u\n\n/-- Finite height: chains have uniformly bounded finite size. -/\ndef FiniteHeight (P : Type) [PartialOrder P] : Prop :=\n  ∃ n : ℕ, ∀ s : Set P, IsChain (· ≤ ·) s → s.Finite ∧ s.ncard ≤ n\n\ndef claim : Prop :=\n  ∀ (P : Type) [PartialOrder P] (d : P → ℕ), StrictMono d →\n    ((IsDirectedPoset P ∧ FiniteHeight P) ↔ ∃ t : P, IsGreatest Set.univ t)\n\nend PaperAudit.C15\n",
+          "compiler_feedback": "C15.lean:55:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```\n'PaperAudit.C15.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "6d072bcdfe1e822cab08866a164dd2991dc292df486d3ea2913822a9fbc58aeb",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C15",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For every partial order P and every strictly monotone d : P -> Nat: (P is directed [nonempty and every finite subset has an upper bound] and P has finite height [exists n such that every chain s of P is finite with ncard s <= n]) iff there exists t in P with x <= t for all x in P.",
+            "binders": [
+              {
+                "binder": "P : Type, [PartialOrder P]",
+                "bin": "TYPING",
+                "citation": "l. 31, l. 75 monobrick of f-simples as poset"
+              },
+              {
+                "binder": "d : P -> Nat, StrictMono d",
+                "bin": "DECLARED",
+                "citation": "docstring; l. 21 (Lambda-mod finite-dimensional), l. 39 (finite dimensions), assumptions.md implicit assumption: proper monomorphisms strictly increase dimension"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 0,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Dimension function d made explicit as a strictly monotone map to Nat; this is a true property of the poset of f-simples in Lambda-mod (a non-iso mono between finite-dimensional modules strictly raises dimension) and is what the paper uses implicitly.",
+              "Finite height read as a uniform finite bound on chain sizes (standard meaning); with d present, the alternative reading 'every chain finite' yields the same equivalence."
+            ],
+            "convention_risks": [
+              "Set.ncard of an infinite set is 0, but s.Finite is required alongside, so no junk",
+              "IsGreatest Set.univ t is 'top element'"
+            ],
+            "nonvacuity_witness": "P = Unit, d = fun _ => 0",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "PROOF_STEP record (l. 77 'directed and of finite height means that there exists a top element', with l. 75 'i.e.'); the iff is stated for the abstracted poset with the dimension function the paper relies on.",
+            "reviewer": "subagent",
+            "statement_sha256": "6d072bcdfe1e822cab08866a164dd2991dc292df486d3ea2913822a9fbc58aeb"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C15",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C11_C15_posets.py`: `C15 failures 0`. Hint 'converse needs the dimension bound' confirmed as needed, and the claim includes it.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ],
+        "passes": {
+          "restate": "P poset with strictly monotone d: P → ℕ. (P directed ∧ chains bounded) ⇔ P has a greatest element.",
+          "attack": "Exhaustive check on all posets with ≤ 4 points: directed ⇔ greatest element, 0 failures. Infinite case argued by hand.",
+          "proof_steps": "Both directions OK.",
+          "hypothesis_ledger": "d needed only for ⇐; ⇒ needs only bounded chains.",
+          "cross_statement": "Consistent with C14/C16."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "⇒: bounded chains give a maximal element, directedness makes it greatest; ⇐: greatest g gives directedness and chain length ≤ d(g)+1.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C15",
+        "label": "Cor. 2.10 order core: directed + finite height iff maximum",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          77,
+          77
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "implicit: dimension strictly increases along ≺ (finite-dimensional modules)"
+        ],
+        "deviations": [
+          "Dimension function d made explicit as a strictly monotone map to Nat; this is a true property of the poset of f-simples in Lambda-mod (a non-iso mono between finite-dimensional modules strictly raises dimension) and is what the paper uses implicitly.",
+          "Finite height read as a uniform finite bound on chain sizes (standard meaning); with d present, the alternative reading 'every chain finite' yields the same equivalence."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.95).",
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::0",
+      "snippet_type": "DERIVATION",
+      "location": "§2 Monobricks",
+      "content": "Corollary 2.11. Let f be a torsionfree class. Then f is join irreducible, but not completely join irreducible if and only if the monobrick of f-simple modules is directed and has infinite height.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Formalised as the propositional derivation from 2.9 and 2.10.",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C16.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C16 — Corollary 2.11 as a DERIVATION (inference step \"by exclusion\"), §2, paper lines 79–81.\n\nVerbatim: \"So by exclusion we have: Corollary 2.11. Let f be a torsionfree class. Then f is\njoin irreducible, but not completely join irreducible if and only if the monobrick of f-simple\nmodules is directed and has infinite height.\"\n\nTranslation: this is a DERIVATION from Proposition 2.9 (`JI ↔ D`, l. 55) and Corollary 2.10\n(`CJI ↔ D ∧ FH`, l. 75), \"by exclusion\". `JI`, `CJI`, `D`, `FH` are the propositions\n\"f join-irreducible\", \"f completely join-irreducible\", \"simp(f) directed\", \"simp(f) has finite\nheight\"; \"infinite height\" is `¬ FH`. The two earlier results are the hypotheses because the\nclaim itself is the implication.\nDeviations from the paper: none.\n-/\n\nnamespace PaperAudit.C16\n\ndef claim : Prop :=\n  ∀ (JI CJI D FH : Prop), (JI ↔ D) → (CJI ↔ D ∧ FH) → ((JI ∧ ¬ CJI) ↔ (D ∧ ¬ FH))\n\nend PaperAudit.C16\n",
+          "compiler_feedback": "'PaperAudit.C16.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "dcb2f684a50918a614463d8974c96ac8d29b01ce8c248df3c491b2dd75e225b7",
+          "statement_version": 2,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C16",
+            "verdict": "FAITHFUL",
+            "scope": "SUB_STEP",
+            "back_translation": "For all propositions JI, CJI, D, FH: if JI is equivalent to D, and CJI is equivalent to (D and FH), then (JI and not CJI) is equivalent to (D and not FH). No supporting definitions; pure propositional statement.",
+            "binders": [
+              {
+                "binder": "JI CJI D FH : Prop",
+                "bin": "TYPING",
+                "citation": "ll. 55, 73, 79, 81: 'f join irreducible', 'f completely join irreducible', 'simp(f) directed', 'simp(f) has finite height', for one fixed torsionfree class f; quantifying over all Props is a generalisation, so it cannot make the step easier"
+              },
+              {
+                "binder": "(JI ↔ D)",
+                "bin": "SOURCE",
+                "citation": "l. 55, Proposition 2.9; invoked as a premise of the step at l. 79 'So by exclusion'"
+              },
+              {
+                "binder": "(CJI ↔ D ∧ FH)",
+                "bin": "SOURCE",
+                "citation": "l. 73, Corollary 2.10; invoked as a premise of the step at l. 79"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "'infinite height' (l. 81) is encoded as ¬FH, where FH is 'finite height' from Cor. 2.10 (l. 73). This is the reading that 'by exclusion' (l. 79) requires. Under directedness, Cor. 2.10 glosses finite height as 'has a maximum'.",
+              "'Let f be a torsionfree class' is absorbed because the statement is universally quantified over the four propositions, so it covers every f."
+            ],
+            "nonvacuity_witness": "JI = CJI = D = True, FH = False: the hypotheses hold and both sides of the conclusion are True. The hypotheses are jointly satisfiable, and the conclusion follows from them by propositional logic, not from the encoding.",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "The claim record is the DERIVATION step at l. 79 ('So by exclusion') from Prop. 2.9 and Cor. 2.10 to Cor. 2.11. The Lean statement is exactly that propositional inference: both earlier results are premises, and the conclusion (JI ∧ ¬CJI) ↔ (D ∧ ¬FH) matches Cor. 2.11 at l. 81. SUB_STEP is the allowed scope for a DERIVATION record, and nothing is added or dropped.",
+            "reviewer": "subagent",
+            "statement_sha256": "dcb2f684a50918a614463d8974c96ac8d29b01ce8c248df3c491b2dd75e225b7"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C16",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C11_C15_posets.py`: `C16 tautology True`.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ],
+        "passes": {
+          "restate": "Given Prop. 2.9 and Cor. 2.10: f JI but not CJI ⇔ simp(f) directed and of infinite height (= not finite height).",
+          "attack": "Truth-table check: tautology. 'Infinite height' is the negation of 2.10's 'finite height'.",
+          "proof_steps": "Single propositional step, OK.",
+          "hypothesis_ledger": "No hypotheses beyond C10/C13/C14.",
+          "cross_statement": "Consistent provided 'finite height' has one meaning in 2.10 and 2.11; it does."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Propositional: JI ⇔ D and CJI ⇔ D ∧ FH give (JI ∧ ¬CJI) ⇔ (D ∧ ¬FH).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C16",
+        "label": "Corollary 2.11 — derivation by exclusion from Prop. 2.9 and Cor. 2.10",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          81,
+          81
+        ],
+        "proof_lines": [
+          79,
+          79
+        ],
+        "depends_on": [
+          "C10",
+          "C13",
+          "C14"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.95).",
+        "checks": [
+          "checks/C11_C15_posets.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::2",
+      "snippet_type": "THEOREM",
+      "location": "§3 Large bricks",
+      "content": "Theorem 3.1. When R is a left noetherian ring, there is a bijection\r\n\r\ntors(R) ↔ Cosilt(R).\r\n\r\nIt associates to a torsion pair (t, f) in R - mod the limit closure (T, F) := (lim→ t, lim→ f), which coincides with the torsion pair (Gen t, t⊥0) generated by t. The inverse of this map sends a cosilting torsion pair (T, F) to its restriction (T ∩ R - mod, F ∩ R - mod).\r",
+      "route": "verify-math",
+      "route_rationale": "Cosilting theory absent.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C17",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Theorem 3.1 (no citation, no proof). Checked against standard facts for left noetherian $R$: (a) $\\varinjlim t=\\mathrm{Gen}\\,t$ since every module in $\\mathrm{Gen}\\,t$ is the union of its f.g. submodules, each a quotient of a finite sum of $t$-modules, hence in $t$; (b) $\\varinjlim f=t^{\\perp_0}$ since $\\mathrm{Hom}(X,-)$ for f.p. $X$ commutes with direct limits, and a module with $\\mathrm{Hom}(t,M)=0$ has all f.g. submodules in $f$; (c) $t^{\\perp_0}$ is closed under products, direct limits and submodules, hence a definable torsionfree class, hence cosilting (Breaz-Pop / Zhang-Wei); (d) the restriction of a cosilting pair is a torsion pair in $R$-mod since torsion parts of f.g. modules are f.g. ($R$ noetherian), and a definable torsionfree class $\\mathcal F$ equals $\\varinjlim(\\mathcal F\\cap R\\text{-mod})$, giving bijectivity. The only defect is the missing citation, which is not a mathematical error.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "R left noetherian: (t,f) -> (lim t, lim f) = (Gen t, t^{perp0}) is a bijection tors(R-mod) -> Cosilt(R), inverse = restriction.",
+          "attack": "Is lim f closed under products (needed for cosilting)? yes, it equals t^{perp0} with t f.p. Is every cosilting pair of finite type? yes via definability. No counterexample.",
+          "proof_steps": "no proof given; independent sketch (a)-(d) OK",
+          "hypothesis_ledger": "left noetherian used so that R-mod is abelian and torsion parts of f.g. modules are f.g.",
+          "cross_statement": "Applied later only to Lambda (f.d. algebra, left noetherian). Consistent with Thm 3.2 and Lemmas 3.6/3.7."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Not formalisable here (cosilting theory); known result (Crawley-Boevey + definable torsionfree = cosilting); accept as citation.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C17",
+        "label": "Theorem 3.1",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          87,
+          91
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "R left noetherian"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::3",
+      "snippet_type": "THEOREM",
+      "location": "§3 Large bricks",
+      "content": "Theorem 3.2 ([8], [9, Theorem 1.2], [10, Theorem 7.1]). Let R be a left noetherian ring, (t, f) a torsion pair in R - mod and (T, F) = (lim→ t, lim→ f) the corresponding cosilting torsion pair in R - Mod.\r\n\r\nThen (T, F) determines, via the HRS-construction, a t-structure (U, V) in the unbounded derived category.\r\n\r\nThe heart H of this t-structure is a locally coherent Grothendieck category and (F, T[−1]) is a torsion pair in it.\r\n\r\nMoreover, the category of finitely presented objects of H is precisely the intersection of H with the bounded derived category Db(R - mod).\r",
+      "route": "verify-math",
+      "route_rationale": "Derived categories / t-structures.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C18",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.8,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Cited result (Parra-Saorin, PSV). Convention check: with the cosilting HRS heart $\\mathcal H=\\{X: H^0X\\in\\mathcal F, H^1X\\in\\mathcal T, H^iX=0\\text{ otherwise}\\}$, $\\mathrm{Hom}_D(\\mathcal F,\\mathcal T[-1])=\\mathrm{Ext}^{-1}=0$ and every $X\\in\\mathcal H$ sits in a triangle $H^0X\\to X\\to H^1X[-1]$, so $(\\mathcal F,\\mathcal T[-1])$ is a torsion pair in $\\mathcal H$, consistent with Prop. 3.5 and Lemma 3.7 (torsion objects = modules in $\\mathcal F$). Grothendieck: $\\mathcal F$ closed under direct limits (Parra-Saorin). Local coherence and $\\mathrm{fp}(\\mathcal H)=\\mathcal H\\cap D^b(R\\text{-mod})$ match the Saorin/PSV results for limit closures of torsion pairs of $\\mathrm{fp}(R\\text{-Mod})=R\\text{-mod}$ ($R$ left noetherian).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "For (T,F)=(lim t, lim f), R left noetherian: HRS heart H is locally coherent Grothendieck, (F,T[-1]) torsion pair in H, fp(H)=H cap D^b(R-mod).",
+          "attack": "Checked the shift convention (F in degree 0, T in degree 1); torsion pair orientation correct.",
+          "proof_steps": "cited, no proof",
+          "hypothesis_ledger": "noetherian makes R-mod = fp(R-Mod) abelian; F closed under lim gives Grothendieck.",
+          "cross_statement": "Consistent with C19, C20, C23 conventions."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Derived-category result; accept as citation.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C18",
+        "label": "Theorem 3.2",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          95,
+          101
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C17"
+        ],
+        "assumptions": [
+          "R left noetherian"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::LEMMA::0",
+      "snippet_type": "LEMMA",
+      "location": "§3 Large bricks",
+      "content": "Lemma 3.3 ([2, Lemma 2.3]). Let F, V be two modules in a (cosilting) torsionfree class F. Then a morphism f : F → V is an epimorphism in the corresponding heart H if and only if the cokernel of f is a torsion module.\r",
+      "route": "verify-math",
+      "route_rationale": "Heart of t-structure.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C19",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Independent verification. For $f:F\\to V$ with $F,V\\in\\mathcal F$, the cone $C$ has $H^{-1}C=\\ker f\\in\\mathcal F$ and $H^0C=\\mathrm{coker} f$. Splitting $\\mathrm{coker} f$ by its torsion part, $t(\\mathrm{coker} f)\\in\\mathcal T=\\mathcal T[-1][1]\\subset\\mathcal H[1]$ and $\\mathrm{coker} f/t\\in\\mathcal F\\subset\\mathcal H$, so $H^0_{\\mathcal H}(C)=\\mathrm{coker} f/t(\\mathrm{coker} f)$ while $H^{-1}_{\\mathcal H}(C)$ is an extension of $\\ker f$ and $t(\\mathrm{coker} f)[-1]$. Hence $\\mathrm{coker}_{\\mathcal H} f=0$ iff $\\mathrm{coker} f\\in\\mathcal T$. The statement holds (for the HRS tilt of any torsion pair).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "F,V in F; f epi in H iff coker f in T.",
+          "attack": "f=0 with V nonzero in F: coker=V not in T, not epi - consistent. f surjective: coker 0 in T, epi - consistent.",
+          "proof_steps": "cited; independent cone computation OK",
+          "hypothesis_ledger": "F,V in F needed so that they lie in H.",
+          "cross_statement": "Used in Lemma 3.7 with M subset F, both in lim f: hypotheses met."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Heart computation; true by the cone/cohomology argument.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C19",
+        "label": "Lemma 3.3",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          105,
+          105
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C18"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::8",
+      "snippet_type": "PROPOSITION",
+      "location": "§3 Large bricks",
+      "content": "Proposition 3.5 ([2, Theorem 3.6]). A module B is torsionfree, almost torsion with respect to a torsion pair (T, F) if and only if it is a simple object in the heart H which is torsion with respect to (F, T[−1]).\r",
+      "route": "verify-math",
+      "route_rationale": "Heart.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C20",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Independent check of both directions for the HRS heart of an arbitrary torsion pair (so the lead 'hypotheses on (T,F) cosilting' is harmless; the paper only applies it to cosilting pairs anyway). (<=) $B\\in\\mathcal F$ simple in $\\mathcal H$: for a proper module quotient $B\\to Q$, the composite $B\\to Q/tQ$ is surjective, hence epi in $\\mathcal H$ (C19); if $Q/tQ\\ne0$ simplicity makes it an iso, contradicting the non-zero kernel; so $Q\\in\\mathcal T$. For $0\\to B\\to F'\\to C\\to0$ with $F'\\in\\mathcal F$, $\\ker_{\\mathcal H}(B\\to F')\\cong t(C)[-1]$ is a subobject of $B$ that cannot equal $B$ (different cohomological degree, $B\\ne0$), so $tC=0$ and $C\\in\\mathcal F$. (=>) a subobject $X\\hookrightarrow B$ in $\\mathcal H$ with quotient $Y$ gives $0\\to H^0X\\to B\\to H^0Y\\to H^1X\\to0$, $H^1Y=0$; conditions (ii),(iii) of Def. 3.4 force $X=0$ or $Y=0$.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "B tf almost torsion for (T,F) iff B is a simple object of H lying in the torsion class F of (F,T[-1]).",
+          "attack": "B=0 excluded on both sides (Def 3.4 requires nonzero; simple objects are nonzero).",
+          "proof_steps": "cited [2, Thm 3.6]; (<=) verified in detail, (=>) sketched OK",
+          "hypothesis_ledger": "no cosilting hypothesis actually needed",
+          "cross_statement": "Same torsion-pair convention as C18; used correctly in C23."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Heart-theoretic; accept as citation.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C20",
+        "label": "Proposition 3.5",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          118,
+          118
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C18"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Cited result: checked for hypothesis match only.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::LEMMA::1",
+      "snippet_type": "LEMMA",
+      "location": "§3 Large bricks",
+      "content": "Lemma 3.6. Let (t, f) be a torsion pair in Λ–mod and let {Fi, (αij)} be a direct system of non-zero maps between f–simple modules. Then F = lim→{Fi, (αij)} is lim→ f–simple.\r",
+      "route": "verify-math",
+      "route_rationale": "Direct limits of modules and torsion classes.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C21",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Under the standard reading (direct system = diagram over a directed/filtered index set) every step holds. Step table: (1) non-zero maps between $f$-simples are monos [the image is a quotient of $F_i$; if proper it is in $t\\cap f=0$] OK; (2) filtered colimit of monos: canonical maps mono, $F\\ne0$ OK (index set non-empty); (3) $F\\in\\varinjlim f$ OK; (4) reduction to $F/S$, $S$ simple (C22) OK; (5) $S\\to F$ factors through some $F_i$ since $S$ is f.p. and the system is filtered OK; (6) $\\mathrm{coker}(f_j)\\in t$ for $j\\ge i$ because $S\\ne0$ makes $F_j/S$ a proper quotient OK; (7) exactness of filtered colimits gives $\\mathrm{coker} f=\\varinjlim \\mathrm{coker} f_j\\in\\varinjlim t$, the torsion class paired with $\\varinjlim f$ (Thm 3.1) OK. Cross-statement: Prop. 3.9 (C25/C27) applies this lemma to a diagram indexed by a spanning tree of the Hasse quiver, which is in general NOT a directed set; the lemma's proof (steps 5 and 7) uses filteredness, so that defect belongs to C27, not here.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "(t,f) torsion pair in Lambda-mod; (F_i, alpha_ij) a diagram over a nonempty directed poset I with all alpha_ij nonzero and F_i f-simple; then F = colim F_i is nonzero, in lim f, and all its proper quotients lie in lim t.",
+          "attack": "Empty index set gives F=0 - excluded by 'directed' requiring nonempty (Def 2.8). Non-filtered (tree/zigzag) diagrams break steps 5 and 7 - excluded by the standard meaning of 'direct system'.",
+          "proof_steps": "1 OK; 2 OK; 3 OK; 4 OK; 5 OK (filtered); 6 OK; 7 OK",
+          "hypothesis_ledger": "directedness used in steps 5 and 7; f-simplicity in 1 and 6; Lambda noetherian (via Thm 3.1) for lim t being the torsion class.",
+          "cross_statement": "Consumer C25/C27 uses a tree-indexed diagram - mismatch belongs to C27."
+        },
+        "alternate_readings": [
+          "'direct system' = filtered diagram (standard): claim true.",
+          "'direct system' = arbitrary diagram (as Prop 3.9 tacitly uses): claim and proof fail (colimit is an iterated pushout; exactness and factorisation of S -> F are lost)."
+        ],
+        "prover_hint": "prove",
+        "prover_note": "Standard filtered-colimit argument; formalise with a nonempty directed index type.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C21",
+        "label": "Lemma 3.6",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          122,
+          122
+        ],
+        "proof_lines": [
+          124,
+          139
+        ],
+        "depends_on": [
+          "C06",
+          "C17",
+          "C22"
+        ],
+        "assumptions": [
+          "implicit: index set directed"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. Lemma 3.6 is correct for filtered (direct) systems; its misapplication in Prop. 3.9 is recorded on C27.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::3",
+      "snippet_type": "PROOF_STEP",
+      "location": "§3 Large bricks",
+      "content": "Using the fact that torsion classes are closed under quotients, this task can be reduced to proving that every maximal quotient of F is a torsion module.\r\n\r\nSo let S be a simple module with some non-zero map f : S → F. As S is a finite-dimensional module, any map from S to F can be factored trough the direct system {Fi, (αij)}. This yields a direct system of short exact sequences:\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C22",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.88,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Reduction: for a proper quotient $F/U$, $U\\ne0$, $U$ contains a simple submodule $S$ (every non-zero module over the artinian ring $\\Lambda$ has non-zero socle; alternatively $F$ is a union of finite-dimensional $F_i$). Then $F/U$ is a quotient of $F/S$, and the torsion class $\\varinjlim t$ is closed under quotients. 'Maximal quotient' means $F/S$ with $S$ simple - non-standard wording but clear from the next sentence. Factorisation of $S\\to F$ through some $F_i$ needs a filtered index set and $S$ finitely presented - fine under the standard reading.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "To show all proper quotients of F lie in lim t it suffices to treat F/S for simple S subset F; S -> F factors through some F_i.",
+          "attack": "A nonzero U with no simple submodule: impossible over artinian Lambda.",
+          "proof_steps": "reduction OK; factorisation OK (filtered)",
+          "hypothesis_ledger": "artinian / f.d. algebra (socles), filtered index set",
+          "cross_statement": "Same directedness caveat as C21."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Socle of nonzero modules over an artinian ring + closure of torsion classes under quotients.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C22",
+        "label": "Lemma 3.6 proof step: reduction to maximal quotients",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          128,
+          130
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "F locally finite"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::LEMMA::2",
+      "snippet_type": "LEMMA",
+      "location": "§3 Large bricks",
+      "content": "Lemma 3.7. Let F be a lim→f–simple module, then there exists a torsionfree, almost torsion module B such that F is isomorphic to a submodule of B.\r",
+      "route": "verify-math",
+      "route_rationale": "Heart.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C23",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Step table: (1) a non-zero f.d. submodule $M\\subseteq F$ exists ($F\\ne0$; cyclic $\\Lambda$-modules are f.d.) OK; (2) $F/M\\in\\varinjlim t$ since $M\\ne0$ (proper quotient) OK; (3) $M\\hookrightarrow F$ is epi in $\\mathcal H$ by Lemma 3.3 ($M,F\\in\\varinjlim f$, closed under submodules) OK; (4) $M\\in\\mathcal H\\cap D^b(\\Lambda\\text{-mod})=\\mathrm{fp}(\\mathcal H)$ (Thm 3.2), so $F$ is f.g. in $\\mathcal H$ OK; (5) a non-zero f.g. object of a Grothendieck category has a maximal subobject (Zorn), giving $F\\twoheadrightarrow S$ simple OK; (6) $S$ lies in the torsion class $\\mathcal F$ of $(\\mathcal F,\\mathcal T[-1])$, closed under quotients in $\\mathcal H$ OK; (7) Prop. 3.5: $S$ is tf almost torsion OK; (8) $g:F\\to S$ is a module map between objects of $\\mathcal F$; if $K=\\ker g\\ne0$ then $F/K\\in\\varinjlim t$ and $F/K\\cong\\mathrm{im}\\, g\\subseteq S\\in\\varinjlim f$, so $g=0$, contradicting $g$ being a non-zero epi in $\\mathcal H$. Hence $g$ is a module monomorphism and $B:=S$ works. Both leads ('simple quotient in F-part', 'module monomorphism') resolved.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "(t,f) in Lambda-mod; F lim f-simple w.r.t. (lim t, lim f); then there is B tf almost torsion for (lim t, lim f) with F isomorphic to a submodule of B.",
+          "attack": "F finite-dimensional: argument still works. No counterexample found.",
+          "proof_steps": "1-8 OK",
+          "hypothesis_ledger": "lim f-simplicity used in (2) and (8); Thm 3.2 (local coherence, fp description) in (4)-(5); Lambda noetherian for Thms 3.1/3.2.",
+          "cross_statement": "Uses C19 within its hypotheses, C20 with matching convention, C18 fp description."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Heart-theoretic; argument is sound, formalisation would need HRS hearts.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C23",
+        "label": "Lemma 3.7",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          143,
+          143
+        ],
+        "proof_lines": [
+          145,
+          155
+        ],
+        "depends_on": [
+          "C18",
+          "C19",
+          "C20"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::LEMMA::3",
+      "snippet_type": "LEMMA",
+      "location": "§3 Large bricks",
+      "content": "Lemma 3.8. Let G be a non-empty connected graph, then G contains a spanning tree (i.e. an acyclic connected subgraph containing all the vertices).\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Mathlib SimpleGraph.",
+      "lean_result": {
+        "snippet_id": "paper::LEMMA::3",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C24.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C24 — Lemma 3.8, §3, paper line 159.\n\nVerbatim: \"Let G be a non-empty connected graph, then G contains a spanning tree (i.e. an\nacyclic connected subgraph containing all the vertices).\"\n\nTranslation: `G : SimpleGraph V` on an arbitrary (possibly infinite) vertex type; a spanning\ntree is a subgraph `T ≤ G` on the same vertex set with `T.IsTree` (connected and acyclic).\nDeviations from the paper: \"graph\" is read as a simple graph (the paper applies it to the\nunderlying graph of a Hasse quiver, which has no loops or multiple edges). `G.Connected` in\nMathlib already includes nonemptiness; the explicit `Nonempty V` is the paper's \"non-empty\".\n-/\n\nnamespace PaperAudit.C24\n\ndef claim : Prop :=\n  ∀ (V : Type) (G : SimpleGraph V), Nonempty V → G.Connected →\n    ∃ T : SimpleGraph V, T ≤ G ∧ T.IsTree\n\nend PaperAudit.C24\n",
+          "compiler_feedback": "'PaperAudit.C24.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "43e3d845b875cd292a90cc1b436f9b03cce01132cce00b2873fc08f5f26fd992",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C24",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every type V and simple graph G on V: if V is nonempty and G is connected, then there is a simple graph T on V with T <= G (every T-edge is a G-edge) and T is a tree (connected and acyclic).",
+            "binders": [
+              {
+                "binder": "V : Type",
+                "bin": "TYPING",
+                "citation": "l. 159 vertex set, possibly infinite"
+              },
+              {
+                "binder": "G : SimpleGraph V",
+                "bin": "DECLARED",
+                "citation": "docstring: 'graph' read as simple graph; the application (l. 173) is the Hasse graph, which is simple"
+              },
+              {
+                "binder": "Nonempty V",
+                "bin": "SOURCE",
+                "citation": "l. 159 'non-empty'"
+              },
+              {
+                "binder": "G.Connected",
+                "bin": "SOURCE",
+                "citation": "l. 159 'connected'"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "'graph' read as simple graph (no loops, no multi-edges); a spanning tree of a multigraph is one of its underlying simple graph, and the paper uses the lemma only on the Hasse graph."
+            ],
+            "convention_risks": [
+              "Mathlib Connected already includes Nonempty, so Nonempty V is redundant but harmless",
+              "spanning: T is a graph on the same vertex type V, so it contains all vertices"
+            ],
+            "nonvacuity_witness": "V = Unit, G = bottom graph (connected on one vertex)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Exact rendering of Lemma 3.8 for arbitrary (infinite) simple graphs.",
+            "reviewer": "subagent",
+            "statement_sha256": "43e3d845b875cd292a90cc1b436f9b03cce01132cce00b2873fc08f5f26fd992"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C24",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Standard Zorn argument. Union of a chain of subtrees is a tree: a cycle is finite so lies in one member (acyclic); two vertices lie in one member (connected). Empty chain bounded by any singleton (G nonempty). Maximal T: shortest path from T to $v\\notin T$ gives $v_1\\notin T$ adjacent to $v_0\\in T$; adding vertex and edge keeps a tree. All steps OK.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "Every nonempty connected simple graph (any cardinality) has a spanning subgraph that is a tree.",
+          "attack": "Infinite graphs, single vertex: fine (AC used).",
+          "proof_steps": "Zorn setup OK; chain union is tree OK (asserted 'easy', standard); maximality -> spanning OK.",
+          "hypothesis_ledger": "nonempty: T nonempty set; connected: path t->v.",
+          "cross_statement": "Applied in C27 to Hasse graph G, nonempty since f != 0."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Mathlib: SimpleGraph.Connected.exists_isTree_le (or exists_isTree_le_of_connected).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C24",
+        "label": "Lemma 3.8",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          159,
+          159
+        ],
+        "proof_lines": [
+          161,
+          167
+        ],
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [
+          "'graph' read as simple graph (no loops, no multi-edges); a spanning tree of a multigraph is one of its underlying simple graph, and the paper uses the lemma only on the Hasse graph."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.93).",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::9",
+      "snippet_type": "PROPOSITION",
+      "location": "§3 Large bricks",
+      "content": "Proposition 3.9. Let $f$ be a join-irreducible torsionfree class in $\\Lambda\\text{−mod}$. Then there exists a brick $B$ in $\\Lambda\\text{−Mod}$ which is torsionfree, almost torsion for $\\varinjlim f$ such that $f = \\mathbf{F}(B)\\cap \\Lambda\\text{−mod}$.\r",
+      "route": "verify-math",
+      "route_rationale": "Module-level; load-bearing order-theoretic steps are C26, C27.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C25",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.72,
+        "severity": "critical",
+        "category": "Invalid inference",
+        "defect_location": "proof of Proposition 3.9, l. 179-181 (step C27)",
+        "exact_quote": "Now by Lemma 3.8 we can find a spanning tree $T$ in $G$, and consequently a directed acyclic subquiver $T'$ of the Hasse quiver containing all the vertices.",
+        "evidence": "The proof's only route to an infinite $\\varinjlim f$-simple $F$ is to take the colimit over a spanning tree of the Hasse quiver and apply Lemma 3.6, which requires a direct (directed) system. An upward-oriented spanning tree of the Hasse graph of a directed poset need not be directed (diamond counterexample, see C27, `checks/C27_tree_not_directed.py`), so Lemma 3.6 is misapplied and the existence of $F$ containing every $f$-simple is not established in the infinite-height case. Other steps: C26 (connectivity) OK; C28 (final identification) OK under the reading $\\mathbf F(B)$ = torsionfree class of $\\Lambda$-Mod cogenerated by $B$, which the paper never defines. In the finite-height case the statement holds by Corollary 2.10 (top $f$-simple), so the gap concerns exactly the new case. The statement may still be true (would need a genuinely directed compatible system of monos, e.g. a filtered subdiagram), but the given proof does not prove it.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "Index-level: diamond a<b<d, a<c<d with tree {a-b, b-d, a-c}: c and d have no common successor.",
+        "checks": [
+          "checks/C27_tree_not_directed.py",
+          "checks/C26_hasse_connected.py"
+        ],
+        "passes": {
+          "restate": "For f join-irreducible torsionfree in Λ-mod (Λ f.d. k-algebra), exists brick B in Λ-Mod, TFAT for (lim t, lim f), with f = F(B) ∩ Λ-mod.",
+          "attack": "Finite height: true via max f-simple. Infinite height: hinges on constructing F.",
+          "proof_steps": "Prop 2.9 directed OK | C26 Hasse graph connected OK | Lemma 3.8 spanning tree OK | tree diagram is 'directed system' WRONG | Lemma 3.6 applied, hypothesis fails WRONG | Lemma 3.7 OK | Thm 2.5 identification OK (F(B) undefined, Thm 3.1 also needed)",
+          "hypothesis_ledger": "join-irreducible -> directed (used); finite-dimensionality -> finite height below F3 (used); directed index for Lemma 3.6 (NOT supplied).",
+          "cross_statement": "Lemma 3.6 requires a direct system; proof supplies a tree-indexed diagram. B brick follows from Prop 3.5 (simple in heart), not stated explicitly."
+        },
+        "alternate_readings": [
+          "If 'directed system' in Lemma 3.6 is read loosely as any quiver-indexed diagram, Lemma 3.6's own proof (factoring through some F_i, exactness of the limit) fails instead; the gap moves but remains."
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Module-level, not formalised; the load-bearing order-theoretic step C27 is refutable.",
+        "new_claim_suggested": null
+      },
+      "status": "UNVERIFIABLE",
+      "error_detected": false,
+      "confidence": 0.0,
+      "audit": {
+        "claim_id": "C25",
+        "label": "Proposition 3.9 (main result)",
+        "audit_status": "UNSETTLED",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          171,
+          171
+        ],
+        "proof_lines": [
+          173,
+          185
+        ],
+        "depends_on": [
+          "C10",
+          "C26",
+          "C24",
+          "C27",
+          "C21",
+          "C23",
+          "C28"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Main result. Its proof rests on C27, refuted: the F produced at l. 181 is not obtained from a direct system, so Lemma 3.6 does not apply and the infinite-height (new) case of Prop. 3.9 is unsupported. The statement itself was not shown false; the finite-height case follows from Cor. 2.10. Reported as one finding on C27, not duplicated here.",
+        "checks": [
+          "checks/C27_tree_not_directed.py",
+          "checks/C26_hasse_connected.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::4",
+      "snippet_type": "PROOF_STEP",
+      "location": "§3 Large bricks",
+      "content": "Proof. By Proposition 2.9 the poset of $f$−simples is directed. We show that the graph $G$ underlying the Hasse quiver of this poset is connected.\r\n\r\nLet $F_1$ and $F_2$ be two isomorphism classes of $f$−simples. Then by directedness there exists a third isoclass $F_3$ with $F_1 \\leq F_3$ and $F_2 \\leq F_3$. As all the isoclasses involved correspond to finite-dimensional modules, the poset of objects smaller than $F_3$ has finite height, therefore we have finite paths in the Hasse quiver connecting $F_1$ and $F_2$ to $F_3$.\r\n\r\nThis proves that the graph $G$ is connected.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Dimension as strictly monotone ℕ-valued map.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::4",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C26.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C26 — proof of Proposition 3.9, §3, paper lines 173–177.\n\nVerbatim: \"By Proposition 2.9 the poset of f−simples is directed. We show that the graph G\nunderlying the Hasse quiver of this poset is connected. Let F₁ and F₂ be two isomorphism classes\nof f−simples. Then by directedness there exists a third isoclass F₃ with F₁ ≤ F₃ and F₂ ≤ F₃.\nAs all the isoclasses involved correspond to finite-dimensional modules, the poset of objects\nsmaller than F₃ has finite height, therefore we have finite paths in the Hasse quiver\nconnecting F₁ and F₂ to F₃. This proves that the graph G is connected.\"\n\nTranslation: the poset of f-simples is a partial order `P`; finite-dimensionality is a strictly\nmonotone `d : P → ℕ` (dimension; notation.md). Directed: Definition 2.8. The graph underlying\nthe Hasse quiver is Mathlib's `SimpleGraph.hasse P` (`a ~ b ↔ a ⋖ b ∨ b ⋖ a`).\nDeviations from the paper: the dimension function is the paper's \"finite-dimensional modules\"\n(l. 175); the poset is abstracted.\n-/\n\nnamespace PaperAudit.C26\n\n/-- Definition 2.8 (l. 53). -/\ndef IsDirectedPoset (P : Type) [PartialOrder P] : Prop :=\n  Nonempty P ∧ ∀ s : Finset P, ∃ u : P, ∀ x ∈ s, x ≤ u\n\ndef claim : Prop :=\n  ∀ (P : Type) [PartialOrder P] (d : P → ℕ), StrictMono d → IsDirectedPoset P →\n    (SimpleGraph.hasse P).Connected\n\nend PaperAudit.C26\n",
+          "compiler_feedback": "'PaperAudit.C26.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "c39216bbf942b007973774e3214f79b93e3a5e850b090634ec7d22c4a9568d5f",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C26",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For every partial order P and strictly monotone d : P -> Nat: if P is directed (nonempty and every finite subset has an upper bound) then the Hasse graph of P (a adjacent b iff a is covered by b or b is covered by a) is connected (nonempty and any two vertices joined by a walk).",
+            "binders": [
+              {
+                "binder": "P : Type, [PartialOrder P]",
+                "bin": "TYPING",
+                "citation": "l. 173 poset of f-simples"
+              },
+              {
+                "binder": "d : P -> Nat, StrictMono d",
+                "bin": "DECLARED",
+                "citation": "l. 175 'all isoclasses involved correspond to finite-dimensional modules'; l. 21, l. 39"
+              },
+              {
+                "binder": "IsDirectedPoset P",
+                "bin": "SOURCE",
+                "citation": "l. 173 'By Proposition 2.9 the poset of f-simples is directed'"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Finite-dimensionality encoded as a strictly monotone d : P -> Nat; it gives the finite height of the poset below F3 that l. 175 invokes."
+            ],
+            "convention_risks": [
+              "SimpleGraph.hasse uses the covering relation, matching 'graph underlying the Hasse quiver'",
+              "Connected requires Nonempty, supplied by directedness"
+            ],
+            "nonvacuity_witness": "P = Unit, d = fun _ => 0",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "PROOF_STEP record; the Lean statement is the step's conclusion ('G is connected', l. 177) under its stated premises (directedness, finite dimension).",
+            "reviewer": "subagent",
+            "statement_sha256": "c39216bbf942b007973774e3214f79b93e3a5e850b090634ec7d22c4a9568d5f"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C26",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Given $F_1\\le F_3$, chains in $[F_1,F_3]$ have length $\\le \\dim F_3-\\dim F_1$ (proper monos strictly raise dimension); a longest chain from $F_1$ to $F_3$ consists of covers, hence is a Hasse path. Random check `checks/C26_hasse_connected.py`: `trials 3000, disconnected Hasse graphs: 0`.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": "Dimension monotonicity is implicit but follows from finite-dimensionality (l. 21, 39, 175).",
+        "counterexample": null,
+        "checks": [
+          "checks/C26_hasse_connected.py"
+        ],
+        "passes": {
+          "restate": "Directed poset P with strictly monotone d: P -> N has connected Hasse graph.",
+          "attack": "Without d (dense orders like Q) the Hasse graph has no edges; excluded by finite-dimensionality.",
+          "proof_steps": "common upper bound OK | finite height below F3 OK | maximal chain = Hasse path OK (implicit)",
+          "hypothesis_ledger": "directed (used), finite dim (used).",
+          "cross_statement": "Consistent with Prop 2.9."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Strong induction on d(F3)-d(F1): pick an element covering F1 inside [F1,F3] (minimal element of (F1,F3] by d).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C26",
+        "label": "Prop. 3.9 proof step: Hasse graph of directed simp(f) is connected",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          173,
+          177
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C10"
+        ],
+        "assumptions": [
+          "implicit: dimension strictly monotone"
+        ],
+        "deviations": [
+          "Finite-dimensionality encoded as a strictly monotone d : P -> Nat; it gives the finite height of the poset below F3 that l. 175 invokes."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Two keys: Lean PASSED on an independently audited statement; adversarial review found no defect (confidence 0.90). Note: C26 proves the Hasse graph is connected, a correct step of Prop. 3.9; the subsequent step C27 is refuted.",
+        "checks": [
+          "checks/C26_hasse_connected.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::5",
+      "snippet_type": "PROOF_STEP",
+      "location": "§3 Large bricks",
+      "content": "Now by Lemma 3.8 we can find a spanning tree $T$ in $G$, and consequently a directed acyclic subquiver $T'$ of the Hasse quiver containing all the vertices. Using the axiom of choice we assign to each vertex $v_i$ of $T'$ an $f$−simple module $V_i$ in the isoclass $v_i$ and successively to each edge $v_i \\to v_j $ a non-zero map $V_i \\to V_j$ (such a map exists by the definition of the order on $f$−simples).\r\n\r\nThis gives a directed system of $f$−simples consisting of monomorphisms (we don't have any compatibility condition to check on the maps as the underlying graph is a tree), therefore we can use Lemma 3.6 to obtain a $\\varinjlim f$−simple $F$ with the property that every $f$−simple is isomorphic to a submodule of $F$.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Directedness of the reachability preorder of the oriented spanning tree.",
+      "lean_result": {
+        "snippet_id": "paper::PROOF_STEP::5",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C27.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C27 — proof of Proposition 3.9, §3, paper lines 179–181.\n\nVerbatim: \"Now by Lemma 3.8 we can find a spanning tree T in G, and consequently a directed\nacyclic subquiver T' of the Hasse quiver containing all the vertices. Using the axiom of choice\nwe assign to each vertex v_i of T' an f−simple module V_i in the isoclass v_i and successively\nto each edge v_i → v_j a non-zero map V_i → V_j (such a map exists by the definition of the order\non f−simples). This gives a directed system of f−simples consisting of monomorphisms (we don't\nhave any compatibility condition to check on the maps as the underlying graph is a tree),\ntherefore we can use Lemma 3.6 ...\"\n\nTranslation: Lemma 3.6 (l. 122) is about a direct system, whose proof factors a map from a\nfinite-dimensional module through some Fᵢ (l. 130) — a direct system is indexed by a directed\nset. The index produced here is the spanning tree `T` of the Hasse graph of the (directed)\nposet `P` of f-simples, with each edge oriented as in the Hasse quiver, i.e. upward\n(`a → b` when `T.Adj a b ∧ a < b`); the index category is its path (reachability) preorder.\nThe claim is that this index is directed: any two vertices reach a common vertex along\nupward `T`-edges.\nDeviations from the paper: dimension is a strictly monotone `d : P → ℕ` (finite-dimensional\nmodules, l. 175); `T` ranges over all spanning trees of the Hasse graph, as the paper takes an\narbitrary one from Lemma 3.8; `P` is directed (Proposition 2.9, l. 173).\n-/\n\nnamespace PaperAudit.C27\n\n/-- Definition 2.8 (l. 53). -/\ndef IsDirectedPoset (P : Type) [PartialOrder P] : Prop :=\n  Nonempty P ∧ ∀ s : Finset P, ∃ u : P, ∀ x ∈ s, x ≤ u\n\n/-- An edge of the spanning tree oriented as in the Hasse quiver (upward). -/\ndef UpEdge {P : Type} [PartialOrder P] (T : SimpleGraph P) (a b : P) : Prop :=\n  T.Adj a b ∧ a < b\n\ndef claim : Prop :=\n  ∀ (P : Type) [PartialOrder P] (d : P → ℕ), StrictMono d → IsDirectedPoset P →\n    ∀ T : SimpleGraph P, T ≤ SimpleGraph.hasse P → T.IsTree →\n      ∀ x y : P, ∃ z : P,\n        Relation.ReflTransGen (UpEdge T) x z ∧ Relation.ReflTransGen (UpEdge T) y z\n\nend PaperAudit.C27\n",
+          "compiler_feedback": "'PaperAudit.C27.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "5a5158d50e69c1a7769a07d6ccc6ff30f0c84a18f0664ac96a3999dff426f385",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C27",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "SUB_STEP",
+            "back_translation": "For every partial order P, strictly monotone d : P -> Nat, with P directed, and every simple graph T on P with T <= hasse P and T a tree: for all x y in P there is z with z reachable from x and from y by finitely many (possibly zero) steps a -> b where T.Adj a b and a < b.",
+            "binders": [
+              {
+                "binder": "P : Type, [PartialOrder P]",
+                "bin": "TYPING",
+                "citation": "l. 173 poset of f-simples"
+              },
+              {
+                "binder": "d : P -> Nat, StrictMono d",
+                "bin": "DECLARED",
+                "citation": "l. 175 finite-dimensional modules; l. 21"
+              },
+              {
+                "binder": "IsDirectedPoset P",
+                "bin": "SOURCE",
+                "citation": "l. 173 (Proposition 2.9)"
+              },
+              {
+                "binder": "T : SimpleGraph P, T <= hasse P, T.IsTree",
+                "bin": "SOURCE",
+                "citation": "l. 179 'by Lemma 3.8 we can find a spanning tree T in G'"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "'Directed system' (l. 181) read in its standard sense: a diagram indexed by a directed set; the index here is the upward-reachability order of T' (edges oriented as in the Hasse quiver, smaller to larger, matching maps V_i -> V_j). This reading is the one Lemma 3.6 needs (its proof factors maps through some F_i, l. 130) and is recorded in assumptions.md.",
+              "Only the index-directedness component of the step is encoded; the module-level components (existence of nonzero maps on edges, l. 179; that they are monomorphisms, l. 37/l. 124; no compatibility conditions on a tree) are not represented in the abstract poset model. They are immediate from facts cited in the step, so the encoded part is the substantive content.",
+              "T ranges over all spanning trees, matching the paper's use of an arbitrary tree from Lemma 3.8."
+            ],
+            "convention_risks": [
+              "ReflTransGen allows z = x when y reaches x",
+              "reading-dependence: if 'directed system' meant merely a diagram over a directed graph, the Lean statement would be stronger than the paper's sentence; under that reading, though, Lemma 3.6 would not apply"
+            ],
+            "nonvacuity_witness": "P = Unit, d = fun _ => 0, T = bottom graph",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "PROOF_STEP record; the Lean statement captures the claim that the oriented spanning tree indexes a directed system, which is what the step must deliver to invoke Lemma 3.6. Deviations are declared and do not make the claim easier.",
+            "reviewer": "subagent",
+            "statement_sha256": "5a5158d50e69c1a7769a07d6ccc6ff30f0c84a18f0664ac96a3999dff426f385"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C27",
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "confidence": 0.8,
+        "severity": "critical",
+        "category": "Invalid inference",
+        "defect_location": "proof of Proposition 3.9, l. 181",
+        "exact_quote": "This gives a directed system of $f$−simples consisting of monomorphisms (we don't have any compatibility condition to check on the maps as the underlying graph is a tree), therefore we can use Lemma 3.6",
+        "evidence": "Orienting a spanning tree of the Hasse graph upward does **not** give a directed index set. Diamond poset $a<b<d$, $a<c<d$ (directed, top $d$); its Hasse graph is the 4-cycle. `checks/C27_tree_not_directed.py`:\n```\ntree (('a','b'),('c','d'),('a','c')) NOT directed, no common upper vertex for [('b','c'),('b','d')]\ntree (('a','b'),('b','d'),('a','c')) NOT directed, no common upper vertex for [('b','c'),('c','d')]\n```\n2 of the 4 spanning trees give a non-directed reachability order. A diagram indexed by such a tree is a zigzag; its colimit is an iterated pushout, e.g. $P=(V_d\\oplus V_c)/V_a$, not a direct limit. Lemma 3.6 is stated for a *direct system* and its proof uses filteredness twice: a map from the finite-dimensional $S$ factors through one $F_i$ (l. 130), and the direct limit of short exact sequences is exact (l. 135-137). Neither holds for pushout-shaped diagrams. Concretely, when the two composites $V_a\\to V_d$ agree up to a scalar, $(x,y)\\mapsto x-\\lambda g(y)$ gives a nonzero non-injective map $P\\to V_d$ ($\\dim P=\\dim V_d+\\dim V_c-\\dim V_a>\\dim V_d$), so $P$ is not $\\varinjlim f$-simple (a $\\varinjlim f$-simple has every nonzero map to a torsionfree module injective). The parenthetical 'no compatibility condition to check as the underlying graph is a tree' is true for commutativity, but the price is that the index is no longer directed. If the Hasse graph is itself a tree, the oriented tree is directed (maximal chains to a common upper bound are Hasse paths), so the defect bites exactly when the Hasse graph has cycles, which the proof does not rule out.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": "Diamond poset a<b<d, a<c<d; spanning tree {a-b, b-d, a-c} of its Hasse 4-cycle, oriented upward: c and d have no common upper vertex.",
+        "checks": [
+          "checks/C27_tree_not_directed.py"
+        ],
+        "passes": {
+          "restate": "For a directed poset with strictly monotone dimension and ANY spanning tree T of its Hasse graph, upward-oriented T is a directed index, so the tree diagram is a direct system to which Lemma 3.6 applies.",
+          "attack": "Diamond: 2 of 4 spanning trees not directed (script).",
+          "proof_steps": "spanning tree exists OK | choose modules and nonzero maps OK | 'directed system' WRONG | apply Lemma 3.6 WRONG (hypothesis fails) | lim f-simplicity of F not established",
+          "hypothesis_ledger": "Lemma 3.6 needs directed index (l. 122, used l. 130, 135); not supplied.",
+          "cross_statement": "Violates the hypothesis of Lemma 3.6 (C21)."
+        },
+        "alternate_readings": [
+          "Strict reading (direct system = directed index): tree not directed -> invalid.",
+          "Loose reading (any diagram): Lemma 3.6's proof fails for non-filtered colimits -> invalid. Fails under both."
+        ],
+        "prover_hint": "refute",
+        "prover_note": "Witness: Fin 4 diamond poset, tree {a-b, b-d, a-c}; no vertex reachable upward from both c and d.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.9,
+      "audit": {
+        "claim_id": "C27",
+        "label": "Prop. 3.9 proof step: spanning tree of the Hasse quiver gives a direct system",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          179,
+          181
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C26",
+          "C24"
+        ],
+        "assumptions": [
+          "implicit: the direct system of Lemma 3.6 is indexed by a directed set"
+        ],
+        "deviations": [
+          "'Directed system' (l. 181) read in its standard sense: a diagram indexed by a directed set; the index here is the upward-reachability order of T' (edges oriented as in the Hasse quiver, smaller to larger, matching maps V_i -> V_j). This reading is the one Lemma 3.6 needs (its proof factors maps through some F_i, l. 130) and is recorded in assumptions.md.",
+          "Only the index-directedness component of the step is encoded; the module-level components (existence of nonzero maps on edges, l. 179; that they are monomorphisms, l. 37/l. 124; no compatibility conditions on a tree) are not represented in the abstract poset model. They are immediate from facts cited in the step, so the encoded part is the substantive content.",
+          "T ranges over all spanning trees, matching the paper's use of an arbitrary tree from Lemma 3.8."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Lean proves ¬claim (faithful statement audit) on the diamond poset Bool×Bool (a<b<d, a<c<d, strictly monotone rank): the spanning tree {a-b, b-d, a-c} of its Hasse 4-cycle, oriented upward, gives no common upper vertex for c and d. So an upward-oriented spanning tree of the Hasse quiver of a directed poset is not in general a directed index set; the tree-shaped diagram of f-simples is a zigzag whose colimit is an iterated pushout, and Lemma 3.6 (stated for direct systems; its proof uses filteredness at l. 130 and l. 135-137) does not apply. The paper gives no module-theoretic argument ruling out cycles in the Hasse graph. Python check checks/C27_tree_not_directed.py agrees (2 of 4 spanning trees fail).",
+        "checks": [
+          "checks/C27_tree_not_directed.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROOF_STEP::6",
+      "snippet_type": "PROOF_STEP",
+      "location": "§3 Large bricks",
+      "content": "But now, Lemma 3.7 tells us that $F$ is a submodule of some torsionfree, almost torsion module $B$ of the class $\\varinjlim f$.\r\n\r\nSo we obtain that $f = \\mathbf{F}(B)\\cap \\Lambda\\text{−mod}$ by Theorem 2.5. $\\square$\r",
+      "route": "verify-math",
+      "route_rationale": "F(B) undefined.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C28",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.8,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Reading $\\mathbf F(B)$ as the torsionfree class of $\\Lambda$-Mod cogenerated by $B$ (undefined in the paper; minor presentation issue). Superset: every $f$-simple embeds in $F\\subseteq B$, so lies in $\\mathbf F(B)$; torsionfree classes are extension closed, so $f=\\mathrm{filt}(\\mathrm{simp} f)\\subseteq \\mathbf F(B)\\cap\\Lambda$-mod (Thm 2.5). Subset: $B\\in\\varinjlim f$ (Def 3.4(i)), so $\\mathbf F(B)\\subseteq\\varinjlim f$ and $\\mathbf F(B)\\cap\\Lambda$-mod $\\subseteq \\varinjlim f\\cap\\Lambda$-mod $=f$ (Thm 3.1). The paper cites only Theorem 2.5; the subset direction also needs Theorem 3.1 (small gap, easily filled). Conditional on the F of C27 existing.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "If every f-simple embeds in B and B in lim f then f = F(B) ∩ Λ-mod.",
+          "attack": "Under the 'smallest torsionfree class containing B' reading, no counterexample.",
+          "proof_steps": "Lemma 3.7 OK | superset via Thm 2.5 OK | subset via Thm 3.1 GAP (unstated)",
+          "hypothesis_ledger": "B in lim f used; F embeds in B used.",
+          "cross_statement": "Inherits C27's defect as premise."
+        },
+        "alternate_readings": [
+          "If F(B) meant Cogen(B) without extension closure, the superset inclusion could fail; charitable reading adopted."
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Module-level, F(B) undefined; informally sound under the charitable reading.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C28",
+        "label": "Prop. 3.9 proof step: final identification f = F(B) ∩ Λ-mod",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          183,
+          185
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C08",
+          "C17"
+        ],
+        "assumptions": [
+          "F(B) = torsionfree class cogenerated by B"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversarial informal review completed its passes and found no defect. F(B) is never defined (read as the torsionfree class cogenerated by B); assumes the F of l. 181, which rests on C27 (refuted).",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::THEOREM::4",
+      "snippet_type": "THEOREM",
+      "location": "Abstract",
+      "content": "ABSTRACT. We show that every join-irreducible torsionfree class in the category of finitely generated modules over an artinian ring is cogenerated by a single (not necessarily finitely generated) brick.\r",
+      "route": "verify-math",
+      "route_rationale": "Scope claim.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C29",
+        "outcome": "MISSING_HYPOTHESIS",
+        "error_detected": true,
+        "confidence": 0.6,
+        "severity": "minor",
+        "category": "Cross-statement inconsistency",
+        "defect_location": "Abstract (l. 3), repeated in introduction (l. 19)",
+        "exact_quote": "We show that every join-irreducible torsionfree class in the category of finitely generated modules over an artinian ring is cogenerated by a single (not necessarily finitely generated) brick.",
+        "evidence": "The abstract and l. 19 advertise the result over an arbitrary artinian ring, but the body fixes $\\Lambda$ to be a finite-dimensional $k$-algebra (l. 21) and the proof uses $k$-dimension (l. 39, 175: finite height below $F_3$; Lemma 3.6: $S$ finite-dimensional). Proposition 3.9 is stated only for $\\Lambda$. An extension to artinian rings (length instead of dimension; artinian rings are noetherian so Thm 3.1 applies) is plausible but nowhere argued. The main proof also inherits the C27 defect.",
+        "missing_hypothesis": "Λ a finite-dimensional algebra over a field (as in l. 21), not an arbitrary artinian ring",
+        "stated_elsewhere": "l. 21 (body only); absent from abstract and intro",
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "For every artinian ring R, every join-irreducible torsionfree class of R-mod is cogenerated by one brick.",
+          "attack": "No counterexample to the artinian version; it is just not proved by the body.",
+          "proof_steps": "Relies on Prop 3.9 (finite-dim only, with C27 gap).",
+          "hypothesis_ledger": "finite-dimensionality used; artinian advertised.",
+          "cross_statement": "Abstract scope exceeds body scope (l. 21)."
+        },
+        "alternate_readings": [
+          "If 'artinian ring' is read as 'artin algebra' (l. 7), length replaces dimension and the argument likely transfers; still not done in the paper."
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Scope claim, not formalisable.",
+        "new_claim_suggested": null
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.6,
+      "audit": {
+        "claim_id": "C29",
+        "label": "Abstract / introduction scope: artinian rings",
+        "audit_status": "ASSUMPTION_GAP",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          3,
+          3
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C25"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": "Λ a finite-dimensional algebra over a field (body, l. 21) rather than an arbitrary artinian ring; the proof uses k-dimension (l. 39, 175).",
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Adversary: abstract/introduction claim the result for artinian rings, body only treats finite-dimensional k-algebras. Also rests on C25, whose proof rests on C27 (refuted). Below the 0.7 finding threshold.",
+        "checks": []
+      }
+    }
+  ],
+  "findings": [
+    {
+      "snippet_id": "paper::PROOF_STEP::5",
+      "category": "Invalid inference",
+      "severity": "critical",
+      "confidence": 0.9,
+      "evidence": "Orienting a spanning tree of the Hasse graph upward does **not** give a directed index set. Diamond poset $a<b<d$, $a<c<d$ (directed, top $d$); its Hasse graph is the 4-cycle. `checks/C27_tree_not_directed.py`:\n```\ntree (('a','b'),('c','d'),('a','c')) NOT directed, no common upper vertex for [('b','c'),('b','d')]\ntree (('a','b'),('b','d'),('a','c')) NOT directed, no common upper vertex for [('b','c'),('c','d')]\n```\n2 of the 4 spanning trees give a non-directed reachability order. A diagram indexed by such a tree is a zigzag; its colimit is an iterated pushout, e.g. $P=(V_d\\oplus V_c)/V_a$, not a direct limit. Lemma 3.6 is stated for a *direct system* and its proof uses filteredness twice: a map from the finite-dimensional $S$ factors through one $F_i$ (l. 130), and the direct limit of short exact sequences is exact (l. 135-137). Neither holds for pushout-shaped diagrams. Concretely, when the two composites $V_a\\to V_d$ agree up to a scalar, $(x,y)\\mapsto x-\\lambda g(y)$ gives a nonzero non-injective map $P\\to V_d$ ($\\dim P=\\dim V_d+\\dim V_c-\\dim V_a>\\dim V_d$), so $P$ is not $\\varinjlim f$-simple (a $\\varinjlim f$-simple has every nonzero map to a torsionfree module injective). The parenthetical 'no compatibility condition to check as the underlying graph is a tree' is true for commutativity, but the price is that the index is no longer directed. If the Hasse graph is itself a tree, the oriented tree is directed (maximal chains to a common upper bound are Hasse paths), so the defect bites exactly when the Hasse graph has cycles, which the proof does not rule out.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "This gives a directed system of $f$−simples consisting of monomorphisms (we don't have any compatibility condition to check on the maps as the underlying graph is a tree), therefore we can use Lemma 3.6",
+      "claim_id": "C27",
+      "audit_status": "REFUTED"
+    }
+  ],
+  "verdict": "CRITICAL_ERRORS",
+  "verdict_confidence": 0.8,
+  "summary": "29 claims; 8 formalised in Lean, each statement independently audited (C16 revised once after an UNFAITHFUL verdict). Lean PROVED 7 order/lattice/graph claims (C02, C04, C11, C15, C16, C24, C26) and REFUTED C27: the step of the main Proposition 3.9 that turns a spanning tree of the Hasse quiver into a direct system. A tree-indexed diagram is not directed in general (Lean counterexample on the diamond poset), so Lemma 3.6 does not apply and the proof of the main result is incomplete in its new (infinite-height) case. All other claims, including the cited heart/cosilting results and Lemmas 3.6-3.7, passed adversarial informal review. Minor: abstract claims artinian rings while the body treats finite-dimensional algebras.",
+  "audit_summary": "29 claims identified · 7 proved in Lean · 1 refuted · 1 assumption gaps · 0 not formalizable · 1 unsettled · 29 reviewed informally",
+  "report_problems": []
+}

@@ -1,0 +1,181 @@
+{"audits": [
+{
+  "claim_id": "C15",
+  "verdict": "UNFAITHFUL",
+  "scope": "SUB_STEP",
+  "back_translation": "For all natural numbers d and r: if d*(d-1)/2 <= r (computed in R), then d <= (1 + sqrt(1 + 8r))/2 (in R). No other hypotheses; no supporting definitions.",
+  "binders": [
+    {"binder": "d : N", "bin": "TYPING", "citation": "l. 123: d = dim_{F_p} A(F)/p is a natural number"},
+    {"binder": "r : N", "bin": "EXCESS", "citation": "l. 123 has the specific quantity r1(F)+r2(F)+nu-1; Lean abstracts it to an arbitrary natural, so the identification dim_{F_p}(E(F) (x) Z_p)/p = r1+r2+nu-1 is never stated"},
+    {"binder": "h : d(d-1)/2 <= r", "bin": "EXCESS", "citation": "proof step of l. 118 (surjection E(F) -> A(F) wedge A(F) and dim(A wedge A)/p = d(d-1)/2), moved into the premises"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 1, "DECLARED": 0, "EXCESS": 2},
+  "added_hypotheses": ["d(d-1)/2 <= r (the corollary's proof content, l. 118)"],
+  "dropped_hypotheses": ["X(L(F)) = 0 (l. 121) -- replaced by its arithmetic consequence"],
+  "deviations": ["Docstring declares 'only the arithmetic step is formalised'; this is not benign: it removes the unit-rank count r1+r2+nu-1 (the record's own error_potential 'r1+r2+nu-1 vs r1+r2+nu') and the wedge-dimension count from what is checked"],
+  "convention_risks": ["comparison done in R so no Nat truncation in d-1; sqrt argument 1+8r >= 1 > 0, so Real.sqrt junk value never arises; division by 2 is real division"],
+  "nonvacuity_witness": "d = 2, r = 1 (1 <= 1, conclusion 2 <= 2)",
+  "underspecified_source": false,
+  "first_mismatch": "The paper's statement (l. 121-127) is Corollary 2.2.3: X(L(F)) = 0 implies dim A(F)/p <= (1+sqrt(1+8(r1+r2+nu-1)))/2. The Lean replaces the premise by d(d-1)/2 <= r with r an arbitrary natural -- a proof step of l. 118 placed in the hypotheses -- so neither the dimension count of E(F) (x) Z_p mod p (= r1+r2+nu-1) nor that of A wedge A (= d(d-1)/2) is checked. Only the final quadratic-solving step is formalised.",
+  "suggested_fix": "The arithmetic rendering itself is correct; either re-type the claim record so its statement_lines are only the arithmetic step (and add a separate claim for 'dim (E(F) (x) Z_p)/p = r1+r2+nu-1 and dim (A wedge A)/p = d(d-1)/2', routed informally), or treat C15 as a SUB_STEP and do not let its Lean verdict settle Corollary 2.2.3.",
+  "rationale": "The arithmetic implication is faithfully encoded, but the claim record's statement lines are the whole corollary, and the decisive inputs (unit-rank count, wedge dimension) are smuggled in as the hypothesis on an abstract r.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C98",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every natural n with n mod 2 = 0, 2 <= n and n <= 6: (a) in R, 1 + 8(0 + n/2 + 0 - 1) = 4n - 7; (b) (1 + sqrt(4n - 7))/2 < 3; (c) every natural d with d <= (1 + sqrt(4n - 7))/2 satisfies d <= 2.",
+  "binders": [
+    {"binder": "n : N", "bin": "TYPING", "citation": "n = [k:Q], l. 236"},
+    {"binder": "n % 2 = 0", "bin": "DECLARED", "citation": "k a CM-field (l. 28, 224), so [k:Q] even; declared in docstring"},
+    {"binder": "2 <= n", "bin": "DECLARED", "citation": "a CM-field is a totally imaginary quadratic extension of a totally real field, so [k:Q] >= 2; declared in docstring"},
+    {"binder": "n <= 6", "bin": "SOURCE", "citation": "Prop 2.4.1(i), l. 226, cited 'by ... (i)' at l. 238"},
+    {"binder": "r1 = 0, r2 = n/2, nu = 0 (literals in conjunct (a))", "bin": "DECLARED", "citation": "k CM so totally imaginary (r1 = 0, r2 = [k:Q]/2); nu = 0 since p splits completely, hence is unramified, in k while it ramifies in Q(mu_p) (assumptions.md, implicit conditions). Declared in docstring translation."}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 1, "DECLARED": 3, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["n even and n >= 2 made explicit (implicit for [k:Q] of a CM-field)", "r1 = 0, r2 = n/2, nu = 0 substituted as literals; these are facts of the CM, p-split setting, not checked by Lean", "the inequality dim A(k)/p <= (1+sqrt(4n-7))/2 itself is the application of Cor 2.2.3 (C15, cited); Lean checks the substitution 1+8(r1+r2+nu-1) = 4n-7, the strict bound < 3, and the integrality consequence <= 2"],
+  "convention_risks": ["n/2 is real division, exact because n is even (and conjunct (a) holds as a real identity regardless)", "sqrt(4n-7): 4n-7 >= 1 for n >= 2, so no junk value", "d cast N -> R, monotone; no Nat subtraction"],
+  "nonvacuity_witness": "n = 6 (sqrt 17 ~ 4.12, bound ~ 2.56)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The numeric content of l. 234-238 (substitution into Cor 2.2.3, strict bound < 3, hence dim <= 2) is encoded exactly; the setting facts r1 = 0, r2 = n/2, nu = 0, n even >= 2 are declared and benign.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C30",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p with p != 2 and all a, b in ZMod p: (1) if a != 0, b != 0 and a^2 + b^2 = 0 then a + b != 0; and (2) if a = 0 and b = 0 then a + b = 0.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 28, 58: p a prime"},
+    {"binder": "p != 2", "bin": "STANDING", "citation": "l. 12, 28, 58: p odd"},
+    {"binder": "a b : ZMod p", "bin": "TYPING", "citation": "residues of a, b in Z_p mod p (notation.md; congruences mod p at l. 337-339)"},
+    {"binder": "a != 0, b != 0, a^2 + b^2 = 0", "bin": "SOURCE", "citation": "'A(k) is cyclic' via Cor 3.1.5(ii), l. 338, as invoked at l. 419"},
+    {"binder": "a = 0, b = 0", "bin": "SOURCE", "citation": "'dim A(k)/p = 2' via Cor 3.1.5(iii), l. 339, as invoked at l. 420"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 2, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["ZMod p is a field under Fact p.Prime; no division used"],
+  "nonvacuity_witness": "p = 5, a = 1, b = 2 (1 + 4 = 0 in ZMod 5); second conjunct: a = b = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The derivation at l. 419-421 passes from Cor 3.1.5(ii)/(iii) (dependency C29) to a+b != 0 / a+b = 0 mod p; Lean states exactly those two implications over ZMod p with p odd.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C52",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p and all a, b, c in the p-adic integers Z_p: det [[a, b, c], [-c, a, b], [-b, -c, a]] = (a - b + c) * ((a^2 + b c) + (b^2 - a c) + (c^2 + a b)).",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "a b c : Z_[p]", "bin": "TYPING", "citation": "a, b, c in Z_p, l. 678"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["none: polynomial identity in a commutative ring; matrix entries match l. 741 row by row"],
+  "nonvacuity_witness": "p = 2 (any prime), a = b = c = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Matrix A of l. 741 and |A| of l. 689 are transcribed exactly; the claim 'det A coincides with |A|' (l. 745) is the stated equality.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C53",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "Define Aprime a b c := the 4x4 matrix over ZMod p with rows (1,0,0,0), (0,a,b,c), (0,-c,a,b), (0,-b,-c,a). Claim: for every prime p with p != 2 and all a, b, c in ZMod p, det(Aprime a b c) != 0 iff rank(Aprime a b c) = 3.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "p != 2", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "a b c : ZMod p", "bin": "TYPING", "citation": "A' mod p, l. 731; a, b, c in Z_p (l. 678) reduced mod p"},
+    {"binder": "Aprime (definition body)", "bin": "SOURCE", "citation": "l. 723-728, entries match"},
+    {"binder": "'A(k) = 0' rendered as det(A' mod p) != 0", "bin": "DECLARED", "citation": "A(k) = coker of A' over the local ring Z_p (l. 729-731); coker = 0 iff det A' is a unit iff det(A' mod p) != 0. Declared in docstring; does not make the claim easier."}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 2, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["A(k) = 0 encoded as det(A' mod p) != 0 (declared, benign)", "only the first of the three displayed equivalences (l. 733-737) is formalised (declared, NOT benign: weakens the conclusion)"],
+  "convention_risks": ["Matrix.rank over ZMod p is the field rank since p is prime (Fact instance gives Field)"],
+  "nonvacuity_witness": "p = 3, a = b = c = 0",
+  "underspecified_source": false,
+  "first_mismatch": "The paper's display (l. 732-738) is a three-line trichotomy (A(k)=0 <-> rank 3; A(k) cyclic <-> rank 2; dim A(k)/p = 2 <-> rank 1); the Lean keeps only the first line, so a proof of it would leave the other two unchecked (a refutation of it does refute the paper).",
+  "suggested_fix": "Encode dim_{F_p} A(k)/p as 4 - rank(Aprime a b c) (coker of A' mod p is A(k)/p, and A(k) = 0 iff this is 0 by Nakayama) and state all three lines: (4 - rank = 0 <-> rank = 3) and (4 - rank = 1 <-> rank = 2) and (4 - rank = 2 <-> rank = 1); or keep the det rendering for line 1 and add the two dimension lines as conjuncts.",
+  "rationale": "The matrix and the A(k)=0 encoding are faithful, but scope is one third of the printed trichotomy, so the statement is a weakened conclusion.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C56",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p and all a, b, c in Z_p: det [[a, c], [-b - c, a + b]] = (a^2 + b c) + (c^2 + a b), and det [[b, c], [a - c, a + b]] = (b^2 - a c) + (c^2 + a b).",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "a b c : Z_[p]", "bin": "TYPING", "citation": "l. 678"},
+    {"binder": "second matrix [[b, c], [a - c, a + b]]", "bin": "DECLARED", "citation": "l. 759: exponent matrix of y^b z^c and y^{a-c} z^{a+b} in the (y, z) coordinates, by analogy with l. 751-755 (x^a z^c, x^{-b-c} z^{a+b} -> [[a, c], [-b-c, a+b]]); declared in docstring"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["the '!= 0' parts of l. 755 and l. 759 are not included; the claim record restricts C56 to the determinant identities and the non-vanishing is claim C55 (declared)", "the second 2x2 matrix is reconstructed from the generators named at l. 759 (the paper does not display it)"],
+  "convention_risks": ["none: polynomial identities in a commutative ring"],
+  "nonvacuity_witness": "p = 2, a = b = c = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Both determinant identities match the paper's matrices (the second reconstructed in the same way as the first); the non-vanishing assertions are a declared split to C55, matching the claim record's restatement.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C57",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p and all a, b, c in Z_p: (a + b + c)^3 + (a + b - c)^3 = 2 (a + b) ((a + b)^2 + 3 c^2).",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "a b c : Z_[p]", "bin": "TYPING", "citation": "l. 678"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["none: polynomial identity; numerals 2, 3 are ring elements of Z_p"],
+  "nonvacuity_witness": "p = 2, a = b = c = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Exact transcription of the identity at l. 766.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C59",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p and all a, b, c in Z_p: -det [[a+b-c, 0, -a-b-c], [a+b+c, a+b-c, 0], [0, a+b+c, -a-b+c]] = (a+b+c)^3 + (a+b-c)^3.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 12, 58"},
+    {"binder": "a b c : Z_[p]", "bin": "TYPING", "citation": "l. 678"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["the trailing '\\equiv 0 (mod p)' of l. 838 (part of 'K(G) = 0 iff ...', which conflicts in sign with Lemma 4.1.8's '|K| not\\equiv 0' at l. 768) is excluded; the claim record restricts C59 to the determinant identity, and the docstring declares the congruence is reviewed informally. That clause must be audited elsewhere."],
+  "convention_risks": ["none: polynomial identity; 3x3 matrix entries match l. 832-836 row by row"],
+  "nonvacuity_witness": "p = 2, a = b = c = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The determinant identity of l. 832-838 is transcribed exactly; the excluded congruence clause is a declared split, consistent with the claim record's restatement.",
+  "reviewer": "subagent"
+}
+]}

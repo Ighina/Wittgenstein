@@ -1,0 +1,35 @@
+{"audits": [{
+  "claim_id": "C51",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "iterT n k := Nat.ceil(100 * (n:R)^(1/k) * Real.log n) (real rpow, natural log). claim: there exists a real C such that for all natural n, k with 2 <= n, 2 <= k and k <= Nat.floor(Real.log n / Real.log 2), we have (iterT n k : R) * k <= C * k * (n:R)^(1/k). No other definitions; no probability, epsilon or gamma appear.",
+  "binders": [
+    {"binder": "C : R (existential, outermost)", "bin": "SOURCE", "citation": "l. 340: the O(.) constant, uniform in n, k (and in the cancelled gamma, eps)"},
+    {"binder": "n k : N (universal, inside C)", "bin": "TYPING", "citation": "n = |V| (graph size), k integer parameter, l. 336"},
+    {"binder": "2 <= n", "bin": "DECLARED", "citation": "docstring 'n >= 2 implicit'; redundant since 2 <= k <= floor(log n/log 2) already forces n >= 4"},
+    {"binder": "2 <= k", "bin": "SOURCE", "citation": "l. 336 k in {2,...}; standing l. 222"},
+    {"binder": "k <= floor(log n / log 2)", "bin": "SOURCE", "citation": "l. 336, l. 222 (ratio is base-independent)"},
+    {"binder": "iterT n k = ceil(100 n^{1/k} log n)", "bin": "SOURCE", "citation": "l. 216 definition of t"},
+    {"binder": "cancellation of the common positive factor log^{1.5}(n) * log(n t k/gamma)/eps (gamma in (0,1/2], eps in (0,1] removed)", "bin": "DECLARED", "citation": "docstring 'the common factor is cancelled'; factor > 0 for n >= 2, gamma <= 1/2, so the O-statement over (n,k,gamma,eps) is equivalent to t*k <= C*k*n^{1/k} over (n,k); gamma/eps ranges (l. 336, l. 183) are nonempty"}
+  ],
+  "bin_counts": {"SOURCE": 4, "STANDING": 0, "TYPING": 1, "DECLARED": 2, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "n >= 2 stated explicitly (implied by the k-range).",
+    "Common positive factor log^{1.5}(n) log(n t k/gamma)/eps cancelled; equivalent form, gamma and eps disappear legitimately.",
+    "log taken as natural log in t; changes t only by a bounded constant factor (ceil(100x) >= 100 ln 4 > 1 in range), so the O-statement is unchanged.",
+    "Only the first relation of display (3) (l. 340: Cor. 4.1 at eps/(tk), gamma/(tk) gives the O(k n^{1/k} log^{1.5} n log(ntk/gamma)/eps) bound) is encoded, exactly as the claim record's restatement specifies. The second relation on l. 341 (= O(k n^{1/k} log^{2.5} n log k log(1/gamma)/eps), via Prop. E.2) is NOT encoded. Consequence: a proof of `claim` does not certify all of display (3); a proof of `not claim` does refute display (3) (if the l. 341 equality of O-classes held, the chain's validity would be equivalent to this step; if it fails, the display is wrong anyway)."
+  ],
+  "convention_risks": [
+    "Real.log n > 0 since n >= 2; rpow base n >= 2 positive; 1/k real division with k >= 2, no zero division.",
+    "Nat.floor of log n/log 2 is on a positive real; Nat.ceil of a positive real; Nat-to-Real casts are value-preserving.",
+    "No Nat subtraction, empty sums, or sup/inf junk values."
+  ],
+  "nonvacuity_witness": "n = 8, k = 2 (floor(log 8/log 2) = 3 >= 2); indeed every n >= 4 with k = 2 satisfies the hypotheses, so the universal ranges over an infinite set and the existential over C is not trivially satisfiable by the encoding.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": "Optional, to reach FULL_CLAIM: conjoin the l. 341 equality, e.g. also assert exists C', for all n k gamma in range, k n^{1/k} log^{1.5} n log(n t k/gamma) <= C' k n^{1/k} log^{2.5} n log k log(1/gamma) (and the reverse if '=' is read as equality of O-classes).",
+  "rationale": "The Lean statement is an equivalent cancelled form of the first O-relation of display (3) with t as defined at l. 216 and the paper's k-range, uniform constant outermost; all deviations are declared and benign. Scope is SUB_STEP (the l. 341 Prop. E.2 equality is not encoded), accepted because the claim record's restatement defines the claim as exactly this step; a refutation transfers to the paper, a proof would not close all of (3).",
+  "reviewer": "subagent"
+}]}

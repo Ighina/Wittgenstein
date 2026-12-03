@@ -1,0 +1,53 @@
+{"audits": [
+{
+  "claim_id": "C14",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every function c : N -> N with c 1 = 0 such that for every natural n > 1 either (a) there is a natural m with 1 <= m, 2m <= n and c n <= c m + 2, or (b) there is a natural m with 1 <= m < n and c n <= c m, it holds that for every natural n >= 1, (c n : R) <= 2 * log_2 n (Real.logb 2, argument the real cast of n).",
+  "binders": [
+    {"binder": "c : N -> N (abstract hop count by tree size)", "bin": "DECLARED", "citation": "docstring: tree abstracted to its size recursion; c n = max over n-vertex rooted trees and vertices u of the number of released distances composed for d(z,u) (l. 414)"},
+    {"binder": "c 1 = 0", "bin": "SOURCE", "citation": "l. 414 'the base case of n = 1 is vacuously true' (single vertex, nothing released)"},
+    {"binder": "1 < n (inductive case)", "bin": "SOURCE", "citation": "l. 414 'Suppose n > 1'"},
+    {"binder": "branch (a): 1 <= m, 2m <= n, c n <= c m + 2", "bin": "SOURCE", "citation": "l. 404-406 children subtrees have at most n/2 vertices; l. 414 d(z,z_i) = d(z,z*) + d(z*,z_i): two released distances plus recursion on T_i"},
+    {"binder": "branch (b): 1 <= m < n, c n <= c m", "bin": "SOURCE", "citation": "l. 406 T_0 rooted at z with V_0 = V - (V_1..V_t), recursed on with root z (l. 408), no extra released distance; disjunction only weakens the hypothesis, so the Lean claim is at least as strong as the paper's step (which silently omits u in V_0)"},
+    {"binder": "1 <= n (conclusion range)", "bin": "TYPING", "citation": "trees have n >= 1 vertices; log of n"},
+    {"binder": "Real.logb 2", "bin": "STANDING", "citation": "l. 414 identity 2 log(n/2) = 2 log(n) - 2 fixes base 2; l. 477 base in {2, e}"}
+  ],
+  "bin_counts": {"SOURCE": 4, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["The tree recursion is abstracted to a recursion on the number of vertices (declared). It is sound: the true worst-case count c(n) over n-vertex rooted trees satisfies the Lean hypotheses (u in V_i, i >= 1: |V_i| <= n/2 and two extra hops; u in V_0: |V_0| < n and no extra hop), so the Lean conclusion implies the paper's bound 2 log_2 n for every tree."],
+  "convention_risks": ["2*m <= n in N is exactly m <= n/2 over R; no truncating subtraction or division used", "Real.logb 2 (n:R) with n >= 1 is nonnegative; n = 0 excluded by 1 <= n", "c n cast to R; no coercion issue"],
+  "nonvacuity_witness": "c = fun _ => 0 satisfies c 1 = 0 and branch (b) with m = 1 for every n > 1; the hypotheses are satisfiable and the conclusion is non-trivial (e.g. c n = 2*Nat.log 2 n satisfies branch (a)).",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The claim record is the proof step itself (PROOF_STEP, l. 414); Lean states the induction claim for any count function obeying the algorithm's size recursion, including the V_0 branch the paper skips, which only strengthens the statement. The only deviation is the declared, benign tree-to-size abstraction.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C35",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "iterT n k := Nat.ceil(100 * (n:R)^(1/k) * Real.log n). sizeEvent n k A (A : N -> Finset (Fin n)) := for all naturals i with 1 <= i <= k - 1 (truncated), (iterT n k / 4) * (n:R)^(1 - (i+1)/k) <= |A i|. claim := for all naturals n, k with 2 <= n, 2 <= k, k <= Nat.floor(Real.log n / Real.log 2), there exists a family A : N -> Finset (Fin n) satisfying sizeEvent n k A.",
+  "binders": [
+    {"binder": "n k : N", "bin": "TYPING", "citation": "n = |V|, k integer parameter (Theorem 4.2, l. 210)"},
+    {"binder": "2 <= n", "bin": "DECLARED", "citation": "docstring 'n >= 2 implicit'; implied anyway by 2 <= k <= floor(log2 n), which forces n >= 4"},
+    {"binder": "2 <= k, k <= floor(log n / log 2)", "bin": "STANDING", "citation": "l. 222 'we assume that 2 <= k <= floor(log(n)/log(2))'"},
+    {"binder": "iterT = ceil(100 n^{1/k} log n) with Real.log", "bin": "SOURCE", "citation": "l. 216 definition of t; base e vs 2 (l. 477) declared, base 2 only enlarges t so a refutation transfers"},
+    {"binder": "A : N -> Finset (Fin n), constraint for 1 <= i <= k-1", "bin": "DECLARED", "citation": "l. 216 A_i subset of V, [k-1] = {1..k-1} (l. 214); nesting and sampling structure dropped (only weakens the existence requirement)"},
+    {"binder": "conclusion: exists A with sizeEvent (replaces P[event] >= 1 - 1/(2n^2))", "bin": "EXCESS", "citation": "l. 256 is a probability statement about Algorithm 2's random sets; Lean asserts only that the event is non-empty"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 1, "DECLARED": 2, "EXCESS": 1},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["the sampling distribution of Algorithm 2 and the probability bound 1 - 1/(2n^2)"],
+  "deviations": ["Probability statement replaced by non-emptiness of its event (declared as refutation-only).", "Real.log (base e) for log; declared, base 2 only makes t larger.", "A_i are arbitrary subsets of Fin n, not the nested sampled sets."],
+  "convention_risks": ["k - 1 is Nat subtraction, safe since k >= 2", "(1:R)/k and (i+1)/k are real divisions with k >= 2, no division by zero", "Real.rpow of n >= 2 positive base, well-defined", "Nat.floor of log n / log 2 matches the paper's floor", "Nat.ceil of a positive real matches the paper's ceiling"],
+  "nonvacuity_witness": "n = 4, k = 2 satisfies all hypotheses (floor(log 4 / log 2) = 2); the conclusion is a genuine existence statement (it is false at this witness since t/4 = 278/4 > 4 = n, but that is mathematics, not encoding).",
+  "underspecified_source": false,
+  "first_mismatch": "The paper's conclusion is 'P[for all i in [k-1], |A_i| >= (t/4) n^{1-(i+1)/k}] >= 1 - 1/(2n^2)'; Lean's conclusion is only 'some family of subsets of V satisfies the size bounds', a strictly weaker necessary consequence. A proof of `claim` certifies nothing about Lemma 4.4.",
+  "suggested_fix": "Either model Algorithm 2's sampling as a PMF over families (A^r_i) and state P[sizeEvent] >= 1 - 1/(2n^2), or keep this file and treat it strictly as refutation-only: the reduction is sound (P >= 1 - 1/(2n^2) > 0 implies the event is non-empty; arbitrary subsets only enlarge the event; base-e t is at most base-2 t), so a Lean proof of `not claim` does refute Lemma 4.4 as stated, but a proof of `claim` must not be reported as verifying it.",
+  "rationale": "Declared necessary-condition encoding: sound for refutation (not claim implies the lemma is false), but scope is a weakened conclusion, so it cannot be FAITHFUL to Lemma 4.4.",
+  "reviewer": "subagent"
+}
+]}

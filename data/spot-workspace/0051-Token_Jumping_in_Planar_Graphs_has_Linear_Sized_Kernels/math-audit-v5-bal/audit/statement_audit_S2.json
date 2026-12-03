@@ -1,0 +1,133 @@
+{"audits": [
+{
+  "claim_id": "C18",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all natural numbers p, x, k: if p <= 3x and x <= 2k, then (i) 4p + 2*(k -. 1) <= 4*(3x) + 2k (truncated subtraction), (ii) 4*(3x) + 2k <= 12*(2k) + 2k, and (iii) 12*(2k) + 2k = 26k. No supporting definitions.",
+  "binders": [
+    {"binder": "p : ℕ  (= |𝒫|)", "bin": "TYPING", "citation": "l. 33, cardinality of the set of X-pairs"},
+    {"binder": "x : ℕ  (= |X|)", "bin": "TYPING", "citation": "l. 11"},
+    {"binder": "k : ℕ", "bin": "TYPING", "citation": "l. 1, number of tokens"},
+    {"binder": "p ≤ 3 * x", "bin": "STANDING", "citation": "l. 33: |𝒫| ≤ 3|X|; used in l. 68 step 4|𝒫| → 4(3|X|)"},
+    {"binder": "x ≤ 2 * k", "bin": "STANDING", "citation": "l. 11: |X| ≤ 2k; used in l. 68 step 12|X| → 12(2k)"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 2, "TYPING": 3, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": [
+    "k - 1 is truncated in ℕ: for k = 0 Lean's LHS is 4p while the paper's integer LHS is 4p - 2; truncation only increases the LHS, so the Lean inequality (i) implies the integer one.",
+    "The l. 67 step 2|𝒫| + 2|𝒫| + 2(k-1) ≤ 4|𝒫| + 2(k-1) (whose LHS sits on l. 66) is not restated; it is the identity 2p+2p = 4p and cannot fail."
+  ],
+  "nonvacuity_witness": "p = 3, x = 1, k = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean chain is exactly the arithmetic of l. 67-68 under the two bounds the paper cites (|𝒫| ≤ 3|X|, |X| ≤ 2k); directions, constants and the final equality 26k match.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C19",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For all natural numbers x, c1, c2, c3, k: if x <= 2k, c1 < 4k, c2 <= 26k and c3 <= 8k, then x + c1 + c2 + c3 <= 2k + 4k + 26k + 8k and 2k + 4k + 26k + 8k = 40k. No graph, no vertex set, no definitions.",
+  "binders": [
+    {"binder": "x c₁ c₂ c₃ k : ℕ", "bin": "TYPING", "citation": "cardinalities |X|, |C_1|, |C_2|, |C_3|, token count k (l. 11-16)"},
+    {"binder": "x ≤ 2 * k", "bin": "STANDING", "citation": "l. 11"},
+    {"binder": "c₁ < 4 * k", "bin": "STANDING", "citation": "l. 25 (after Claim 1)"},
+    {"binder": "c₂ ≤ 26 * k", "bin": "STANDING", "citation": "l. 63-68 (bound on |∪_{Y∈𝒫} C_Y|, identified with C_2)"},
+    {"binder": "c₃ ≤ 8 * k", "bin": "STANDING", "citation": "l. 27, Claim 2"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 4, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Docstring declares that the vertex accounting |V(G)| = |X| + |C_1| + |C_2| + |C_3| is not formalised. This is not benign: it drops a conjunct of the conclusion and makes the claim easier."
+  ],
+  "convention_risks": [],
+  "nonvacuity_witness": "x = c1 = c2 = c3 = 0, k = 1",
+  "underspecified_source": false,
+  "first_mismatch": "The paper's l. 72 asserts |V(G)| = |X| + |C_1| + |C_2| + |C_3| ≤ 40k (the claim record's restatement includes |V(G)| ≤ |X| + |C_1| + |C_2| + |C_3|). Lean keeps only the numeric sum bound, so the equality/accounting step, which is the only non-trivial content of the line, is dropped. It is also the risky part: the classes C_Y over all Y ⊆ X already partition V(G), so X ⊆ C_1 ∪ C_2 ∪ C_3 and the stated equality with the extra |X| term is in doubt.",
+  "suggested_fix": "Quantify over the graph objects: ∀ {V} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (Is It : Finset V) (k : ℕ), Is/It independent of card k, with X := Is ∪ It, C Y := univ.filter (fun v => G.neighborFinset v ∩ X = Y), C1/C2/C3 := biUnion of C Y over Y ∈ X.powerset with card ≤ 1 / = 2 / ≥ 3; conclude Fintype.card V = X.card + C1.card + C2.card + C3.card (as written; or ≤ if the reading is the inequality) ∧ (C1.card < 4k → C2.card ≤ 26k → C3.card ≤ 8k → Fintype.card V ≤ 40k).",
+  "rationale": "Only the arithmetic tail is formalised; the vertex-count identity |V(G)| = |X| + |C_1| + |C_2| + |C_3| stated on l. 72 and in the claim record is dropped, so a proof of this Lean statement would not certify the claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C20",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "TJStep G k A B: A is independent in G with |A| = k, B is independent with |B| = k, and there exist u in A and v not in A with B = (A \\ {u}) ∪ {v}. claim: for every finite type V with decidable equality and every simple graph H on V (decidable adjacency) that is acyclic and has every vertex degree <= 2, for every k and all finsets A, B that are independent in H with |A| = |B| = k, there exist n <= 2k and a sequence f : ℕ → Finset V with f 0 = A, f n = B and TJStep H k (f i) (f (i+1)) for every i < n.",
+  "binders": [
+    {"binder": "{V : Type} [Fintype V] [DecidableEq V]", "bin": "TYPING", "citation": "finite graphs throughout (l. 1, 11); decidability is pure typing"},
+    {"binder": "H : SimpleGraph V, [DecidableRel H.Adj]", "bin": "TYPING", "citation": "l. 74 'every linear forest' (simple graph)"},
+    {"binder": "H.IsAcyclic", "bin": "SOURCE", "citation": "l. 74 linear forest = disjoint union of paths (l. 72)"},
+    {"binder": "∀ v, H.degree v ≤ 2", "bin": "SOURCE", "citation": "l. 74 / l. 72; acyclic + max degree ≤ 2 on a finite graph is exactly a disjoint union of paths"},
+    {"binder": "k : ℕ", "bin": "SOURCE", "citation": "l. 74 'of size k'"},
+    {"binder": "A B : Finset V", "bin": "SOURCE", "citation": "l. 74 'every independent set ... to every other'"},
+    {"binder": "H.IsIndepSet A ∧ A.card = k", "bin": "SOURCE", "citation": "l. 74"},
+    {"binder": "H.IsIndepSet B ∧ B.card = k", "bin": "SOURCE", "citation": "l. 74"},
+    {"binder": "TJStep (both endpoints independent of size k; one token moved from u ∈ A to v ∉ A)", "bin": "SOURCE", "citation": "l. 1 definition of token jumping and intermediate-arrangement requirement"}
+  ],
+  "bin_counts": {"SOURCE": 7, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": [
+    "V : Type (universe 0) only; harmless for finite graphs.",
+    "n = 0 allowed, so A = B is handled by the empty sequence; k = 0 gives A = B = ∅.",
+    "f : ℕ → Finset V values beyond n are unconstrained; irrelevant."
+  ],
+  "nonvacuity_witness": "V = Fin 4, H the path 0-1-2-3, k = 2, A = {0,2}, B = {1,3}",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Linear forest, token-jump step (with independence and size k at every intermediate set) and the 'at most 2k steps' bound are encoded exactly, with the paper's quantifier order (forest, then k, then both sets, then existence of the sequence).",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C23",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For all natural numbers x, k: if x <= 2k then 12x + 2k < 24k + 2k (strict).",
+  "binders": [
+    {"binder": "x k : ℕ", "bin": "TYPING", "citation": "x = |X|, k tokens (l. 1, 11)"},
+    {"binder": "x ≤ 2 * k", "bin": "STANDING", "citation": "l. 11: |X| ≤ 2k, the only bound on |X| the paper provides"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Sub-step: only the last step '12|X| + 2k < 24k + 2k' of the l. 87-89 chain is formalised, as the claim record's label ('strict inequality step') and restatement ('The last step of the chain') scope it. The l. 87-88 bounds on |J_s|, the strict steps 'Σ 2 + 2k + Σ 4 < 4|𝒫| + 2k' and '4|𝒫| + 2k < 12|X| + 2k', and the final equality 24k + 2k = 26k are not covered by this statement."
+  ],
+  "convention_risks": ["None: ℕ addition and multiplication only; strictness of < preserved."],
+  "nonvacuity_witness": "x = 0, k = 1 (hypothesis satisfiable; note x = 2k makes the conclusion false, which is mathematical, not an encoding artefact)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The strict inequality and its single premise |X| ≤ 2k are exactly the paper's step on l. 89; the statement is a faithful sub-step as scoped by the claim record, but it does not certify the rest of the l. 87-89 chain.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C25",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For every natural k: 26k + 26k + k = 53k and 2k + 4k + 53k + 8k = 67k. No hypotheses, no definitions.",
+  "binders": [
+    {"binder": "k : ℕ", "bin": "TYPING", "citation": "l. 1"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [
+    "|J_s| ≤ 26k, |J_t| ≤ 26k (proof of Claim 6, l. 89), |J_m| = k (l. 78)",
+    "|X| ≤ 2k (l. 11), |C_1| < 4k (l. 25), |C_3| ≤ 8k (l. 27)"
+  ],
+  "deviations": [],
+  "convention_risks": [],
+  "nonvacuity_witness": "k = 1 (no hypotheses)",
+  "underspecified_source": false,
+  "first_mismatch": "l. 92 (the claim's statement_lines and key_quote) asserts the inequalities |J_s ∪ J_t ∪ J_m| ≤ |J_s| + |J_t| + |J_m| ≤ 26k + 26k + k and |V(G')| ≤ |X| + |C_1| + |J_s ∪ J_t ∪ J_m| + |C_3| ≤ 2k + 4k + 53k + 8k. Lean keeps only the two numeric identities 26+26+1 = 53 and 2+4+53+8 = 67, which cannot fail; every inequality, and the vertex accounting for G' (which omits the C_2 vertices of non-Big pairs and the endpoints z^ℓ, z^r not placed in J_s/J_t), is dropped.",
+  "suggested_fix": "At minimum state the arithmetic chain with its premises: ∀ js jt jm x c₁ c₃ k : ℕ, js ≤ 26*k → jt ≤ 26*k → jm = k → x ≤ 2*k → c₁ < 4*k → c₃ ≤ 8*k → js + jt + jm ≤ 53*k ∧ x + c₁ + (js + jt + jm) + c₃ ≤ 67*k; for the full claim, add the graph objects (G, X, C_1, C_3, J_s, J_t, J_m, G' := G minus (∪_{𝒫_Big} N^Int(Y)) \\ (J_s ∪ J_t ∪ J_m)) and conclude Fintype.card V(G') ≤ X.card + C1.card + (Js ∪ Jt ∪ Jm).card + C3.card.",
+  "rationale": "The Lean statement is two coefficient identities; the paper's l. 92 claim is a pair of inequalities depending on earlier bounds and on a vertex accounting for G', none of which is encoded, so proving it certifies nothing about l. 92.",
+  "reviewer": "subagent"
+}
+]}

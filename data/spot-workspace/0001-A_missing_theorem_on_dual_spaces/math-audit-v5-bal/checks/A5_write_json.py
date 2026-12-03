@@ -1,0 +1,92 @@
+import json
+OUT = r"C:\Users\Iacopo\Documents\Github\Wittgenstein\data\spot-workspace\0001-A_missing_theorem_on_dual_spaces\math-audit-v5-bal\audit\adversary_A5.json"
+
+
+def R(cid, conf, hint, note, restate, attack, steps, ledger, cross, evidence, alt=None, checks=None):
+    return {"claim_id": cid, "outcome": "NO_DEFECT_FOUND", "error_detected": False, "confidence": conf,
+            "severity": None, "category": None, "defect_location": None, "exact_quote": None,
+            "evidence": evidence, "missing_hypothesis": None, "stated_elsewhere": None,
+            "counterexample": None, "checks": checks or [],
+            "passes": {"restate": restate, "attack": attack, "proof_steps": steps,
+                       "hypothesis_ledger": ledger, "cross_statement": cross},
+            "alternate_readings": alt or [], "prover_hint": hint, "prover_note": note,
+            "new_claim_suggested": None}
+
+
+SCRIPT_OUT = ("```\nn=1: J with J^2=-I: 0; of these with sI+tJ isometric: 0\n"
+              "n=2: J with J^2=-I: 2; of these with sI+tJ isometric: 0\n"
+              "n=3: J with J^2=-I: 0; of these with sI+tJ isometric: 0\n"
+              "n=4: J with J^2=-I: 12; of these with sI+tJ isometric: 0\n```")
+
+rev = [
+    R("C03", 0.85, "prove",
+      "Two applications of Thm 4.1: to X^† (whose real dual X^{††} is complex), then to X (whose dual X^† is now complex).",
+      "X real Banach, X^{††} isometrically complex ⇒ X isometrically complex; plus (l.25) this statement ⇔ affirmative answer to Problem 1.",
+      "X=0 trivial; finite-dimensional X: X^{††}=X, tautological. No conflict with Ferenczi's Example 1, which concerns isomorphic (not isometric) structure.",
+      "Thm 1.1 from Thm 4.1 (applied to X^†, then to X): OK. l.25 direction Thm1.1⇒Prob1: X^† complex ⇒ (X^†)^† complex by Murray's trick ⇒ X complex: OK. 'Converse is trivial' (Prob1⇒Thm1.1, Prob1 applied twice): OK.",
+      "Only hypothesis (X real Banach, X^{††} complex) is used. Soundness rests on Thm 4.1 (C33).",
+      "Consistent with the rephrasing of Problem 1 (l.15) and the statement of Thm 4.1 (l.203).",
+      "Equivalence argument checked in both directions; no defect. Inherits correctness of Theorem 4.1 (C33)."),
+    R("C04", 0.78, "unclear",
+      "Banach part: Thm 4.1 twice + its canonical-structure clause gives J^{††}=L_i on X^{††}, so i_X(X) is ι-invariant; operator-space part is Lemma 3.2 with E=G, F=X.",
+      "X real operator space whose real operator-space bidual X^{††} has complex operator space structure ⇒ X has complex operator space structure G with G^{**} ≅ X^{††} real completely isometrically and weak* homeomorphically.",
+      "Contrast with Example 2 / Thm 3.3: a hypothesis on X^† alone is insufficient; here the hypothesis is on the bidual and G's matrix norms are inherited from X^{††}, so no conflict. Quaternion remark (Banach vs operator-space complex structure) not contradicted.",
+      "(1) Thm 4.1 on X^† ⇒ X^† complex, complex dual = X^{††} with its given structure, weak* homeo: OK. (2) Thm 4.1 on X ⇒ X complex (J), complex dual = X^†: OK. (3) '(L_i)^{††}=L_i': from the 'given complex structure' clause (as in Thm 3.3(1), J^†=L_i): OK. (4) ι i_X(X) ⊂ i_X(X) ('pleasant exercise'): GAP but immediate from (3): i_X(Jx)=J^{††}i_X(x)=ι i_X(x). (5) ι-invariant real operator subspace of a complex operator space is a complex operator space: OK. (6) G^{**}≅X^{††} via Lemma 3.2 with E=G, F=G_r=X: OK.",
+      "Hypothesis on X^{††} used in (1) (Banach part) and (5) (matrix norms). Uses Thm 4.1's last assertion (weak* homeomorphic complex duality) in (3); stated in Thm 4.1.",
+      "Lemma 3.2's statement has an index slip ('takes i_{F}(x) to i_{F††}(x)'), harmless here. Compatibility of the Thm 4.1 complex structure with the given one on X^{††} is exactly Thm 4.1's 'with its given complex structure' clause.",
+      "No defect; the left-to-reader inclusion is immediate. Confidence limited by reliance on Thm 4.1 and operator-space background outside the manuscript."),
+    R("C36", 0.85, "prove",
+      "With W = X with the Thm 4.1 structure, W^*≅Y complex-isometrically and σ(Y,X)=σ(W^*,W); weak*-continuous functionals on W^* are evaluations at w∈W.",
+      "The complex subspace of Y^* of σ(Y,X)-continuous complex functionals is real-isometric to X and complex-isometric to W.",
+      "No degenerate failure (X=0 trivial).",
+      "Last assertion of Thm 4.1 ⇒ Y≅W^* complex isometrically, weak* homeomorphically; σ(W^*,W)-continuous functionals = i_W(W): OK.",
+      "No hypotheses beyond Thm 4.1.",
+      "Consistent with Thm 4.1 and the pairing ⟨φ,x⟩=φ(x)−iφ(ix).",
+      "Immediate consequence of Thm 4.1's last assertion; no defect."),
+    R("C37", 0.7, "unclear",
+      "Strongly unique predual ⇒ T^†(X)=X for every surjective isometry T of Y ⇒ T weak* continuous; L_i is such an isometry. Example list is cited (Godefroy [19],[30]).",
+      "If Y=X^† has X as strongly unique isometric predual, every invertible (real) isometry of Y is weak* continuous; in particular L_i is, so Thm 4.1 follows by the Thm 3.3(1) argument. The listed cases are citations.",
+      "Under plain 'unique up to isometric isomorphism' the implication need not hold, but the paper writes '(strongly) unique', the notion for which it is standard.",
+      "Strong uniqueness ⇒ T^†(i_X X) is a predual subspace of Y^†, hence equals i_X X ⇒ T weak* continuous: OK. L_i is a surjective real isometry: OK. Weak* continuity of L_i suffices (l.207): OK. Example list: CITED, not checkable from manuscript.",
+      "Only hypothesis: strong uniqueness of the predual; used.",
+      "Consistent with the proof of Thm 4.1 (l.207: 'it suffices to prove that u is weak* continuous').",
+      "Core implication standard and correct; example list citation-dependent (not verified).",
+      alt=[{"reading": "'unique' = unique up to isometric isomorphism", "survives": "not necessarily"},
+           {"reading": "strongly unique (as in the parenthesis)", "survives": "yes"}]),
+    R("C38", 0.75, "unclear",
+      "Reduce via [5, Thm 3.1] to M=L∞(Ω,ℂ)⊕∞L∞(X,ℝ); L_i commutes with the M-projection onto the 2nd summand, which then inherits isometric complex structure, impossible for nonzero C(K,ℝ) (C39).",
+      "If A is a real commutative C*-algebra whose bidual has isometric complex Banach structure, then A^{††} ≅ L∞(Ω,ℂ) real *-isomorphically (and real completely isometrically), i.e. the real summand vanishes.",
+      "Finite-dimensional test: ℝ^n with sup norm (=C(K,ℝ), |K|≤4) admits no isometric complex structure (exhaustive over all Banach–Stone isometries); ℂ^n with sup norm does. Consistent.",
+      "(1) bidual ≅ L∞(Ω,ℂ)⊕∞L∞(X,ℝ) [5]: CITED. (2) L_i, a complex centralizer, commutes with every M-projection [22,§I.3]: GAP — needs that the real M-projection (0,1) of M_r lies in the complex centralizer (real M-projections of a complex space are complex linear; standard), not spelled out. (3) ran P invariant under L_i ⇒ isometric complex structure on L∞(X,ℝ): OK. (4) L∞(X,ℝ)≅C(K,ℝ), K≠∅ when summand ≠0: OK. (5) C39: OK. (6) [9, Thm 2.6]: CITED.",
+      "Hypothesis 'bidual has complex structure' used in (2); K≠∅ comes from 'second summand is not (0)'.",
+      "Consistent with C39.",
+      "No defect; one fillable gap (real M-projections of a complex Banach space are complex linear). Script output:\n" + SCRIPT_OUT,
+      checks=["checks/C39_CK_no_complex_structure.py"]),
+    R("C39", 0.92, "prove",
+      "Pointwise: u(k)∈{±1}; u(k)=1 gives (1+u)/√2=√2>1, so u≡−1; then J²(1)=u·(u∘τ)≡1≠−1, contradiction for K≠∅.",
+      "K nonempty compact Hausdorff; J surjective real-linear isometry of C(K,ℝ) with J²=−I, sI+tJ isometric. Banach–Stone: Jf=u·(f∘τ), u continuous ±1-valued, τ homeomorphism. |(1+u)/√2|≤1 ⇒ u≡−1; J²(1)=u·(u∘τ)=1≠−1.",
+      "K=∅: C(K,ℝ)=0 trivially has complex structure, so K≠∅ is needed (implicit; supplied in C38 by 'second summand not (0)'). |K|=2, τ=swap, u=(1,−1) gives J²=−I but fails the isometry condition, so the |…|≤1 step is genuinely needed. Exhaustive |K|≤4: no isometric complex structure.",
+      "Banach–Stone form: CITED, correct for real C(K). (sI+tJ)(1)=(1+u)/√2 with s=t=1/√2, norm ≤1 ⇒ u≡−1: OK. J²(1)=J(u)=u·(u∘τ)=1 contradicts −1: OK.",
+      "Uses J isometric surjective, the s=t=1/√2 isometry, J²=−I, K≠∅ (implicit).",
+      "Consistent with C38. (u≡−1 even gives (I+J)/√2·1=0, already contradicting isometry; the paper's route is valid anyway.)",
+      "Script `checks/C39_CK_no_complex_structure.py` output:\n" + SCRIPT_OUT,
+      checks=["checks/C39_CK_no_complex_structure.py"]),
+    R("C40", 0.85, "prove",
+      "Ng's theorem on X_r gives real predual E with E^†≅X_r; X_r carries X's complex structure, so Thm 4.1 gives complex E with E^*≅X complex isometrically.",
+      "X complex normed; τ a real Hausdorff LC topology with Ball(X) τ-compact ⇒ X complex-isometric to the complex dual of a complex Banach space.",
+      "Completeness of X not assumed but follows from Ng (X_r≅E^†). Finite-dim: norm topology, X=E^* — consistent.",
+      "Ng (real) ⇒ X_r≅E^†: CITED, OK. Y:=E^† with X's complex structure; Thm 4.1 ⇒ complex structure on E with complex dual Y (given structure) complex-isometrically: OK.",
+      "Hausdorff, locally convex, compact ball: exactly Ng's hypotheses; used.",
+      "Relies on Thm 4.1's 'with its given complex structure' clause for complex linearity.",
+      "No defect."),
+    R("C41", 0.85, "prove",
+      "Special case of Cor 4.2 with τ=σ(X,V) (Hausdorff since V total), or Dixmier's theorem + Thm 4.1.",
+      "X complex normed; V⊂X^† total with Ball(X) σ(X,V)-compact ⇒ X complex dual Banach space.",
+      "σ(X,V) is real, locally convex, Hausdorff (V separates points); instance of Cor 4.2.",
+      "Reduction to Cor 4.2: OK. Alternatively Dixmier (ball σ(X,V)-closed ⇒ V norming by bipolar ⇒ X≅(V̄)^†) then Thm 4.1: OK.",
+      "Totality gives Hausdorff; compactness gives the Ng/Dixmier hypothesis.",
+      "Consistent with C40.",
+      "No defect."),
+]
+json.dump({"reviews": rev}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(len(rev))

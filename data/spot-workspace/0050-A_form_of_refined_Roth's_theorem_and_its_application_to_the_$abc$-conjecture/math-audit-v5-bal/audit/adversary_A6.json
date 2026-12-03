@@ -1,0 +1,128 @@
+{
+ "reviews": [
+  {
+   "claim_id": "C10",
+   "outcome": "COUNTEREXAMPLE",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "critical",
+   "category": "Counterexample",
+   "defect_location": "statement of Theorem 2.1 (l. 204-208), inequality (14); the proof's x' (l. 395-409) depends on x",
+   "exact_quote": "There exist an extension field \\( K \\) of \\( \\kappa \\) and an element \\( x' \\in K \\) such that all but finitely many \\( x \\in \\kappa \\) satisfy the inequality",
+   "evidence": "Literal reading: $K$ and one $x'$ are fixed before $x$. Take $\\kappa=\\mathbb Q$, $S=\\{\\infty\\}$, $q=2$, $a_1=0$, $a_2=1$, $x=3^{2^k}$. For integer $x$: $\\overline N(x,\\infty)=0$, $\\overline N(x,0)=\\log 3$, $\\overline N(x,1)=\\log r(x-1)$, and for any fixed $x'$ in any $K$, $m(x'Q(x),\\infty)\\to 0$ since $|x'/(x(x-1))|_w\\to0$ at every archimedean $w$. By LTE $v_2(3^{2^k}-1)=k+2$, so $r(x-1)\\le 2(x-1)/2^{k+2}$ and (14) would force $(k+1)\\log 2-\\log 3\\le O(1)$ for all $k$. Script `checks/C10_fixed_xprime_counterexample.py` (x'=1 and x'=10^6):\n```\nk=4 v2(x-1)=6  LHS-RHS >= 2.3671236\nk=6 v2(x-1)=8  LHS-RHS >= 3.753418\nk=8 v2(x-1)=10 LHS-RHS >= 5.1397123\n```\nThe gap grows like $(k+1)\\log 2$, so infinitely many $x$ violate (14) for every constant. Under the alternative reading ($x'$ may depend on $x$) the statement is vacuous (take $|x'|$ huge so $2m(x'Q(x),\\infty)\\ge (q-1)h(x)$) and useless for Thm 1.4, whose proof needs $m(x'Q(x),\\infty)$ controlled. Even with the paper's own $x$-dependent $x'$ (Remark construction over $\\mathbb Q$, class number 1) (19)=(14) fails: see `checks/C23_paper_xprime_over_Q.py`.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": "kappa=Q, S={inf}, q=2, a=(0,1), any fixed K, x'; x=3^(2^k), k->inf: LHS-RHS of (14) >= (k+1)log2 - log3 - o(1)",
+   "checks": [
+    "checks/C10_fixed_xprime_counterexample.py",
+    "checks/C23_paper_xprime_over_Q.py"
+   ],
+   "passes": {
+    "restate": "For distinct a_j in kappa: exists K ⊇ kappa, x' in K, C, finite F: for x in kappa minus F, (q-1)h(x) <= Nbar(x,inf)+sum Nbar(x,a_j)+2m(x'Q(x),inf)+C. eps is unused.",
+    "attack": "q=2, a=(0,1), x=3^(2^k) over Q violates it for any fixed x' (verified numerically + LTE).",
+    "proof_steps": "lower bound m(Q)>=sum m(x,a_j)-C_S OK; first-main-theorem steps OK; (15)/(16) not contradicted by the witness; (17)/(18) WRONG (for x=3^(2^k), x'=a0: S_x'-2m(x'Q) unbounded); (19) truncation GAP (true only for x-dependent x'); construction of x' (l.395-409) uses a_0,a_inf defined from the factorisation of x -> x' depends on x, contradicting the statement's quantifier order.",
+    "hypothesis_ledger": "eps never used; 'a_j algebraic integers' reduction invoked via (11), which is Theorem 1.4's conclusion, not 2.1's.",
+    "cross_statement": "Thm 1.4 proof uses x' to make y=1/(x'Q(x)) integral; Remark builds x' from (x), so per-x. Statement and proof have different quantifier orders."
+   },
+   "alternate_readings": [
+    "x' fixed before x (literal): false, counterexample above",
+    "x' may depend on x: trivially true (take x' large), but then the 2m(x'Q(x),inf) term is uncontrolled and the deduction of Thm 1.4 collapses; with the paper's specific x' the inequality still fails"
+   ],
+   "prover_hint": "refute",
+   "prover_note": "kappa=Q,S={inf},q=2,a=(0,1),x=3^(2^k): v2(x-1)=k+2 so log x - log3 - log rad(x-1) >= (k+1)log2 - log3 unbounded; m(x'Q(x),inf)->0.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C23",
+   "outcome": "PROOF_DEFECT",
+   "error_detected": true,
+   "confidence": 0.88,
+   "severity": "critical",
+   "category": "Invalid inference",
+   "defect_location": "proof of Theorem 2.1, passage (16)+(18) -> (19) (l. 389-393)",
+   "exact_quote": "which implies by (16) that",
+   "evidence": "(16)+(18) give $(q-1)h\\le N(x,\\infty)+\\sum N(x,a_j)-N_{x'}(x)+2m(x'Q(x),\\infty)+O(1)$. Reaching (19) needs $N(x,\\infty)+\\sum_jN(x,a_j)-N_{x'}(x)\\le \\overline N(x,\\infty)+\\sum_j\\overline N(x,a_j)+O(1)$, which is never stated or proved. For a fixed $x'$, $N_{x'}(x)=2N(x,\\infty)+O(1)$ and the needed inequality reads $\\sum_j N(x,a_j)-N(x,\\infty)\\le\\sum\\overline N+O(1)$, false (x=3^{2^k}, a=(0,1) over Q: (19) fails by $(k+1)\\log2-\\log3$, `checks/C10_fixed_xprime_counterexample.py`). The truncation identity does hold exactly for the per-$x$ choice $x'=x_0/x_\\infty$ with $(x_0)=\\mathfrak a_0$, $(x_\\infty)=\\mathfrak a_\\infty$ (residual 0 in `checks/C23_paper_xprime_over_Q.py`, kappa=K=Q), but then (19) still fails because (18) fails for that $x'$:\n```\nk=3: truncation residual=0  (19) LHS-RHS=1.6741289  (18) S_x'-2m(x'Q)=1.6740526\nk=5: truncation residual=0  (19) LHS-RHS=3.0602708  (18) S_x'-2m(x'Q)=3.0602708\n```\nSo (19) is false under both readings of $x'$; the derivation is invalid (unproved truncation for fixed $x'$; reliance on the false (17)/(18) for the paper's $x'$).",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": "kappa=Q, S={inf}, q=2, a=(0,1), x=3^(2^k); x' fixed, or x'=a0=3^(2^k-1)(x-1)/rad(x-1) as in the Remark: (19) violated by an unbounded amount",
+   "checks": [
+    "checks/C23_paper_xprime_over_Q.py",
+    "checks/C10_fixed_xprime_counterexample.py"
+   ],
+   "passes": {
+    "restate": "(19): (q-1)h(x) <= Nbar(x,inf)+sum Nbar(x,a_j)+2m(x'Q(x),inf)+O(1), claimed to follow from (16) and (18).",
+    "attack": "Fails on x=3^(2^k) over Q for fixed x' and for the paper's x'.",
+    "proof_steps": "(16)+(18) combination OK; N - N_x' <= Nbar step: WRONG for fixed x', exact only for the x-dependent x' of l.395-471; (18) WRONG for that x' (gap unbounded).",
+    "hypothesis_ledger": "Implicitly uses the specific x-dependent x' constructed later, incompatible with Thm 2.1's quantifier order.",
+    "cross_statement": "Defect sits between (16), (18) [C22] and the construction of x' [C25/C26]; (17)/(18) itself fails for the paper's x' -> route to C22."
+   },
+   "alternate_readings": [
+    "fixed x': truncation step false",
+    "x' per x as constructed: truncation exact, but (18) false so (19) false"
+   ],
+   "prover_hint": "refute",
+   "prover_note": "Same Q witness x=3^(2^k), a=(0,1); show LHS-RHS >= (k+1)log2-log3 with x'=a0 or fixed x'.",
+   "new_claim_suggested": "Unstated step: N(x,inf)+sum_j N(x,a_j)-N_{x'}(x) <= Nbar(x,inf)+sum_j Nbar(x,a_j)+O(1) (equality for x'=x0/x_inf with (x0)=a0, (x_inf)=a_inf; false for fixed x')."
+  },
+  {
+   "claim_id": "C25",
+   "outcome": "PROOF_DEFECT",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Cross-statement inconsistency",
+   "defect_location": "end of proof of Theorem 2.1, construction of x' (l. 395-409)",
+   "exact_quote": "Thus there exist \\( x_0, x_\\infty \\in \\mathcal{O}_K \\) such that",
+   "evidence": "The cited result ([3] Thm 2.32: capitulation of the class group in a finite extension, e.g. the Hilbert class field; (II) holds for any integral extension of Dedekind domains) is stated correctly. The defect is its use: $\\mathfrak a_0,\\mathfrak a_\\infty$ appear here undefined and are defined only in the Remark (l. 433, 469) as $\\mathfrak a_0=\\prod p_i^{r_i-1}$ over the primes dividing $x-a_j$ and $\\mathfrak a_\\infty=\\prod Q_i^{u_i+1}$ over the poles of $x$. Hence $x_0,x_\\infty,x'=x_0/x_\\infty$ depend on $x$, while Theorem 2.1 asserts one $x'$ for all but finitely many $x$. 'This completes the proof' therefore proves at most the per-$x$ version, which is vacuous. Moreover the per-$x$ choice does not save (19): over $\\mathbb Q$ (class number 1, K=Q) with $x=3^{2^k}$, $x'$ = generator of $\\mathfrak a_0$, (19) fails by about $(k+1)\\log 2$ (`checks/C23_paper_xprime_over_Q.py`). Minor: the reduction 'we may assume that all a_j are algebraic integers' is justified via (11) (Thm 1.4), not (14).",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C23_paper_xprime_over_Q.py"
+   ],
+   "passes": {
+    "restate": "Exists K ⊇ kappa where every ideal of O_kappa extends to a principal ideal whose contraction is itself; choose x0, x_inf generating O_K a0, O_K a_inf; x'=x0/x_inf.",
+    "attack": "Citation true (principal ideal theorem). Quantifier: a0, a_inf are functions of x.",
+    "proof_steps": "cited result OK; existence of x0,x_inf OK given a0,a_inf; 'completes the proof' WRONG: x' per-x, statement needs uniform x'.",
+    "hypothesis_ledger": "a0, a_inf undefined at point of use; integrality of a_j assumed via an inapplicable reduction.",
+    "cross_statement": "Contradicts quantifier order of C10; feeds C23 (truncation needs exactly this per-x x')."
+   },
+   "alternate_readings": [
+    "a0, a_inf x-independent: (19) truncation would not follow",
+    "x-dependent: the theorem's quantifier order fails"
+   ],
+   "prover_hint": "unclear",
+   "prover_note": "Not formalisable (class field theory); the defect is the x-dependence of x', witnessed via C10's counterexample.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C26",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.65,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Local CRT construction checked: $d_i=\\prod_{j\\ne i}p_j^{r_j}$ (coprime to $p_i$); $\\delta_i\\in d_i$ with $\\sum\\delta_i=1$ gives $p_i\\nmid\\delta_i$, $p_i^{r_i}\\mid\\delta_j$ ($j\\ne i$); with $v_{p_i}(\\alpha_i)=r_i-1$, $v_{p_i}(x_0)=r_i-1$ exactly. Repeated-prime case ($p_1=p_2$): exponent $r_1+r_2-2$ matches $\\mathfrak a_0$; same for $x_\\infty$. Gaps (not errors of the stated claim): (i) $x_0,x_\\infty\\in\\kappa$ control only the valuations at the listed primes; other primes may divide them, so $(x_0)\\ne\\mathfrak a_0$ in general and the truncation identity needed for (19) is not obtained in $\\kappa$ (the Remark says only that x' 'can be constructed', with no stated property); (ii) if $m_q=0$ the empty sum gives $x_0=0$ (take $x_0=1$); (iii) notation clash: $h$ is both an ideal and an index count. Cross-statement, the Remark confirms that $x'$ is built from the factorisation of $(x)$ and so depends on $x$, supporting the C10/C25 findings.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [],
+   "passes": {
+    "restate": "Given the factorisations of (x) and (x-a_j), there exist x0, x_inf in O_kappa with v_{p_i}(x0)=exponent of p_i in a0 and v_{Q_i}(x_inf)=u_i+1.",
+    "attack": "m_q=0, m_q=1, repeated primes checked; valuations correct.",
+    "proof_steps": "d_i def OK; coprimality OK; delta_i OK; alpha_i existence OK; v(x0) computation OK; repeated case OK (garbled 'replace delta_2 by' means d_2); x_inf 'similarly' OK.",
+    "hypothesis_ledger": "Needs a_j integral so the denominator of x-a_j equals h (assumed l. 395).",
+    "cross_statement": "Shows x' depends on x, contradicting Thm 2.1's quantifier order (reported on C10/C25)."
+   },
+   "alternate_readings": [
+    "exact ideal (x0)=a0 in kappa: false in general (class group)",
+    "prescribed valuations at listed primes only: true"
+   ],
+   "prover_hint": "prove",
+   "prover_note": "Standard CRT in a Dedekind domain: prescribed valuations at finitely many primes are attainable.",
+   "new_claim_suggested": null
+  }
+ ]
+}

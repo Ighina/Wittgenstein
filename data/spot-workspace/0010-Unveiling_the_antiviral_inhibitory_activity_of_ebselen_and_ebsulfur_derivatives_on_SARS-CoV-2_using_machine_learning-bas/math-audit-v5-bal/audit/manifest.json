@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "claims": {
+    "C02": {
+      "claim_id": "C02",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C02.lean",
+      "statement_sha256": "d6641805c59e0700448fb309950e48270111fe1d629acb98eba9eccc47c4438f",
+      "export": "PaperAudit.C02.claim",
+      "supporting_definitions": [
+        "mean",
+        "cov",
+        "var",
+        "corr"
+      ],
+      "statement_audit": {
+        "claim_id": "C02",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Blind reading of the Lean code only. Definitions, all for n : N and functions on Fin n: mean x = (sum over i : Fin n of x i) / (n : R); cov x y = (sum over i of (x i - mean x) * (y i - mean y)) / (n : R) (population convention, divisor n); var x = cov x x = (sum of (x i - mean x)^2)/n; corr x y = cov x y / Real.sqrt (var x * var y). claim asserts: for every natural number n with 0 < n, and every pair of functions x y : Fin n -> R, if the population variance of x is strictly positive and the population variance of y is strictly positive, then the absolute value of corr x y is at most 1. No other content; nothing is said about the meaning of corr = 0 or |corr| = 1.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 53, 56 (paired samples x, y of a descriptor set; n is the sample size convention of Eqs. (4)-(5), l. 68, 74)"
+          },
+          {
+            "binder": "hn : 0 < n",
+            "bin": "DECLARED",
+            "citation": "docstring 'hn : 0 < n is implicit in there being a sample at all'; assumptions.md Implicit row 'n >= 1'. Redundant in fact: with n = 0 Lean gives var x = 0/0 = 0, so hvx already excludes n = 0. Harmless."
+          },
+          {
+            "binder": "x y : Fin n -> R",
+            "bin": "TYPING",
+            "citation": "l. 53 'two variables, x and y'"
+          },
+          {
+            "binder": "hvx : 0 < var x",
+            "bin": "DECLARED",
+            "citation": "l. 56: Eq. (2) divides by sqrt(V_x * V_y), so the paper presupposes V_x > 0; declared in the docstring and in assumptions.md"
+          },
+          {
+            "binder": "hvy : 0 < var y",
+            "bin": "DECLARED",
+            "citation": "same, l. 56"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 3,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Framing: |r| <= 1 is not a verbatim assertion of l. 53. It is the presupposition that makes the paper's sentence coherent ('1.0 or -1.0 indicates ... highly correlated, while ... 0.0 shows no correlation' names the endpoints and the midpoint of a bounded scale). I judge this a genuine presupposition rather than an orchestrator substitution: if |r| <= 1 failed, the paper's description of the r scale would be wrong. The paper's own object (Eq. (2)) is formalised literally, not replaced.",
+          "Positivity of the two variances (hvx, hvy) is implicit in the paper rather than stated. It restricts the domain, but only over the region where Lean's x/0 = 0 would make the bound trivially true (corr = 0), so it removes trivial instances rather than hard ones; it is the non-vacuous reading.",
+          "Population (divisor n) covariance/variance convention chosen where the paper says only 'covariance, which is the joint variance'. Admissible: the n's cancel in cov x y / sqrt(var x * var y), so corr, and hence the claim, is identical under the divisor-(n-1) convention. Declared in the docstring.",
+          "Not formalised (declared): the prose gloss that r = 0 shows 'no correlation' (it shows no *linear* correlation) and that |r| = 1 is 'highly correlated' rather than exactly linear. These are the error candidates at l. 53 and are routed to the informal channel, so a Lean PASS on C02 must not be read as clearing l. 53's prose."
+        ],
+        "convention_risks": [
+          "division by (n : R) inside mean/cov: n = 0 excluded by hn, and independently by hvx (var x = 0/0 = 0 contradicts 0 < var x)",
+          "Real.sqrt is applied to var x * var y, which is > 0 under hvx, hvy, so no off-domain sqrt (Real.sqrt of a negative is 0 in Mathlib)",
+          "Finset.univ sum over Fin n is 0-based but index-origin is immaterial to the symmetric sums; the paper's 1..n indexing agrees",
+          "dropping hvx/hvy would NOT make the claim false but would make it hold for the encoding reason corr = 0, i.e. partly vacuous; keeping them is the honest choice"
+        ],
+        "nonvacuity_witness": "n = 2, x = y = (0, 1) : Fin 2 -> R. mean = 1/2, var x = var y = 1/4 > 0, so hn, hvx, hvy all hold; corr = 1.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (2) is reproduced literally and the audited property (|r| <= 1) is the bound the paper's own description of the r scale presupposes; the only added hypotheses are the positivity of the two variances that Eq. (2) itself needs in order to be defined, both declared. The covariance normalisation cancels, so the claim is convention-independent. The unformalised remainder at l. 53 is prose semantics, declared as going to the informal channel.",
+        "statement_sha256": "d6641805c59e0700448fb309950e48270111fe1d629acb98eba9eccc47c4438f"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 121.1,
+        "compiler_feedback": "'PaperAudit.C02.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "108800149591d08b592eefe07a518ff9f68110229f776d42864caa502c96f448"
+    },
+    "C03": {
+      "claim_id": "C03",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C03.lean",
+      "statement_sha256": "96ee6a673afcb98caf3041ae1a8345de70168f9b4c93d98a654aa379ab0b0044",
+      "export": "PaperAudit.C03.claim",
+      "supporting_definitions": [
+        "vif"
+      ],
+      "statement_audit": {
+        "claim_id": "C03",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Blind reading of the Lean code only. Definition: vif (R2 : R) = 1 / (1 - R2), a function of a single real. claim is a conjunction of three universally quantified statements: (1) for every real R2 with 0 <= R2 and R2 < 1, 1 <= vif R2; (2) for every real R2 with 0 <= R2 < 1, vif R2 = 1 if and only if R2 = 0; (3) for all reals R2, S2 with 0 <= R2, R2 < S2 and S2 < 1, vif R2 < vif S2 (strict monotonicity of vif on [0,1)). Nothing is said about what R2 is the coefficient of determination of, nor about any threshold such as 10.",
+        "binders": [
+          {
+            "binder": "R2 : R (conjunct 1)",
+            "bin": "TYPING",
+            "citation": "l. 62, R^2 appears as a real-valued quantity in Eq. (3)"
+          },
+          {
+            "binder": "0 <= R2 (conjunct 1)",
+            "bin": "DECLARED",
+            "citation": "docstring + assumptions.md 'implicit: 0 <= R^2 < 1'; the R^2 of an auxiliary in-sample regression with intercept is in [0,1). Load-bearing (for R2 < 0, vif R2 < 1), so it is a real domain restriction, declared and matching the actual range of the paper's object."
+          },
+          {
+            "binder": "R2 < 1 (conjunct 1)",
+            "bin": "DECLARED",
+            "citation": "l. 62: Eq. (3) divides by 1 - R^2, so R^2 = 1 is outside the paper's domain; without it Lean's 1/0 = 0 would give vif 1 = 0, defeating the paper's intent"
+          },
+          {
+            "binder": "R2 : R, 0 <= R2, R2 < 1 (conjunct 2)",
+            "bin": "DECLARED",
+            "citation": "same three, repeated in the second conjunct"
+          },
+          {
+            "binder": "R2 S2 : R (conjunct 3)",
+            "bin": "TYPING",
+            "citation": "l. 62"
+          },
+          {
+            "binder": "0 <= R2 (conjunct 3)",
+            "bin": "DECLARED",
+            "citation": "as above; here not even load-bearing (monotonicity holds on (-inf,1)), so a harmless restriction"
+          },
+          {
+            "binder": "R2 < S2 (conjunct 3)",
+            "bin": "TYPING",
+            "citation": "part of the statement 'strictly increasing', not a premise restricting the paper's claim"
+          },
+          {
+            "binder": "S2 < 1 (conjunct 3)",
+            "bin": "DECLARED",
+            "citation": "domain of Eq. (3), l. 62"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 3,
+          "DECLARED": 5,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Framing: none of the three conjuncts is asserted verbatim. Conjunct (3) (strict increase in R^2) is the mathematical content of 'VIF indicates collinearity ... as determined by Eq. (3)' (l. 59) and is genuinely presupposed. Conjuncts (1) and (2) anchor the scale at 1 and are what makes the paper's operative cutoff 'VIF values ... less than 10' (l. 118) a collinearity test rather than an arbitrary number; they are presupposed more weakly than (3) - they are standard facts about VIF that the paper assumes without stating.",
+          "The conjunction is mildly redundant ((1) follows from (2) and (3) plus vif 0 = 1). The padding is benign in direction: every conjunct is true on the stated domain, so the conjunction cannot produce a false refutation; it can only make a PASS stronger than the paper needs.",
+          "0 <= R2 is an unstated domain restriction (declared). It is load-bearing for conjunct (1): on R2 < 0, vif R2 < 1 and (1) would fail. Justified because the R^2 of the descriptor-on-other-descriptors auxiliary regression lies in [0,1), but the paper never says so.",
+          "Not formalised (declared): 'indicating statistical significance' (l. 59), which is a category error about what VIF measures, and the fact that the paper never says which regression's R^2 enters Eq. (3) while the only R^2 it defines (Eq. (4)) is the model R^2. A Lean PASS on C03 therefore does not clear ll. 59-63; both defects go to the informal channel."
+        ],
+        "convention_risks": [
+          "1 / (1 - R2): the Lean total-division convention 1/0 = 0 would make vif 1 = 0; excluded by R2 < 1 / S2 < 1 in every conjunct",
+          "no sums, no coercions, no indices - the only convention risk is the division",
+          "the referent of R2 is left as a free real, so the paper's failure to say which regression's R^2 is meant does not affect these three arithmetic properties (they hold for any real in [0,1)); the underspecification is therefore recorded, not decisive"
+        ],
+        "nonvacuity_witness": "R2 = 0 satisfies 0 <= 0 < 1 and gives vif 0 = 1; for conjunct (3), R2 = 0, S2 = 1/2 satisfies 0 <= 0 < 1/2 < 1.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (3) is reproduced literally and the three conjuncts formalise 'VIF indicates collinearity' plus the scale anchoring that the VIF < 10 cutoff at l. 118 presupposes; the added hypotheses are exactly the domain [0,1) that Eq. (3) and the auxiliary-regression R^2 require, all declared. The source's silence about which R^2 enters Eq. (3) does not affect these properties, which hold for every real in [0,1), so the audit is decidable.",
+        "statement_sha256": "96ee6a673afcb98caf3041ae1a8345de70168f9b4c93d98a654aa379ab0b0044"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 120.1,
+        "compiler_feedback": "'PaperAudit.C03.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "4221cb9d66af643b4af0c30b801ef1d91ed03ffc6e7d7fe5e70d19237dd0c744"
+    },
+    "C04": {
+      "claim_id": "C04",
+      "version": 1,
+      "state": "REFUTED",
+      "statement_file": "Claims/C04.lean",
+      "statement_sha256": "59bf22484cd8c8771038a034500732881ad1f41240777c7adc6e8467d8c17700",
+      "export": "PaperAudit.C04.claim",
+      "supporting_definitions": [
+        "mean",
+        "R2paper",
+        "R2std"
+      ],
+      "statement_audit": {
+        "claim_id": "C04",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Blind reading of the Lean code only. Definitions, for n : N and y : Fin n -> R: mean y = (sum over i of y i)/(n : R); R2paper yexp ypred = (sum over i of (ypred i - mean yexp)^2) / (sum over i of (yexp i - mean yexp)^2), i.e. the ratio of the dispersion of the PREDICTIONS about the mean of the EXPERIMENTAL values to the total sum of squares; R2std yexp ypred = 1 - (sum over i of (yexp i - ypred i)^2) / (sum over i of (yexp i - mean yexp)^2), i.e. 1 - SS_res/SS_tot. claim asserts: for every n : N with 0 < n and every pair yexp ypred : Fin n -> R such that the total sum of squares (sum of (yexp i - mean yexp)^2) is strictly positive, R2paper yexp ypred = R2std yexp ypred. The two prediction vectors are completely arbitrary: no relation between ypred and yexp (no fit, no projection, no orthogonality) is assumed.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 68, 'sum_{i=1}^n'"
+          },
+          {
+            "binder": "hn : 0 < n",
+            "bin": "DECLARED",
+            "citation": "l. 68 (Eq. (4) divides by n through the mean); assumptions.md Implicit 'n >= 1'. Redundant given hden (over Fin 0 the sum is 0, contradicting 0 < .)."
+          },
+          {
+            "binder": "yexp ypred : Fin n -> R",
+            "bin": "TYPING",
+            "citation": "l. 65, 68, 'the predicted y values (y_pred)', 'y_exp.'"
+          },
+          {
+            "binder": "hden : 0 < sum (yexp i - mean yexp)^2",
+            "bin": "DECLARED",
+            "citation": "l. 68, Eq. (4) divides by this sum; assumptions.md Implicit 'sum (y_exp - ybar)^2 > 0'. Essential rather than convenient: without it Lean would give R2paper = x/0 = 0 and R2std = 1 - y/0 = 1, so the claim would be refuted for a pure encoding reason."
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Referent of the name 'R-Squared': R2std (1 - SS_res/SS_tot) is the right referent. The paper names Eq. (4) 'R-Squared (R^2)', calls it 'a measure of the fit model's quality', applies the conventional QSAR acceptance threshold 0.6 to it (l. 65), and reports values for it in the standard range (ll. 7, 114, 122, 160). Auditing a formula against the standard statistic it names is the only way to test a definition imported from the literature, and the paper offers no competing definition. So the identification is asserted in substance, not substituted by the orchestrator.",
+          "Reading of ybar as mean yexp is correct and is the most charitable reading. The paper writes only 'the mean values (ybar)' (l. 65); the standard reading is the mean of the observed y, and under it Eq. (4) coincides with R^2 exactly for an in-sample OLS fit, whereas reading ybar as the mean of ypred moves Eq. (4) strictly further from R^2. Declared in the docstring and notation.md.",
+          "Quantification over arbitrary ypred: I find this FAITHFUL (reading (i) of the two the caller names), i.e. an expected Lean refutation is a genuine mis-statement of the R^2 formula, NOT merely an assumption gap. Grounds: (a) the paper states Eq. (4) in the methods subsection as the unconditional definition of the R^2 it reports, with no OLS or in-sample restriction anywhere; (b) it then applies that one definition to RF and ANN fits (ll. 122, 140) which are not OLS projections, so the orthogonality identity SS_reg + SS_res = SS_tot fails even in-sample for two of the paper's three models; (c) the refuting witnesses are ordinary prediction vectors, not pathologies - e.g. n = 2, yexp = (0,1), ypred = (0,0) (a constant predictor) gives R2paper = 1 while R2std = -1, so Eq. (4) awards a perfect score to a model that predicts nothing. The unstated identity Sum(ypred-ybar)^2 + Sum(yexp-ypred)^2 = Sum(yexp-ybar)^2 is correctly NOT assumed; assuming it would have been EXCESS (a proof step moved into the premises) and would have made the claim trivially true.",
+          "CORRECTION to the docstring's declared justification (does not change the verdict): the docstring and claims.json say the paper applies Eq. (4) 'to test-set predictions as well as training-set predictions (ll. 114, 122, 140)'. That is factually wrong about this manuscript - every R^2 the paper reports is a TRAINING-set R^2 (l. 7 'R^2 values ... for the training set'; l. 114 'R^2 of the training set = 0.69'; l. 122 'R^2 of the training set = 0.82'; l. 140 'R^2 of 0.89 for the training set'; l. 160 'the highest R^2, which was 0.89'). Test sets are reported with RMSE only. The arbitrary quantification still stands on grounds (a)-(c) above, in particular on the non-OLS RF/ANN training fits, but the adjudication must not repeat the 'applied out of sample' justification as stated."
+        ],
+        "convention_risks": [
+          "both R2paper and R2std divide by the same total sum of squares; n = 0 and SS_tot = 0 are excluded by hn and hden, so no x/0 = 0 junk on either side",
+          "mean divides by (n : R); n = 0 excluded",
+          "sums are Finset.univ over Fin n (0-based) against the paper's 1..n - immaterial, the index set has the same cardinality and the summands are index-symmetric",
+          "no sqrt, no Nat subtraction, no logs; exponent 2 matches the paper's squares"
+        ],
+        "nonvacuity_witness": "n = 2, yexp = (0, 1) : Fin 2 -> R, ypred arbitrary: mean yexp = 1/2, SS_tot = 1/2 > 0, so 0 < n and hden hold.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (4) is transcribed literally as R2paper under the charitable reading ybar = mean yexp, R2std is the standard coefficient of determination the paper's name and 0.6 threshold invoke, and the only added hypotheses are Eq. (4)'s own well-definedness conditions, both declared; the OLS identity the formula would need is deliberately left unassumed, which is correct because the paper states Eq. (4) unconditionally and uses it for non-OLS RF/ANN fits. One declared justification in the docstring is factually wrong (the paper reports R^2 for training sets only, never test sets), which must be corrected downstream but does not change faithfulness.",
+        "statement_sha256": "59bf22484cd8c8771038a034500732881ad1f41240777c7adc6e8467d8c17700"
+      },
+      "lean": {
+        "lean_status": "REFUTED",
+        "axioms": {
+          "refuted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 122.9,
+        "compiler_feedback": "C04.lean:75:29: warning: This simp argument is unused:\n  hd\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [R2paper, R2std, hm, Fin.sum_univ_two] at this\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PaperAudit.C04.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "dd174a7437a33cfd79332b20ea768a60b0af41cb81ca93c97765f194396b20a4"
+    },
+    "C05": {
+      "claim_id": "C05",
+      "version": 1,
+      "state": "REFUTED",
+      "statement_file": "Claims/C05.lean",
+      "statement_sha256": "90956c06023c65eebb89630176342cecc1d86ed9669002717310bed441532846",
+      "export": "PaperAudit.C05.claim",
+      "supporting_definitions": [
+        "mean",
+        "R2paper"
+      ],
+      "statement_audit": {
+        "claim_id": "C05",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Blind reading of the Lean code only. Definitions as in C04: mean y = (sum of y i)/(n : R); R2paper yexp ypred = (sum of (ypred i - mean yexp)^2)/(sum of (yexp i - mean yexp)^2). claim asserts: for every n : N with 0 < n and every pair yexp ypred : Fin n -> R whose total sum of squares (sum of (yexp i - mean yexp)^2) is strictly positive, the value of R2paper lies between 0 and 1 inclusive (0 <= R2paper and R2paper <= 1). ypred is again arbitrary and unrelated to yexp.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 68, 'sum_{i=1}^n'"
+          },
+          {
+            "binder": "hn : 0 < n",
+            "bin": "DECLARED",
+            "citation": "l. 68; assumptions.md Implicit 'n >= 1'; redundant given hden"
+          },
+          {
+            "binder": "yexp ypred : Fin n -> R",
+            "bin": "TYPING",
+            "citation": "l. 65, 68"
+          },
+          {
+            "binder": "hden : 0 < sum (yexp i - mean yexp)^2",
+            "bin": "DECLARED",
+            "citation": "l. 68, Eq. (4)'s denominator; without it R2paper = x/0 = 0 and the conjunction would hold for an encoding reason"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Framing: the [0,1] confinement is a presupposition, and a weaker one than the docstring argues. The docstring's first argument - that 'a single threshold \"greater than 0.6\" is a quality criterion only on a bounded scale' - is not sound on its own: the paper applies a one-sided cutoff to VIF on the unbounded scale [1, inf) at l. 118, so a lower threshold does not by itself require an upper bound. What does carry the presupposition is (a) the name 'R-Squared' with its universal [0,1] scale for a fitted model with intercept, (b) 0.6 being the conventional QSAR R^2 acceptance level, which is calibrated to that scale, and (c) the four reported values 0.69/0.82/0.89/0.92 (ll. 7, 114, 122, 140) being read as fractions of explained variation. I therefore judge the bound a genuine but IMPLICIT presupposition of the paper's use of Eq. (4), not a verbatim assertion: a refutation refutes a presupposition, and the finding should be worded that way.",
+          "C05 is a distinct Prop from C04 but is NOT independent of it: given hden, C04 implies C05 (R2std = 1 - nonneg/pos <= 1, and R2paper >= 0 trivially). C05 is the strictly weaker half of the same defect, and its lower bound 0 <= R2paper is trivially true. So C05 must not be counted as a second, separate error: it is the same mis-stated Eq. (4) seen from the boundedness side. Its added value is only that it is refutable by a different witness class (over-dispersed predictions, e.g. n = 2, yexp = (0,1), ypred = (-1,2) gives R2paper = 9) whereas C04's cleanest witness (a constant predictor) leaves R2paper = 1 <= 1.",
+          "Same declared implicit hypotheses as C04 (hn, hden) and the same deliberate non-assumption of the OLS orthogonality identity, which would otherwise be EXCESS.",
+          "Not formalised: whether the 0.6 threshold is itself appropriate, and the missing reference for it."
+        ],
+        "convention_risks": [
+          "division by SS_tot: excluded by hden, so no x/0 = 0 junk value (which would have made R2paper = 0 and the conjunction trivially true)",
+          "mean divides by (n : R): n = 0 excluded by hn and by hden",
+          "Finset.univ over Fin n (0-based) vs the paper's 1..n: immaterial",
+          "no sqrt / log / Nat subtraction"
+        ],
+        "nonvacuity_witness": "n = 2, yexp = (0, 1), ypred = (0, 0): mean yexp = 1/2, SS_tot = 1/2 > 0, hypotheses hold.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (4) is transcribed literally and the audited conclusion is the bounded-scale presupposition that the name 'R-Squared', the conventional 0.6 acceptance level and the four reported values jointly carry; the only added hypotheses are Eq. (4)'s own well-definedness conditions, both declared. The framing is faithful but the presupposition is implicit, and C05 is logically implied by C04, so any refutation is the same defect at lower strength and must not be reported as an independent second error.",
+        "statement_sha256": "90956c06023c65eebb89630176342cecc1d86ed9669002717310bed441532846"
+      },
+      "lean": {
+        "lean_status": "REFUTED",
+        "axioms": {
+          "refuted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 119.3,
+        "compiler_feedback": "C05.lean:68:22: warning: This simp argument is unused:\n  hd\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [R2paper, hm, Fin.sum_univ_two] at this\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PaperAudit.C05.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "e44405548b6f7100fd2593e7f66f2e39cb23087032f447c0e5cb8f4fd117a23a"
+    },
+    "C06": {
+      "claim_id": "C06",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C06.lean",
+      "statement_sha256": "85a3b85e89e9fd72d3412f9a627089e1bcc807df4ce7107b0a76d750d99af81f",
+      "export": "PaperAudit.C06.claim",
+      "supporting_definitions": [
+        "rmse"
+      ],
+      "statement_audit": {
+        "claim_id": "C06",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "Blind reading of the Lean code only. Definition: for n : N and yexp ypred : Fin n -> R, rmse yexp ypred = Real.sqrt ((sum over i : Fin n of (yexp i - ypred i)^2) / (n : R)). claim is a conjunction: (1) for every n : N and every pair yexp ypred : Fin n -> R (no hypothesis at all, n = 0 included), 0 <= rmse yexp ypred; (2) for every n : N with 0 < n and every pair yexp ypred : Fin n -> R, rmse yexp ypred = 0 if and only if yexp i = ypred i for every index i : Fin n.",
+        "binders": [
+          {
+            "binder": "n : N (conjunct 1)",
+            "bin": "TYPING",
+            "citation": "l. 74, 'sum_{i=1}^n ... / n'"
+          },
+          {
+            "binder": "yexp ypred : Fin n -> R (conjunct 1)",
+            "bin": "TYPING",
+            "citation": "l. 71, 74, 'y_exp.', 'y_pred.'"
+          },
+          {
+            "binder": "n : N (conjunct 2)",
+            "bin": "TYPING",
+            "citation": "l. 74"
+          },
+          {
+            "binder": "0 < n (conjunct 2)",
+            "bin": "DECLARED",
+            "citation": "l. 74 (Eq. (5) divides by n); assumptions.md Implicit 'n >= 1'. The docstring's own analysis that it is unnecessary is CORRECT: over Fin 0 the sum is empty = 0, Lean's 0/(0:R) = 0, Real.sqrt 0 = 0, and 'for all i : Fin 0, yexp i = ypred i' is vacuously true, so the iff holds at n = 0 as 0 = 0 <-> True. The hypothesis therefore restricts the domain without hiding any case."
+          },
+          {
+            "binder": "yexp ypred : Fin n -> R (conjunct 2)",
+            "bin": "TYPING",
+            "citation": "l. 71, 74"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 4,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "Framing: the two conjuncts are the closest of the five claims to a verbatim assertion. 'RMSE is a measure of prediction accuracy ... A lower RMSE indicates better prediction quality, ideally closer to zero' (l. 71) asserts exactly that zero is the attainable ideal of a non-negative accuracy scale, which is non-negativity plus zero-iff-exact. Not an orchestrator substitution.",
+          "Partially unformalised conclusion (declared): the claim record's restatement also lists 'RMSE is monotone in the residuals' ('a lower RMSE indicates better prediction quality'), which the Lean statement omits. The omission is benign - monotonicity of Real.sqrt composed with a monotone sum is trivially true and hides no defect - and the docstring declares it, routing the scale-dependence objection (comparability across response scales, bearing on claim C01's pIC50 ambiguity) to the informal channel. A Lean PASS on C06 therefore does not clear the cross-model comparison at ll. 7, 140.",
+          "0 < n in the second conjunct is implicit in the paper and, as the docstring correctly reasons, not even needed; it is kept because the paper plainly intends a non-empty set."
+        ],
+        "convention_risks": [
+          "Real.sqrt of a non-negative argument throughout (a sum of squares divided by a positive n), so the Mathlib convention Real.sqrt (negative) = 0 is never reached; conjunct 1 is true unconditionally because Real.sqrt >= 0 always, which is a convention-driven truth but matches the paper's intent",
+          "n = 0: sum over Fin 0 = 0, 0/(0:R) = 0, so rmse = 0 and the right-hand side of the iff is vacuously true - the edge case is consistent, verified by reading, not a hidden junk value",
+          "Real.sqrt x = 0 <-> x <= 0 in Mathlib; here x = SS/n >= 0 so it reduces to SS = 0 and hence to all residuals zero, as intended",
+          "Finset.univ over Fin n (0-based) vs the paper's 1..n: immaterial",
+          "exponent 2 and the divisor n match Eq. (5) exactly"
+        ],
+        "nonvacuity_witness": "n = 1, yexp = ypred = (0): 0 < 1 holds, rmse = 0 and the right-hand side holds. For a non-degenerate instance, n = 1, yexp = (1), ypred = (0): rmse = 1 > 0 and the right-hand side is false.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Eq. (5) is transcribed literally and the two conjuncts are what l. 71 asserts about it (a non-negative accuracy measure whose ideal zero is attained exactly at exact prediction); the single added hypothesis 0 < n is declared, implicit in the paper's division by n, and demonstrably unnecessary, and the omitted monotonicity conjunct is trivially true and declared.",
+        "statement_sha256": "85a3b85e89e9fd72d3412f9a627089e1bcc807df4ce7107b0a76d750d99af81f"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 119.6,
+        "compiler_feedback": "'PaperAudit.C06.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "bd6dc3f94c0cd6368bb6cc3f2edd6d2e0a258a27b9f9c3a1a0ac25a9730b68d3"
+    }
+  }
+}

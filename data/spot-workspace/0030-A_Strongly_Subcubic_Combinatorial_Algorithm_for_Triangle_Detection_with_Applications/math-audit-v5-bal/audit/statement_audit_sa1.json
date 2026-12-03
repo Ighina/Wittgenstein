@@ -1,0 +1,141 @@
+{"audits": [
+{
+  "claim_id": "C01",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every type V with a Fintype instance and decidable equality, and every simple (undirected, loopless) graph G on V with decidable adjacency: G is not 3-clique-free (i.e. G has three pairwise adjacent distinct vertices) if and only if there is a vertex i such that the (i,i) entry of the cube of the natural-number adjacency matrix of G (A_ij = 1 if G.Adj i j, else 0) is non-zero.",
+  "binders": [
+    {"binder": "V : Type, [Fintype V]", "bin": "TYPING", "citation": "l. 9: G = (V,E) with |V| = n finite"},
+    {"binder": "[DecidableEq V], [DecidableRel G.Adj]", "bin": "TYPING", "citation": "decidability instances needed to form adjMatrix; no mathematical content"},
+    {"binder": "G : SimpleGraph V (undirected, loopless, no multi-edges)", "bin": "DECLARED", "citation": "l. 50 'all graphs are undirected'; simplicity is the implicit convention (E a set of pairs, l. 9/40); docstring declares it"},
+    {"binder": "M = G.adjMatrix ℕ", "bin": "SOURCE", "citation": "l. 11 'M is the graph adjacency matrix'"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["Graph taken to be simple (loopless). With loops the paper's equivalence fails, so this is the paper's implicit convention made explicit; declared in the docstring."],
+  "convention_risks": ["Empty V: both sides false, consistent.", "Matrix entries over ℕ, so ≠ 0 means positive count of closed 3-walks; no cancellation issue."],
+  "nonvacuity_witness": "V = Fin 3, G = complete graph K3 (both sides true); V = Fin 2, G = K2 (both sides false)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement is exactly the Itai-Rodeh M^3-diagonal characterisation for finite simple graphs, with the triangle encoded as ¬CliqueFree 3. The only deviation is making simplicity explicit, which the paper's notion of graph presupposes.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C02",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every finite type V with decidable equality, every simple graph G on V with decidable adjacency, and all vertices i, j: (A_ij = 1 and (A^2)_ij ≥ 1), where A is the ℕ-valued adjacency matrix, holds if and only if there exists a vertex k with i~j, i~k and j~k.",
+  "binders": [
+    {"binder": "V : Type, [Fintype V]", "bin": "TYPING", "citation": "l. 9"},
+    {"binder": "[DecidableEq V], [DecidableRel G.Adj]", "bin": "TYPING", "citation": "needed to form adjMatrix"},
+    {"binder": "G : SimpleGraph V", "bin": "DECLARED", "citation": "l. 50 undirected; simplicity implicit; docstring"},
+    {"binder": "i j : V (no order condition i < j)", "bin": "DECLARED", "citation": "l. 11 'entries ij where i < j'; condition is symmetric, dropping it only generalises; declared in docstring"},
+    {"binder": "M = G.adjMatrix ℕ", "bin": "SOURCE", "citation": "l. 11"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 2, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Simplicity of G made explicit (implicit convention).",
+    "Order condition i < j dropped: the Lean claim quantifies over all pairs, which implies the i < j instance (V carries no order in Lean).",
+    "'indicates' formalised as an equivalence; the forward direction is the paper's assertion and the converse is the natural characterisation reading used by the algorithm. The Lean statement implies the paper's claim."
+  ],
+  "convention_risks": ["Triangle with edge ij encoded as ∃k, Adj i j ∧ Adj i k ∧ Adj j k; distinctness of i, j, k follows from looplessness, so no degenerate triangle.", "ℕ entries: 1 ≤ (A^2)_ij means at least one common neighbour."],
+  "nonvacuity_witness": "K3 on Fin 3 with i = 0, j = 1, k = 2",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Faithful formalisation of the M_ij = 1, M^2_ij ≥ 1 triangle test; the dropped i < j and the iff reading only strengthen the statement relative to the paper's sentence, so truth of the Lean claim settles the paper's claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C05",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "SUB_STEP",
+  "back_translation": "For every real n > 0: n^3 / n^(2/3) = n^(7/3), and n^3 / (n^(1/3))^(2/3) = n^(25/9), all powers being real rpow.",
+  "binders": [
+    {"binder": "n : ℝ", "bin": "TYPING", "citation": "l. 31-33 n is the input size; real carrier for exponent arithmetic"},
+    {"binder": "0 < n", "bin": "TYPING", "citation": "n is a positive size; makes rpow algebra meaningful"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Only the exponent arithmetic of the derivation is formalised (declared): triangle detection in O(n^{7/3}) = O(n^3/f(n)) with f(n) = n^{2/3}, and Theorem 1 output O(n^3/f(n^{1/3})) = O(n^{25/9}). The algorithmic claims, the application of Theorem 1 (including its hypothesis that f be nondecreasing, which holds for n^{2/3}), and the O vs Õ distinction are not encoded. The claim record is a DERIVATION whose restatement and formalizability note are exactly this arithmetic step."
+  ],
+  "convention_risks": ["rpow on positive base: no junk-value issues.", "(2:ℝ)/3 etc. are genuine real fractions, not ℕ division."],
+  "nonvacuity_witness": "n = 1 (or any n > 0)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement correctly encodes f(n) = n^{2/3} from n^{7/3} = n^3/f(n) and n^3/f(n^{1/3}) = n^{3 - 2/9} = n^{25/9}; acceptable SUB_STEP because the claim record is this DERIVATION, with the algorithmic content explicitly out of scope.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C11",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all reals x, n with 0 < x and x ≤ n: (1 - x/n) raised to the natural-number power ⌈70n/x⌉₊ is at most (1 - x/n) raised to the real power 70n/x, and the latter is at most e^{-70}.",
+  "binders": [
+    {"binder": "x n : ℝ", "bin": "DECLARED", "citation": "l. 74, 82: x is the degree threshold, n = |V|; paper's are naturals; real carrier is a generalisation, declared"},
+    {"binder": "0 < x", "bin": "SOURCE", "citation": "l. 82 uses 70n/x and x/n; x ≥ 1 implicit (assumptions.md); 0 < x is weaker"},
+    {"binder": "x ≤ n", "bin": "SOURCE", "citation": "l. 76-80 Prob(E_v) ≤ 1 - x/n is a probability bound, l. 100 x/n ≤ 1/2; x ≤ n is weaker than the paper's context"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "x, n real with 0 < x ≤ n instead of natural numbers with x ≤ n/2 (l. 100): a larger domain, so the statement is stronger than the paper's.",
+    "Only the analytic chain is encoded; the probabilistic equality Prob(E) = ∏ Prob(E_v) and Prob(E_v) ≤ 1 - x/n belong to other steps, and the final '≤ 10^{-30}' is claim C12 — consistent with the claim record's restatement."
+  ],
+  "convention_risks": ["Base 1 - x/n lies in [0,1), so rpow on a nonnegative base is genuine; at x = n base is 0 and 0^(70) rpow = 0 since exponent ≠ 0, consistent.", "⌈70n/x⌉₊ of a positive real is the usual ceiling.", "x/n: n ≥ x > 0 so no division by zero."],
+  "nonvacuity_witness": "x = 1, n = 4",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The two inequalities match l. 82's chain (1 - x/n)^{⌈70n/x⌉} ≤ (1 - x/n)^{70n/x} ≤ exp(-70) exactly, on a domain containing the paper's; no excess hypotheses.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C12",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "The real number e^{-70} is at most 1 / 10^30 (natural-number power of the real 10).",
+  "binders": [],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 0, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["1 / (10:ℝ)^30 equals 10^{-30} exactly; real division, no truncation."],
+  "nonvacuity_witness": "closed proposition, no hypotheses",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Exact rendering of 'exp(-70) ≤ 10^{-30}' at l. 82.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C13",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every real t with 0 ≤ t ≤ 1/2: 1 - t ≤ e^{-t}.",
+  "binders": [
+    {"binder": "t : ℝ", "bin": "TYPING", "citation": "l. 100 local variable x renamed t"},
+    {"binder": "0 ≤ t", "bin": "SOURCE", "citation": "l. 100 'for 0 ≤ x ≤ 1/2'"},
+    {"binder": "t ≤ 1/2", "bin": "SOURCE", "citation": "l. 100"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["1/2 is real division (t : ℝ), not ℕ."],
+  "nonvacuity_witness": "t = 0",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Exact rendering of the stated inequality with its stated range; renaming x to t is harmless.",
+  "reviewer": "subagent"
+}
+]}

@@ -1,0 +1,27 @@
+theorem proved : claim := by
+  intro n k i hn hi hk
+  have hn1 : (1:ℝ) < n := by exact_mod_cast hn
+  have hn0 : (0:ℝ) < n := by linarith
+  have hk0 : (0:ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hi0 : (0:ℝ) ≤ i := by positivity
+  set a := (n:ℝ) ^ (-((i : ℝ) + 2) / k) with ha
+  set b := (n:ℝ) ^ (-((i : ℝ) + 1) / k) with hb
+  have e1 : (n:ℝ) ^ (1 - ((i : ℝ) + 2) / k) = n * a := by
+    rw [ha, ← Real.rpow_one_add' hn0.le (by
+      have : (-((i : ℝ) + 2) / k) < 0 := div_neg_of_neg_of_pos (by linarith) hk0
+      linarith)]
+    congr 1; ring
+  have e2 : (n:ℝ) ^ (1 - ((i : ℝ) + 1) / k) = n * b := by
+    rw [hb, ← Real.rpow_one_add' hn0.le (by
+      have : (-((i : ℝ) + 1) / k) < 0 := div_neg_of_neg_of_pos (by linarith) hk0
+      linarith)]
+    congr 1; ring
+  have halt : a < 1 := by
+    apply Real.rpow_lt_one_of_one_lt_of_neg hn1
+    exact div_neg_of_neg_of_pos (by linarith) hk0
+  rw [e1, e2]
+  have hd : (n:ℝ) - n * a ≠ 0 := by
+    have : (n:ℝ) - n * a = n * (1 - a) := by ring
+    rw [this]; exact mul_ne_zero hn0.ne' (by linarith)
+  field_simp
+  ring

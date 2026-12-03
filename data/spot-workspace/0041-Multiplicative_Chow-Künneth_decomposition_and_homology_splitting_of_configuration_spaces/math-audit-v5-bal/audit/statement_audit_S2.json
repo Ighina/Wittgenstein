@@ -1,0 +1,24 @@
+{"audits": [{
+  "claim_id": "C38",
+  "verdict": "VACUOUS",
+  "scope": "DIFFERENT_CLAIM",
+  "back_translation": "For all functions N, Q : List N -> Z[L,t] (MvPolynomial (Fin 2) Z, L = X 0, t = X 1) such that (i) Q l != 0 for every list l, and (ii) for each of the 12 indices i, N(rows4[i]) * ((1 - L t)(1 + L t)) = table4[i] * Q(rows4[i]), where rows4 = [(4),(3,1),(2,2),(2,1,1),(1^4),(5),(4,1),(3,2),(3,1,1),(2,2,1),(2,1^3),(1^5)] and table4 are the twelve tabulated numerators (rows (2,1,1),(1^4),(2,1^3),(1^5) are 0): for every list l that is weakly decreasing with positive entries and has sum >= 4, Q l does not divide N l in Z[L,t].",
+  "binders": [
+    {"binder": "N Q : List ℕ → MvPolynomial (Fin 2) ℤ", "bin": "EXCESS", "citation": "l. 350-356 define h_λ as a specific object (S_n-isotypic Poincaré series of H_{∞,n}); Lean replaces it by an arbitrary assignment constrained only on 12 rows"},
+    {"binder": "hQ : ∀ l, Q l ≠ 0", "bin": "TYPING", "citation": "rational function has nonzero denominator"},
+    {"binder": "htab : ∀ i : Fin 12, N rows4[i] * D = table4[i] * Q rows4[i]", "bin": "SOURCE", "citation": "Table 4, l. 410-425"},
+    {"binder": "l : List ℕ, IsPartition l", "bin": "TYPING", "citation": "λ a partition, l. 350"},
+    {"binder": "4 ≤ l.sum", "bin": "SOURCE", "citation": "l. 356 '|λ| ≥ 4'"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 1},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["the definition of h_λ for |λ| >= 6 (l. 350): Lean keeps only the Table 4 rows and leaves h_λ arbitrary elsewhere"],
+  "deviations": ["h_λ beyond Table 4 left arbitrary (declared in docstring, but NOT benign: it makes the statement false independently of the paper)", "'polynomial' read in Z[L,t] rather than K_0(MHS)[t] (declared, benign)"],
+  "convention_risks": ["Q l ∣ N l with N l = 0 is always true, so any row with zero numerator (or any l outside Table 4 where N may be chosen 0) forces the conclusion false", "IsPartition on List ℕ: [] has sum 0, excluded by 4 ≤ sum; fine"],
+  "nonvacuity_witness": "Hypotheses are satisfiable: N l = table4 row value (or 0 off-table), Q l = (1-Lt)(1+Lt). But the conclusion fails for encoding reasons: take l = [6], N [6] = 0, Q [6] = 1 (unconstrained by htab), then Q ∣ N holds; so `claim` is false whatever the paper's h_(6) is.",
+  "underspecified_source": false,
+  "first_mismatch": "The paper asserts non-polynomiality of its specific h_λ for all |λ| >= 4; Lean universally quantifies over arbitrary N, Q off Table 4, so for any partition with |λ| >= 6 one may pick N = 0, Q = 1 and the Lean statement is refuted by the encoding, not by the mathematics. A disproof of `claim` therefore says nothing about the paper.",
+  "suggested_fix": "Restrict the conclusion to the paper-checkable content: `def claim : Prop := ∀ i : Fin 12, ¬ (((1 - L*t) * (1 + L*t)) ∣ table4.get ⟨i, _⟩)` (equivalent, in the UFD Z[L,t], to h_λ = T_λ/D not being a polynomial for each Table 4 row), and record scope WEAKENED_CONCLUSION for the |λ| >= 6 part, which needs the cohomology of H_{∞,n} and is not formalisable from the paper. Note that rows (2,1²), (1⁴), (2,1³), (1⁵) have T_λ = 0, so even this restricted claim is false on the paper's own table — a substantive finding the restricted statement would expose cleanly.",
+  "rationale": "The off-table arbitrariness of h_λ makes `claim` false for encoding reasons (choose N = 0 at λ = (6)), so neither a proof nor a refutation certifies anything about the paper's claim; the faithful Table-4-only version would still be refutable via the zero rows.",
+  "reviewer": "subagent"
+}]}

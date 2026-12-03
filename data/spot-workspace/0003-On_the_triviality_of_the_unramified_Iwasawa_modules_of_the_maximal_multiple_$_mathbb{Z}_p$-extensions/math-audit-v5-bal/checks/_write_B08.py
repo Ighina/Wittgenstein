@@ -1,0 +1,86 @@
+import json, os
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+paper = open('../paper.md', encoding='utf8').read()
+S = 'checks/B08_deg6_matrices.py'
+
+
+def R(cid, outcome, err, conf, sev, cat, loc, quote, ev, passes, hint, note, alt=None, newc=None):
+    if quote:
+        assert quote in paper, quote
+    return dict(claim_id=cid, outcome=outcome, error_detected=err, confidence=conf, severity=sev,
+                category=cat, defect_location=loc, exact_quote=quote, evidence=ev,
+                missing_hypothesis=None, stated_elsewhere=None, counterexample=None, checks=[S],
+                passes=passes, alternate_readings=alt or [], prover_hint=hint, prover_note=note,
+                new_claim_suggested=newc)
+
+
+rev = [
+R("C56", "NO_DEFECT_FOUND", False, 0.95, None, None, None, None,
+  "sympy: `C56 det1 - claim: 0`, `C56 det2 - claim: 0`. Subgroup derivations also check: mod $\\langle\\gamma,y\\rangle$ the $\\bar I_1$ generator gives $x^{a-b-c}z^{a+b+c}=(x^az^c)(x^{-b-c}z^{a+b})$, so it is redundant; same for the second group. The overlines on $I_1,I_2,D_2$ are lost in the OCR text ($\\langle I_1,\\bar I_1,I_2,\\bar D_2\\rangle$ intended).",
+  {"restate": "Two 2x2 determinant identities in a commutative ring; nonvanishing in Z_p follows from finite index.",
+   "attack": "Symbolic expansion: both identities hold identically.",
+   "proof_steps": "expand det: OK; finite index <=> det != 0: OK",
+   "hypothesis_ledger": "none for identities; nonvanishing uses [7, Lemmas 2(2),3] (rank 1, finite splitting).",
+   "cross_statement": "Generators match the Lemma 4.1.4 table."},
+  "prove", "ring after Matrix.det_fin_two."),
+R("C57", "NO_DEFECT_FOUND", False, 0.97, None, None, None, None,
+  "sympy: `C57: 0`. With $s=a+b$: $(s+c)^3+(s-c)^3=2s^3+6sc^2=2s(s^2+3c^2)$.",
+  {"restate": "(a+b+c)^3+(a+b-c)^3 = 2(a+b)((a+b)^2+3c^2) in a commutative ring.",
+   "attack": "Expansion; true identically.",
+   "proof_steps": "no proof given; one-line ring identity",
+   "hypothesis_ledger": "none",
+   "cross_statement": "Equals -det of the 3x3 block (C59) and -det of the correctly computed K'."},
+  "prove", "ring."),
+R("C58", "NO_DEFECT_FOUND", False, 0.8, None, None, None, None,
+  "K(G) is the cokernel of a square 6x6 presentation matrix over $\\mathbb{Z}_p$, so $K(G)=0$ iff its determinant is a unit iff $|K|\\not\\equiv0$. With the correctly computed relations (script) $\\det K'=-2(a+b)((a+b)^2+3c^2)=-|K|$, so the statement is right. Two proof defects are reported on the step claims: row 2 of $K'$ is wrong (C60) and the final display concludes `\\equiv 0` instead of `\\not\\equiv 0` (C59). Both are local; the statement survives. Also '$\\sim$' is defined as 'similar' (l. 685) but the matrices are only row-equivalent (determinant preserved, which is all that is used).",
+  {"restate": "Under (I)-(III), deg 6: coker(prod H_2(D) -> H_2(G)) = 0 iff (a+b+c)^3+(a+b-c)^3 not 0 mod p.",
+   "attack": "Recomputed the six relations in Lambda^2(Z_p^4); determinant equals -|K|.",
+   "proof_steps": "minimal presentation/H_2 = Lambda^2: OK; generators of local images: OK; 5 expansions: OK; K' row 2: WRONG (typo, see C60); row reduction: OK with correct row; final 'iff = 0': WRONG direction (see C59)",
+   "hypothesis_ledger": "A(k)=D(k) and L(k_cyc)=k~ used via Lemma 4.1.4 for the generators; p odd not needed here.",
+   "cross_statement": "C64 uses the statement direction (|K| not 0 => K(G)=0), which is the correct one."},
+  "unclear", "Not formalisable (Iwasawa theory); linear-algebra core = det of computed K' equals -|K|."),
+R("C59", "PROOF_DEFECT", True, 0.8, "minor", "Invalid inference",
+  "proof of Lemma 4.1.8, final display (l. 832-838)",
+  "= (a+b+c)^3 + (a+b-c)^3 \\equiv 0 \\pmod{p}.",
+  "The determinant identity is correct (sympy: `C59 -det - K: 0`). But the sentence reads 'So, $K(G)=0$ if and only if $-\\det[\\dots]=(a+b+c)^3+(a+b-c)^3\\equiv 0 \\pmod p$'. A cokernel of a square matrix over $\\mathbb{Z}_p$ vanishes iff the determinant is a unit, i.e. $\\not\\equiv0$; the proof thus concludes the opposite of Lemma 4.1.8's statement ('$\\mathcal{K}(G)=0$ if and only if $|K|\\not\\equiv 0$'). Compare the degree-4 analogue l. 406 ('rank of $K \\bmod p$ is equal to 3'). Local repair: replace $\\equiv$ by $\\not\\equiv$.",
+  {"restate": "-det(3x3 block) = (a+b+c)^3+(a+b-c)^3, and K(G)=0 iff this = 0 mod p.",
+   "attack": "Identity verified symbolically; condition direction contradicts the cokernel criterion and the lemma statement.",
+   "proof_steps": "block-triangular det reduction: OK; 3x3 det: OK; 'iff = 0 mod p': WRONG",
+   "hypothesis_ledger": "none",
+   "cross_statement": "Contradicts C58 statement (l. 769) and its use in C64 (l. 881)."},
+  "refute", "Identity part provable by ring; the 'K(G)=0 iff = 0 mod p' reading is false (should be not = 0)."),
+R("C60", "PROOF_DEFECT", True, 0.82, "minor", "Algebraic manipulation",
+  "proof of Lemma 4.1.8, matrix K' row 2 (l. 813) and reduced matrix row 2 (l. 822)",
+  "0 & 1 & a & -c & 0 & 0 \\\\",
+  "Recomputing each local relation as a wedge in $\\Lambda^2\\mathbb{Z}_p^4$ (basis $[\\gamma,x],[\\gamma,y],[\\gamma,z],[x,y],[y,z],[z,x]$):\n```\nrow 2 computed [0, 1, 0, a, -c, 0] paper [0, 1, a, -c, 0, 0] MISMATCH\nrows 1,3,4,5,6 OK\ndet computed K': -2*(a + b)*(a**2 + 2*a*b + b**2 + 3*c**2)\ndet paper K': (unfactored quartic, not +-|K|)\npaper K' row5+row2: [0, 0, a, b, a + b, 0]\n```\nRow 2 must encode the paper's own expansion l. 801, $[\\gamma x^a z^c,y]\\equiv[\\gamma,y][x,y]^a[y,z]^{-c}$, i.e. $(0,1,0,a,-c,0)$; the printed row is shifted one column. With the printed row, $K'$ is not row-equivalent to the displayed reduced matrix (row5+row2 gives $(0,0,a,b,a+b,0)$, not $(0,0,0,a+b+c,a+b-c,0)$) and its determinant is not $\\pm|K|$. With the correct row the reduction and determinant are exactly as claimed, so the conclusion survives. Also '$\\sim$' (defined l. 685 as similarity) is used for row equivalence.",
+  {"restate": "Five commutator expansions mod [R,F]; K' has those relations as rows; K' row-equivalent to the reduced matrix.",
+   "attack": "Bilinear alternating model of the commutator calculus.",
+   "proof_steps": "local generators: OK; 5 expansions: OK; K' row 2: WRONG; reduction rows 4-6: OK for correct K', fails for printed K'",
+   "hypothesis_ledger": "bilinear alternating commutator calculus mod [R,F]",
+   "cross_statement": "Row 2 inconsistent with l. 801 of the same proof."},
+  "refute", "Printed K' row 2 contradicts l. 801; the corrected row (0,1,0,a,-c,0) gives det -|K|."),
+R("C61", "NO_DEFECT_FOUND", False, 0.75, None, None, None, None,
+  "Checkable line: $j_1-j_2=(a+b+c)-(-a-b+c)=2(a+b)$ (sympy `2*a + 2*b`); with $p=3$, $2$ is invertible so $\\alpha\\equiv0 \\bmod 3 \\iff a+b\\equiv0$. Rows for $J(\\delta)$, $A(\\delta)$ depend on [26] and cannot be checked from the manuscript (mixed use of $\\delta$ and $\\sigma^2$ in the right column is notational).",
+  {"restate": "Dictionary with [26]; alpha = j1 - j2 = 2(a+b).", "attack": "Substitution.",
+   "proof_steps": "alpha line: OK; others: external",
+   "hypothesis_ledger": "p=3 for the congruence equivalence (2 a unit)",
+   "cross_statement": "Consistent with Cor 4.1.5 condition a+b not 0."},
+  "prove", "ring for j1 - j2 = 2(a+b)."),
+R("C63", "NO_DEFECT_FOUND", False, 0.85, None, None, None, None,
+  "sympy: `C63 detA - |A|: 0`. $A(k)\\cong\\mathrm{coker}(A')$ with $A'=1\\oplus A$, finite, so $|A(k)|=p^{\\mathrm{ord}_p\\det A}=p^{e+f}$. 'Lemma 4.1.6' is Corollary 4.1.6 (mislabel only). Finiteness of $A(k)$ forces $\\det A\\neq0$, so $e,f<\\infty$.",
+  {"restate": "|A(k)| = p^{ord_p(a-b+c) + ord_p(sum)}.", "attack": "det A factorisation checked.",
+   "proof_steps": "coker order = p^{ord det}: OK (Smith normal form)",
+   "hypothesis_ledger": "Lemma 4.1.4 presentation; A(k)=D(k).",
+   "cross_statement": "Consistent with Cor 4.1.6(i)."},
+  "unclear", "Linear-algebra core (det A = |A|) provable by ring; class-group part not formalisable."),
+R("C64", "NO_DEFECT_FOUND", False, 0.85, None, None, None, None,
+  "Exhaustive check over $p\\in\\{3,5,7,11,13\\}$ of the arithmetic core (if $a+b\\not\\equiv0$, dim$\\le1$ and $e\\neq0$; or $e=0$ and both sums $\\equiv0$; then $|K|\\not\\equiv0$): no failures. Symbolic: at $c=b-a$, $|K|=8(a+b)(a^2-ab+b^2)$ and all three of $a^2+bc,b^2-ac,c^2+ab$ equal $a^2-ab+b^2$; $a^2-ab+b^2\\not\\equiv0$ since otherwise Cor 4.1.6(iii) gives dim 2 (or $a\\equiv b\\equiv c\\equiv0$, excluded by $a+b\\not\\equiv0$). Case (ii) substitution gives $2(a+b)c(a-b+c)$, correct. Typos only: '$a - ab + b^2$' should read $a^2-ab+b^2$ (three times), 'in the case $c\\equiv0$' at the end of (ii) should read $c\\not\\equiv0$, 'Lemma 4.1.6' is Corollary 4.1.6. The $c\\equiv0$ subcase of (ii) is vacuous (forces $a\\equiv b\\equiv0$). p odd used for $8,2\\not\\equiv0$.",
+  {"restate": "Deg 6, (I)-(III), dim<=1, a+b not 0: (i) a-b+c = 0 mod p => X(k~)=0; (ii) a-b+c not 0 and both sums = 0 mod p => X(k~)=0, via |K| not 0, Lemma 4.1.8 and Prop 2.2.1.",
+   "attack": "Exhaustive search mod small primes for the |K| not 0 core: none.",
+   "proof_steps": "(i) substitution: OK (typo a for a^2); use of Cor 4.1.6: OK; (ii) c=0: OK; c!=0 substitution: OK; final 'c = 0': typo",
+   "hypothesis_ledger": "a+b not 0 used in both; dim<=1 used in (i); p odd used for factors 2, 8.",
+   "cross_statement": "Uses Lemma 4.1.8 in its stated (correct) direction, which the final line of its proof contradicts (C59)."},
+  "prove", "Arithmetic core in ZMod p: show |K| != 0 by the two substitutions; linear_combination."),
+]
+json.dump({"reviews": rev}, open('audit/adversary_B08.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+print("ok", len(rev))

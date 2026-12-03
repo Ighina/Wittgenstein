@@ -1,0 +1,34 @@
+{"audits": [{
+  "claim_id": "C05",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "lmStep p d S := {x | (x in S or exists y in S, x = y + p) and x <= d}, i.e. (S + {0,p}) intersected with [0..d] over the naturals. lmS p d 0 = {0}; lmS p d (j+1) = lmStep (p (j+1)) (d (j+1)) (lmS p d j), so job j+1 (1-based) is processed at step j+1. claim: for every n : N and p d : N -> N, if d is monotone on indices 1..n (1 <= i <= k <= n implies d i <= d k), then lmS p d n equals the set of t : N such that there is a finite set J of naturals with J subset of [1..n], for every j in J the sum of p i over i in J with i <= j is at most d j, and t = sum of p j over J.",
+  "binders": [
+    {"binder": "n : N", "bin": "TYPING", "citation": "l. 13, l. 19 (n jobs, [n] = {1..n} l. 17)"},
+    {"binder": "p d : N -> N (values outside 1..n irrelevant)", "bin": "TYPING", "citation": "l. 13 (integer processing times and deadlines); S_j subset of [0..P] l. 21 presumes integers. Allowing p_j = 0 is a harmless generalisation."},
+    {"binder": "forall i k, 1 <= i -> i <= k -> k <= n -> d i <= d k", "bin": "STANDING", "citation": "l. 19 (EDF: jobs w.l.o.g. in sorted order of deadlines; the indexing i <= j in the feasibility constraint presupposes this order)"},
+    {"binder": "lmS 0 = {0}", "bin": "DECLARED", "citation": "docstring; standard Lawler-Moore initialisation, eq. (3a) not printed in the manuscript"},
+    {"binder": "lmStep: S_j = (S_{j-1} + {0,p_j}) cap [0..d_j]", "bin": "DECLARED", "citation": "docstring; reconstructed from l. 21-23 (two-step construction (3b)-(3c)), l. 29 ('trim the current set S_j + {0,p_j} by its processing times greater than d_j'), l. 31-33 (S_j = S~_j cup S_{j-1}, invariant S_{j-1} subset [0..d_{j-1}])"},
+    {"binder": "RHS feasibility: forall j in J, sum_{i in J, i<=j} p_i <= d_j", "bin": "SOURCE", "citation": "l. 19 ('for all j in J' read as J*, an evident typo; declared)"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 2, "DECLARED": 2, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "DP equations (3a)-(3c) are referenced but not printed in the manuscript; reconstructed as S_0 = {0}, S_j = (S_{j-1} + {0,p_j}) cap [0..d_j], consistent with l. 29 and l. 31-33",
+    "'for all j in J' (l. 19) read as 'for all j in J*'",
+    "EDF ordering d_1 <= ... <= d_n made an explicit hypothesis (standing assumption l. 19)"
+  ],
+  "convention_risks": [
+    "Nat-valued p allows p_j = 0; claim remains meaningful (zero job adds nothing), generalisation only",
+    "Lean trims old elements of S_{j-1} by d_j too; harmless under the EDF hypothesis since S_{j-1} subset [0..d_{j-1}] subset [0..d_j]",
+    "Empty J gives t = 0, matching S_0 = {0} and 0 <= d_n in Nat",
+    "Set equality is stronger than 'optimum = max S_n' and implies it (both sides finite, nonempty)"
+  ],
+  "nonvacuity_witness": "n = 1, p 1 = 1, d 1 = 1: hypothesis holds; both sides equal {0, 1}. n = 2, p = (2,2), d = (2,3): both sides {0, 2}.",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement asserts S_n is exactly the set of totals of EDF-feasible subsets, which yields 'optimal value = max S_n' with the paper's own feasibility constraint (l. 19). The only deviations are the reconstruction of the unprinted DP equations, which the text at l. 29-33 pins down, and making the standing EDF order explicit; neither makes the claim easier.",
+  "reviewer": "subagent"
+}]}

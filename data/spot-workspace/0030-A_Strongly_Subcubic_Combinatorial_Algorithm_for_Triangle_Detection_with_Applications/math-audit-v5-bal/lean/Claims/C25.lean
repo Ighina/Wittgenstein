@@ -1,0 +1,18 @@
+import Mathlib
+
+/-!
+Claim C25 — balancing for TRIANGLE-DETECTION-2, paper line 154.
+
+Verbatim: "Phase I takes O(mx) time (see above) and Phase II takes O(mn/x) time as explained
+earlier. With the setting x ∼ n^{1/2}, the run-time is O(m√n) for each phase"
+
+Translation: for reals m, n with n > 0 and x = √n: m·x + m·n/x = 2·m·√n.
+Deviations from the paper: x taken exactly √n ("∼").
+-/
+
+namespace PaperAudit.C25
+
+def claim : Prop :=
+  ∀ m n : ℝ, 0 < n → m * Real.sqrt n + m * n / Real.sqrt n = 2 * m * Real.sqrt n
+
+end PaperAudit.C25

@@ -1,0 +1,1233 @@
+{
+ "verdicts": [
+  {
+   "claim_id": "C01",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C01_C02_eq2_units.py"
+    ],
+    "alternate_readings": [
+     "PM/pR read left-to-right as (PM/p)*R would be wrong, but that reading is uncharitable; the standard reading PM/(rho R) is correct."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C01",
+    "confidence": 0.93,
+    "evidence": "Symbolic check: from $PV=nRT$, $n=m/M$, $\\rho=m/V$, sympy gives $T=MPV/(Rm)=PM/(\\rho R)$; difference with Eq. (2) simplifies to 0. The 'p' in `PM/pR` is the paper's ASCII for $\\rho$ (l. 100), so Eq. (2) reads $T=PM/(\\rho R)$.",
+    "passes": {
+     "restate": "For positive P,V,m,M,R: PV=(m/M)RT and rho=m/V imply T=PM/(rho R).",
+     "attack": "Positivity of m,V,M,R needed for division; physically given. PM/pR read as PM/(pR).",
+     "proof_steps": "No proof given; substitution n=m/M, V=m/rho: OK.",
+     "hypothesis_ledger": "n=m/M and rho=m/V implicit (definitions of molar mass and density); positivity implicit.",
+     "cross_statement": "Units issue belongs to C02."
+    },
+    "prover_hint": "prove",
+    "prover_note": "field_simp after substituting n=m/M, V=m/rho with m,V,M,R,rho>0."
+   },
+   "checks": [
+    "checks/C01_C02_eq2_units.py"
+   ],
+   "deviations": [
+    "n = m/M made explicit",
+    "ρ = m/V made explicit",
+    "positivity of m, V, M, R made explicit"
+   ],
+   "missing_hypothesis": null,
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Symbolic check: from $PV=nRT$, $n=m/M$, $\\rho=m/V$, sympy gives $T=MPV/(Rm)=PM/(\\rho R)$; difference with Eq. (2) simplifies to 0. The 'p' in `PM/pR` is the paper's ASCII for $\\rho$ (l. 100), so Eq. (2) reads $T=PM/(\\rho R)$.",
+   "refutation_basis": null,
+   "reasoning": "Lean proved Eq. (2) T = PM/(ρR) from Eq. (1) PV = nRT with n = m/M and ρ = m/V (statement audit: faithful with deviations). Adversary agrees.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C02",
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "severity": "minor",
+    "category": "Domain/Constraint violation",
+    "defect_location": "definition list under Eq. (2), l. 98 (repeated in Table 1 sources, l. 106)",
+    "exact_quote": "R = gas constant (m³ K⁻¹ mole⁻¹ kg) = 8.314",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "Stated units of R have dims kg m³ K⁻¹ mol⁻¹ vs correct kg m² s⁻² K⁻¹ mol⁻¹; Eq. (2) then returns m⁻¹ s⁻² K, not K.",
+    "checks": [
+     "checks/C01_C02_eq2_units.py"
+    ],
+    "alternate_readings": [
+     "'m³ K⁻¹ mole⁻¹ kg' could be a garbled 'm³ Pa K⁻¹ mol⁻¹' (Pa dropped); still wrong as printed, and no reading of the printed string yields J K⁻¹ mol⁻¹."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C02",
+    "confidence": 0.88,
+    "evidence": "Dimensional analysis in base units [kg, m, s, K, mol]: true $R=8.314\\,\\mathrm{J\\,K^{-1}mol^{-1}}$ has dims [1, 2, -2, -1, -1]; the paper's 'm³ K⁻¹ mole⁻¹ kg' has dims [1, 3, 0, -1, -1] (script: `equal? False`). With the paper's units, Eq. (2) $T=PM/(\\rho R)$ (P in Pa, M in kg/mol, $\\rho$ in kg m⁻³) has dims [0, -1, -2, 1, 0], not kelvin; with the correct $R$ it gives [0,0,0,1,0]. The value 8.314 is right only for J K⁻¹ mol⁻¹ (= m³ Pa K⁻¹ mol⁻¹). Separately, Eq. (2) gives kelvin with P in kPa only if M is in g/mol, a unit the definition of M (l. 97, 'mean molecular weight') never states; it surfaces only in note (4), l. 106. Numerics work with R in J/(mol K) and M in g/mol: Earth 101.3*28.97/(1.225*8.314)=288.1 K; Venus 9200*43.45/(65*8.314)=739.7 K.",
+    "passes": {
+     "restate": "R=8.314 in units m³ K⁻¹ mol⁻¹ kg, and Eq. (2) with P[kPa], rho[kg m⁻³], M gives T[K].",
+     "attack": "Dimension vectors computed; mismatch.",
+     "proof_steps": "No proof; the stated unit is WRONG.",
+     "hypothesis_ledger": "Unit of M unstated; the kPa / g/mol pairing is implicit and works numerically.",
+     "cross_statement": "Same wrong unit repeated at l. 106 (Table 1 sources)."
+    },
+    "prover_hint": "refute",
+    "prover_note": "Dimension vectors [1,3,0,-1,-1] and [1,2,-2,-1,-1] differ; decide by vector inequality."
+   },
+   "checks": [
+    "checks/C01_C02_eq2_units.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REFUTED",
+   "refutation_basis": "python",
+   "confidence": 0.88,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Domain/Constraint violation",
+   "exact_quote": "R = gas constant (m³ K⁻¹ mole⁻¹ kg) = 8.314",
+   "evidence": "Dimensional analysis in base units [kg, m, s, K, mol]: true $R=8.314\\,\\mathrm{J\\,K^{-1}mol^{-1}}$ has dims [1, 2, -2, -1, -1]; the paper's 'm³ K⁻¹ mole⁻¹ kg' has dims [1, 3, 0, -1, -1] (script: `equal? False`). With the paper's units, Eq. (2) $T=PM/(\\rho R)$ (P in Pa, M in kg/mol, $\\rho$ in kg m⁻³) has dims [0, -1, -2, 1, 0], not kelvin; with the correct $R$ it gives [0,0,0,1,0]. The value 8.314 is right only for J K⁻¹ mol⁻¹ (= m³ Pa K⁻¹ mol⁻¹). Separately, Eq. (2) gives kelvin with P in kPa only if M is in g/mol, a unit the definition of M (l. 97, 'mean molecular weight') never states; it surfaces only in note (4), l. 106. Numerics work with R in J/(mol K) and M in g/mol: Earth 101.3*28.97/(1.225*8.314)=288.1 K; Venus 9200*43.45/(65*8.314)=739.7 K.",
+   "reasoning": "Verified Python counterexample (claim not formalised in Lean: formalizable NO; Step 4b applies only to formalizable YES). definition list under Eq. (2), l. 98 (repeated in Table 1 sources, l. 106)",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C03",
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "severity": "critical",
+    "category": "Invalid inference",
+    "defect_location": "Ideal Gas Law section, l. 102 (Venus sentence) and l. 104 (inference from agreement)",
+    "exact_quote": "The Ideal Gas Law predicts a high atmospheric temperature for Venus simply because the atmospheric pressure is so great (90 times that of Earth).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "Same pressure (101.3 kPa) for Earth and the gas giants (l. 106) gives very different temperatures; Venus: P ratio 90 vs T ratio 2.57.",
+    "checks": [
+     "checks/C01_C02_eq2_units.py"
+    ],
+    "alternate_readings": [
+     "Charitable: 'pressure' stands for the full (P, rho, M) state. Then the Venus computation is fine, but the causal conclusion about the greenhouse effect still does not follow (circularity)."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C03",
+    "confidence": 0.78,
+    "evidence": "(i) Eq. (2) $T=PM/(\\rho R)$ is the equation of state; it fixes $T$ from $P$ **and** $\\rho$ (and $M$). Pressure alone does not: $T\\propto P/\\rho$. Venus/Earth pressure ratio is ~90 but $P/\\rho$ is 141.5 vs 82.7 (ratio ~1.7) and the temperature ratio is 739.7/288.1 ~ 2.57 (script). At fixed density a 90x pressure would give 90x temperature; so 'simply because the pressure is so great' does not follow. The paper's own set-up contradicts a pressure-only explanation: l. 106 evaluates Jupiter, Saturn, Uranus and Neptune at the same 101.3 kPa as Earth, yet they have very different temperatures. (ii) Circularity: $\\rho$ in Table 1 is the measured density, itself set by the actual temperature at that pressure. Given measured $P,\\rho,M$, Eq. (2) must reproduce measured $T$ for any near-ideal gas, whatever heated it. 'Excellent agreement with measured values' is therefore automatic and carries no information about the greenhouse effect, so 'suggesting that the greenhouse effect is very small or non-existent' (l. 104) does not follow. Table 1 is absent from the manuscript text, so the agreement itself cannot be rechecked numerically.",
+    "passes": {
+     "restate": "Computing T from measured P, M, rho and matching measured T shows the greenhouse effect is negligible; Venus is hot because P is high.",
+     "attack": "Eq. (2) is an identity of state; rho is measured at the actual T. Pressure-only reading refuted by P/rho ratios.",
+     "proof_steps": "Agreement of Eq. (2) with data: OK (expected) | 'therefore GHE negligible': WRONG (an identity cannot discriminate causes) | 'Venus hot simply because P large': WRONG (T depends on P/rho).",
+     "hypothesis_ledger": "Stated restriction P>10 kPa is irrelevant to the gap; implicit assumption that rho is independent of T is unstated and false.",
+     "cross_statement": "l. 106 (gas giants at 101.3 kPa with different T) contradicts the pressure-only explanation."
+    },
+    "prover_hint": "refute",
+    "prover_note": "Exhibit two states with equal P and different T (vary rho); the identity holds for all, so it cannot decide causes."
+   },
+   "checks": [
+    "checks/C01_C02_eq2_units.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "python",
+   "confidence": 0.78,
+   "error_detected": true,
+   "severity": "critical",
+   "category": "Invalid inference",
+   "exact_quote": "The Ideal Gas Law predicts a high atmospheric temperature for Venus simply because the atmospheric pressure is so great (90 times that of Earth).",
+   "evidence": "(i) Eq. (2) $T=PM/(\\rho R)$ is the equation of state; it fixes $T$ from $P$ **and** $\\rho$ (and $M$). Pressure alone does not: $T\\propto P/\\rho$. Venus/Earth pressure ratio is ~90 but $P/\\rho$ is 141.5 vs 82.7 (ratio ~1.7) and the temperature ratio is 739.7/288.1 ~ 2.57 (script). At fixed density a 90x pressure would give 90x temperature; so 'simply because the pressure is so great' does not follow. The paper's own set-up contradicts a pressure-only explanation: l. 106 evaluates Jupiter, Saturn, Uranus and Neptune at the same 101.3 kPa as Earth, yet they have very different temperatures. (ii) Circularity: $\\rho$ in Table 1 is the measured density, itself set by the actual temperature at that pressure. Given measured $P,\\rho,M$, Eq. (2) must reproduce measured $T$ for any near-ideal gas, whatever heated it. 'Excellent agreement with measured values' is therefore automatic and carries no information about the greenhouse effect, so 'suggesting that the greenhouse effect is very small or non-existent' (l. 104) does not follow. Table 1 is absent from the manuscript text, so the agreement itself cannot be rechecked numerically.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. Ideal Gas Law section, l. 102 (Venus sentence) and l. 104 (inference from agreement)",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C04",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C04_C05_arith.py"
+    ],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C04",
+    "confidence": 0.95,
+    "evidence": "288 - 255 = 33 (script).",
+    "passes": {
+     "restate": "288 K - 255 K = 33 K.",
+     "attack": "Exact integer arithmetic.",
+     "proof_steps": "OK.",
+     "hypothesis_ledger": "None.",
+     "cross_statement": "Attribution to 'adiabatic auto-compression' is a cited interpretation, not arithmetic; not assessed."
+    },
+    "prover_hint": "prove",
+    "prover_note": "norm_num."
+   },
+   "checks": [
+    "checks/C04_C05_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "288 - 255 = 33 (script).",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C05",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C04_C05_arith.py"
+    ],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C05",
+    "confidence": 0.94,
+    "evidence": "690/101300 = 0.6811 % -> 0.68 %; 900/101300 = 0.8885 % -> 0.89 % (script).",
+    "passes": {
+     "restate": "690/101300 ~ 0.68 %, 900/101300 ~ 0.89 %.",
+     "attack": "Rounding to 2 d.p. checked.",
+     "proof_steps": "OK.",
+     "hypothesis_ledger": "Earth pressure 101.3 kPa from l. 106.",
+     "cross_statement": "Consistent with the 'over 10 kPa' restriction excluding Mars."
+    },
+    "prover_hint": "prove",
+    "prover_note": "norm_num with tolerance 0.005."
+   },
+   "checks": [
+    "checks/C04_C05_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "690/101300 = 0.6811 % -> 0.68 %; 900/101300 = 0.8885 % -> 0.89 % (script).",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C06",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "alternate_readings": [
+     "Literal: CO₂-only doubling including CH₄/N₂O contributions -- incoherent.",
+     "Charitable: 0.5°C per CO₂ doubling, with CH₄ and N₂O doubling values reported alongside -- consistent."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C06",
+    "confidence": 0.55,
+    "evidence": "Cited numerical result (Coe et al. 2021), not derivable from the paper. 'Sensitivity to doubling CO₂ ... including 0.06°C from CH₄ and 0.08°C from N₂O' is incoherent if read literally (a CO₂-only doubling has no CH₄/N₂O contribution), but a charitable reading exists (per-gas doubling values reported alongside, or a total over several gases), so no finding. Cross-check with the paper's own Eqs. (3)-(4) for a doubling: natural log gives 1.48-1.85°C; log10 gives 0.64-0.81°C (the Fig. 1 values). Different sources, different numbers; not a contradiction of this claim (the log-base issue belongs to C08).",
+    "passes": {
+     "restate": "Coe et al. computed 2xCO₂ sensitivity = 0.5°C, a total that includes 0.06 (CH₄) and 0.08 (N₂O).",
+     "attack": "Literal reading incoherent; charitable reading available.",
+     "proof_steps": "No proof; cited.",
+     "hypothesis_ledger": "n/a",
+     "cross_statement": "Conclusions (l. 246ff) repeat ~0.5°C; consistent."
+    },
+    "prover_hint": "unclear",
+    "prover_note": "Not formalizable beyond the cited numbers; leave to citation check."
+   },
+   "checks": [],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.55,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Cited numerical result (Coe et al. 2021), not derivable from the paper. 'Sensitivity to doubling CO₂ ... including 0.06°C from CH₄ and 0.08°C from N₂O' is incoherent if read literally (a CO₂-only doubling has no CH₄/N₂O contribution), but a charitable reading exists (per-gas doubling values reported alongside, or a total over several gases), so no finding. Cross-check with the paper's own Eqs. (3)-(4) for a doubling: natural log gives 1.48-1.85°C; log10 gives 0.64-0.81°C (the Fig. 1 values). Different sources, different numbers; not a contradiction of this claim (the log-base issue belongs to C08).",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect (low confidence: cited/empirical figure not derivable from the paper).",
+   "channels": [
+    "adversary"
+   ]
+  },
+  {
+   "claim_id": "C07",
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "severity": "minor",
+    "category": "Misapplied result",
+    "defect_location": "Greenhouse gas section, l. 112, last sentence",
+    "exact_quote": "because absorption is logarithmic (Beer-Lambert Law of attenuation) – a law of diminishing returns",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C07_beer_lambert.py"
+    ],
+    "alternate_readings": [
+     "'absorption is logarithmic' = absorbance defined as log(I0/I): true as a definition, but absorbance is linear in c, so no diminishing returns follow.",
+     "'logarithmic' used loosely for 'concave/saturating': attribution to Beer-Lambert fine, but the bounded/unbounded distinction is lost."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C07",
+    "confidence": 0.72,
+    "evidence": "Beer-Lambert gives $I=I_0e^{-kcL}$: the absorbed fraction $1-e^{-kcL}$ is a saturating exponential in concentration (bounded by 1), and absorbance $\\log(I_0/I)\\propto kcL$ is **linear** in $c$. Neither is logarithmic in concentration. The logarithmic law used next (Eq. (3), $F=5.35\\ln(C_t/C_0)$) is a separate empirical band-wing result, not Beer-Lambert, and unlike Beer-Lambert absorption it is **unbounded** (script: at c=6400 the absorbed fraction is 1.0000 while 5.35 ln(c/400) = 14.8 and still growing). The local conclusion 'diminishing returns' survives (both are concave), so the sentence is a misattribution; it matters downstream because l. 146 (C09) conflates bounded Beer-Lambert saturation with the unbounded log law to assert an 'upper limit'.",
+    "passes": {
+     "restate": "By Beer-Lambert, absorption is logarithmic in concentration, hence diminishing returns and no significant future warming.",
+     "attack": "Computed Beer-Lambert absorbed fraction, absorbance and the log law for c in 0..6400.",
+     "proof_steps": "'absorption is logarithmic (Beer-Lambert)': WRONG (B-L is exponential; absorbance linear) | 'diminishing returns': OK under either law | 'will not lead to significant changes': GAP (log law unbounded).",
+     "hypothesis_ledger": "Band saturation used implicitly, never stated.",
+     "cross_statement": "Feeds C09's 'upper limit ~0.81°C', which needs boundedness that Eq. (3) lacks."
+    },
+    "prover_hint": "refute",
+    "prover_note": "1-exp(-kc) is bounded while a*ln(c)+b (a>0) is unbounded; they differ as c -> infinity."
+   },
+   "checks": [
+    "checks/C07_beer_lambert.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "informal",
+   "confidence": 0.72,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Misapplied result",
+   "exact_quote": "because absorption is logarithmic (Beer-Lambert Law of attenuation) – a law of diminishing returns",
+   "evidence": "Beer-Lambert gives $I=I_0e^{-kcL}$: the absorbed fraction $1-e^{-kcL}$ is a saturating exponential in concentration (bounded by 1), and absorbance $\\log(I_0/I)\\propto kcL$ is **linear** in $c$. Neither is logarithmic in concentration. The logarithmic law used next (Eq. (3), $F=5.35\\ln(C_t/C_0)$) is a separate empirical band-wing result, not Beer-Lambert, and unlike Beer-Lambert absorption it is **unbounded** (script: at c=6400 the absorbed fraction is 1.0000 while 5.35 ln(c/400) = 14.8 and still growing). The local conclusion 'diminishing returns' survives (both are concave), so the sentence is a misattribution; it matters downstream because l. 146 (C09) conflates bounded Beer-Lambert saturation with the unbounded log law to assert an 'upper limit'.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. Greenhouse gas section, l. 112, last sentence",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C08",
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.85,
+    "severity": "critical",
+    "category": "Misapplied result",
+    "defect_location": "Eq. (3) and its evaluation, l. 116 and l. 124",
+    "exact_quote": "between 400ppmv and 800ppmv of CO₂ the cumulative expected temperature change is 0.64°C (Lambda = 0.4) and 0.81°C (Lambda = 0.5)",
+    "evidence": "The IPCC/Myhre (1998) forcing $F=5.35\\ln(C_t/C_0)$ uses the natural log (doubling gives $3.71$ W m$^{-2}$). The paper's numbers are reproduced only with $\\log_{10}$:\n```\nlam=0.4 Ct=800: ln -> 1.4833  log10 -> 0.6442\nlam=0.5 Ct=800: ln -> 1.8542  log10 -> 0.8053\ndoubling forcing ln: 3.708  log10: 1.611\n```\nWith the formula the paper attributes to the IPCC, $\\Delta T=\\lambda\\cdot5.35\\ln 2=1.48$ / $1.85$ °C, not $0.64$ / $0.81$ °C; the stated values understate by the factor $\\ln 10\\approx2.303$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C08_C09_forcing.py"
+    ],
+    "passes": {
+     "restate": "ΔT = λ·5.35·Log(800/400) for λ∈{0.4,0.5}; claimed 0.64 and 0.81 °C.",
+     "attack": "Evaluated both log bases; only log10 reproduces the numbers.",
+     "proof_steps": "Eq.(3) attributed to IPCC: OK only if Log=ln; evaluation uses log10: WRONG w.r.t. the cited formula.",
+     "hypothesis_ledger": "λ range stated l.122; base of Log never stated.",
+     "cross_statement": "Feeds C09 (upper limit 0.81) and l.250 (~0.5 °C per doubling)."
+    },
+    "alternate_readings": [
+     "Log = ln (the IPCC convention the paper cites): claim false (1.48 / 1.85 °C).",
+     "Log = log10: arithmetic matches, but Eq. (3) is then not the IPCC formula it is attributed to (5.35 is calibrated for ln) and forcing is understated 2.3x. Defect exists under both readings."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "With Real.log: 0.4*5.35*log 2 > 1.4 > 0.65, contradicting 0.64; log 2 > 0.69 suffices.",
+    "new_claim_suggested": null,
+    "claim_id": "C08"
+   },
+   "checks": [
+    "checks/B_C08_C09_forcing.py"
+   ],
+   "deviations": [
+    "base of 'Log' fixed to natural log (IPCC convention the paper explicitly invokes)",
+    "rounding tolerance 0.005"
+   ],
+   "missing_hypothesis": null,
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "critical",
+   "category": "Misapplied result",
+   "exact_quote": "between 400ppmv and 800ppmv of CO₂ the cumulative expected temperature change is 0.64°C (Lambda = 0.4) and 0.81°C (Lambda = 0.5)",
+   "evidence": "The IPCC/Myhre (1998) forcing $F=5.35\\ln(C_t/C_0)$ uses the natural log (doubling gives $3.71$ W m$^{-2}$). The paper's numbers are reproduced only with $\\log_{10}$:\n```\nlam=0.4 Ct=800: ln -> 1.4833  log10 -> 0.6442\nlam=0.5 Ct=800: ln -> 1.8542  log10 -> 0.8053\ndoubling forcing ln: 3.708  log10: 1.611\n```\nWith the formula the paper attributes to the IPCC, $\\Delta T=\\lambda\\cdot5.35\\ln 2=1.48$ / $1.85$ °C, not $0.64$ / $0.81$ °C; the stated values understate by the factor $\\ln 10\\approx2.303$.",
+   "refutation_basis": "lean",
+   "reasoning": "Lean (natural-log reading, the IPCC formula the paper cites at l. 114): 0.4·5.35·ln 2 ≈ 1.483 and 0.5·5.35·ln 2 ≈ 1.854, not 0.64/0.81 — compiling `refuted` on a statement audited faithful. The printed values are reproduced only with log10, which understates the IPCC forcing by ln 10 ≈ 2.303; under either reading the paper's Eq. (3) evaluation is inconsistent with the formula it attributes to the IPCC. Adversary agrees.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C09",
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.9,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "l. 146, conclusion drawn from Eqs. (3)-(4) and Figure 1",
+    "exact_quote": "The upper limit is ~0.81°C.",
+    "evidence": "Under the paper's own model $\\Delta T=\\lambda\\cdot5.35\\log(C_t/C_0)$ the logarithm is unbounded, so there is no upper limit. At $C_t=1000$ ppmv (inside Figure 1's own axis, l. 139) with $\\lambda=0.5$:\n```\nlam=0.5 C0=400 Ct=1000: ln -> 2.4511  log10 -> 1.0645\nlog10, lam=.5: dT exceeds 0.81 for Ct > 803.3\nln, lam=.5: dT exceeds 0.81 for Ct > 541.5\n```\n0.81 °C is just the 400→800 ppmv value (C08), not a supremum; diminishing returns (concavity) is not boundedness.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "C0=400, Ct=1000 ppmv, λ=0.5: ΔT = 1.06 °C (log10) or 2.45 °C (ln) > 0.81 °C",
+    "checks": [
+     "checks/B_C08_C09_forcing.py"
+    ],
+    "passes": {
+     "restate": "sup over Ct≥400 of λ·5.35·Log(Ct/400), λ≤0.5, is ≈0.81.",
+     "attack": "Ct=1000 (within Fig. 1 range) exceeds 0.81 in either base.",
+     "proof_steps": "'logarithmic absorption ⇒ upper limit': WRONG (log unbounded); value read at 800 ppmv: point value only.",
+     "hypothesis_ledger": "Unchanged Sun stated; no cap on Ct stated anywhere.",
+     "cross_statement": "Inherits the base-of-log defect from C08; with ln even the 800 ppmv value is 1.85 °C."
+    },
+    "alternate_readings": [
+     "'Upper limit' read as the 400→800 ppmv increment only: reduces to C08, itself defective under ln."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness Ct=1000: 0.5*5.35*logb 10 2.5 > 0.82 since log10 2.5 > 0.39.",
+    "new_claim_suggested": null,
+    "claim_id": "C09"
+   },
+   "checks": [
+    "checks/B_C08_C09_forcing.py"
+   ],
+   "deviations": [
+    "λ fixed at 0.5",
+    "base-10 log",
+    "starting concentration 400 ppmv",
+    "'~0.81' relaxed to 0.82"
+   ],
+   "missing_hypothesis": null,
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "The upper limit is ~0.81°C.",
+   "evidence": "Under the paper's own model $\\Delta T=\\lambda\\cdot5.35\\log(C_t/C_0)$ the logarithm is unbounded, so there is no upper limit. At $C_t=1000$ ppmv (inside Figure 1's own axis, l. 139) with $\\lambda=0.5$:\n```\nlam=0.5 C0=400 Ct=1000: ln -> 2.4511  log10 -> 1.0645\nlog10, lam=.5: dT exceeds 0.81 for Ct > 803.3\nln, lam=.5: dT exceeds 0.81 for Ct > 541.5\n```\n0.81 °C is just the 400→800 ppmv value (C08), not a supremum; diminishing returns (concavity) is not boundedness.",
+   "refutation_basis": "lean",
+   "reasoning": "Lean (base-10 reading that reproduces the paper's own Figure 1 numbers, λ = 0.5, baseline 400 ppmv): at C = 4000 ppmv the paper's Eqs. (3)–(4) give ΔT = 0.5·5.35·log10(10) = 2.675 °C > 0.82 — compiling `refuted` on a faithful statement. Python: at C = 1000 ppmv (inside Figure 1's axis) ΔT = 1.06 °C (log10) or 2.45 °C (ln). A logarithmic law has no upper limit; the 0.81 °C figure is just the value at 800 ppmv. Rests on C08 (also refuted). Rests on C08, refuted. Adversary agrees.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C10",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$32.7\\times100/760=4.3026$, rounds to 4.3.\n```\nC10 Ea% = 4.302631578947369\n```",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "32.7·100/760 ≈ 4.3",
+     "attack": "direct computation",
+     "proof_steps": "OK",
+     "hypothesis_ledger": "Er, Ea stated l.212-214",
+     "cross_statement": "used by C11, C12; consistent"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "norm_num: |32.7*100/760 - 4.3| < 0.05.",
+    "new_claim_suggested": null,
+    "claim_id": "C10"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [
+    "rounding tolerance 0.05 (closed; standard half-unit in the last digit)"
+   ],
+   "missing_hypothesis": null,
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$32.7\\times100/760=4.3026$, rounds to 4.3.\n```\nC10 Ea% = 4.302631578947369\n```",
+   "refutation_basis": null,
+   "reasoning": "Lean proved |32.7·100/760 − 4.3| ≤ 0.05 (value 4.3026). Adversary agrees.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C11",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.75,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Arithmetic holds: $0.043\\times420=18.06\\approx18$; with 1 ppmv $=2.13$ PgC $=7.805$ Pg CO$_2$, $32.7/7.805=4.19$ ppmv/yr.\n```\nC11 0.043*420 = 18.06  32.7/k = 4.1898\n```\nFlux share = accumulated stock share is a modelling (steady-state, equal residence time) assumption, consistent with the paper's equivalence principle (l. 206) and its ~4.3 yr residence time ($4.19\\times4.3\\approx18$). Not a checkable mathematical defect. The conversion 1 ppmv ≈ 7.8 Pg CO₂ is never stated (note for formaliser).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "0.043·420≈18; 32.7 Pg/yr ≈ 4.19 ppmv/yr",
+     "attack": "recomputed both",
+     "proof_steps": "percent of stock: OK; flux→stock: GAP (modelling assumption)",
+     "hypothesis_ledger": "implicit 7.8 Pg/ppmv; implicit steady state",
+     "cross_statement": "Consistent with C10; contrasts with Skrable 46.84 ppmv at l.246 (see C24)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Arithmetic only: |0.043*420-18|<0.1 and |32.7/7.8046-4.19|<0.01.",
+    "new_claim_suggested": null,
+    "claim_id": "C11"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.75,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Arithmetic holds: $0.043\\times420=18.06\\approx18$; with 1 ppmv $=2.13$ PgC $=7.805$ Pg CO$_2$, $32.7/7.805=4.19$ ppmv/yr.\n```\nC11 0.043*420 = 18.06  32.7/k = 4.1898\n```\nFlux share = accumulated stock share is a modelling (steady-state, equal residence time) assumption, consistent with the paper's equivalence principle (l. 206) and its ~4.3 yr residence time ($4.19\\times4.3\\approx18$). Not a checkable mathematical defect. The conversion 1 ppmv ≈ 7.8 Pg CO₂ is never stated (note for formaliser).",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C12",
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.72,
+    "severity": "minor",
+    "category": "Cross-statement inconsistency",
+    "defect_location": "l. 222, parenthetical '~1% of total CO₂ in air'",
+    "exact_quote": "~1% of total CO₂ in air",
+    "evidence": "$8/32.7=24.5\\%$ (OK) and $8/7.8=1.03$ ppmv (OK), but $8/760=1.05\\%$ is a share of the annual *flux* $E_r$, not of 'total CO₂ in air'. The same sentence contradicts it: $1.03/420=0.245\\%$ of atmospheric CO₂; the stock is $420\\times7.805\\approx3278$ Pg, of which 8 Pg is $0.244\\%$.\n```\nC12 8/32.7 = 0.2446  8/760 = 0.01053  8/k ppmv = 1.025\nC12 atmospheric stock Pg CO2 = 3277.9  8 Pg as % of stock = 0.244  1.03/420 % = 0.245\n```\nOverstates the stock share ~4x; the 'small' conclusion is not reversed, hence minor.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "8/32.7≈25%; 8 Pg ≈1% of CO₂ in air; 8 Pg≈1.03 ppmv",
+     "attack": "compared '1% of air' against 1.03/420",
+     "proof_steps": "25%: OK; 1%: WRONG label (flux denominator); 1.03 ppmv: OK",
+     "hypothesis_ledger": "implicit 7.8 Pg/ppmv",
+     "cross_statement": "Inconsistent with the 420 ppmv stock of l.218 and with its own 1.03 ppmv."
+    },
+    "alternate_readings": [
+     "'total CO₂ in air' read as total CO₂ emitted to air per year (760 Pg/yr): 1% then holds, but this strains 'in air'."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Under the stock reading: 1.03/420 < 0.003, far from 0.01.",
+    "new_claim_suggested": null,
+    "claim_id": "C12"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "informal",
+   "confidence": 0.72,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Cross-statement inconsistency",
+   "exact_quote": "~1% of total CO₂ in air",
+   "evidence": "$8/32.7=24.5\\%$ (OK) and $8/7.8=1.03$ ppmv (OK), but $8/760=1.05\\%$ is a share of the annual *flux* $E_r$, not of 'total CO₂ in air'. The same sentence contradicts it: $1.03/420=0.245\\%$ of atmospheric CO₂; the stock is $420\\times7.805\\approx3278$ Pg, of which 8 Pg is $0.244\\%$.\n```\nC12 8/32.7 = 0.2446  8/760 = 0.01053  8/k ppmv = 1.025\nC12 atmospheric stock Pg CO2 = 3277.9  8 Pg as % of stock = 0.244  1.03/420 % = 0.245\n```\nOverstates the stock share ~4x; the 'small' conclusion is not reversed, hence minor.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. l. 222, parenthetical '~1% of total CO₂ in air'",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C13",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$10/7.805=1.281$ ppmv ≈ 1.28.\n```\nC13 10/k = 1.2813\n```\nArithmetic correct. Non-math note: 10 Pg fossil-fuel CO₂ sits oddly against Ea = 32.7 Pg/yr (mostly fossil) and logistics 8 Pg; a data-source issue.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "10 Pg CO₂ ≈ 1.28 ppmv",
+     "attack": "recomputed",
+     "proof_steps": "OK",
+     "hypothesis_ledger": "implicit 7.8 Pg/ppmv",
+     "cross_statement": "same conversion as C11, C12"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "|10/7.8046 - 1.28| < 0.005.",
+    "new_claim_suggested": null,
+    "claim_id": "C13"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$10/7.805=1.281$ ppmv ≈ 1.28.\n```\nC13 10/k = 1.2813\n```\nArithmetic correct. Non-math note: 10 Pg fossil-fuel CO₂ sits oddly against Ea = 32.7 Pg/yr (mostly fossil) and logistics 8 Pg; a data-source issue.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C14",
+   "informal_review": {
+    "claim_id": "C14",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$3/7.8 = 0.385$ ppmv; physical conversion 1 ppmv CO$_2$ = 7.821 Pg CO$_2$ gives $0.3836$. Paper's implied ratio 7.895 Pg/ppmv, consistent with l.218/222/224 (7.77-7.81). Output: `food C14 l230 implied Pg/ppmv = 7.895  pg/7.81 = 0.3836`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C14_C18_conversions.py"
+    ],
+    "passes": {
+     "restate": "3 Pg CO2 mass ~ 0.38 ppmv atmospheric CO2 equivalent",
+     "attack": "computed with physical 7.82 Pg/ppmv: 0.384, rounds to 0.38",
+     "proof_steps": "single conversion OK",
+     "hypothesis_ledger": "implicit 1 ppmv ~ 7.8 Pg CO2 (never stated, physically correct); ignores airborne fraction (paper notes half is absorbed, l.232) and CO2e vs CO2 - modelling, not arithmetic",
+     "cross_statement": "same conversion as l.218/222/224/30"
+    },
+    "alternate_readings": [
+     "Annual flux mapped to concentration without airborne fraction: arithmetic still holds; the paper does not claim a net figure here."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "3/7.8 in [0.37,0.39]; norm_num.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C14_C18_conversions.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$3/7.8 = 0.385$ ppmv; physical conversion 1 ppmv CO$_2$ = 7.821 Pg CO$_2$ gives $0.3836$. Paper's implied ratio 7.895 Pg/ppmv, consistent with l.218/222/224 (7.77-7.81). Output: `food C14 l230 implied Pg/ppmv = 7.895  pg/7.81 = 0.3836`.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C15",
+   "informal_review": {
+    "claim_id": "C15",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.97,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Exact: $500\\cdot 7\\times10^9\\cdot 365 = 1.2775\\times10^{15}$ g = 1.2775 Pg. Output: `C15 annual breath CO2 (Pg): 1.2775`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C15_C17_breathing.py"
+    ],
+    "passes": {
+     "restate": "500 g/person/day x 7e9 x 365 = 1.2775 Pg/yr",
+     "attack": "exact rational check",
+     "proof_steps": "multiplication OK",
+     "hypothesis_ledger": "500 g/day and 7e9 stated l.232",
+     "cross_statement": "none"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "norm_num: 500*7e9*365 = 1.2775e15.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C15_C17_breathing.py"
+   ],
+   "deviations": [
+    "365-day year"
+   ],
+   "missing_hypothesis": null,
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.97,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Exact: $500\\cdot 7\\times10^9\\cdot 365 = 1.2775\\times10^{15}$ g = 1.2775 Pg. Output: `C15 annual breath CO2 (Pg): 1.2775`.",
+   "refutation_basis": null,
+   "reasoning": "Lean proved 500·7×10⁹·365 = 1.2775×10¹⁵ g = 1.2775 Pg exactly. Adversary agrees.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C16",
+   "informal_review": {
+    "claim_id": "C16",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "minor",
+    "category": "Sign/Arithmetic error",
+    "defect_location": "Human Breathing paragraph, l.232: resting baseline ppmv value",
+    "exact_quote": "0.1268ppmv resting",
+    "evidence": "The same quantity (7 billion people, resting, 1.2775 Pg/yr) is given two values in l.232: '~0.1638ppmv' and '0.1268ppmv resting'. With the conversion the paper uses everywhere else (~7.8 Pg CO$_2$/ppmv, l.218/222/224/230/30), $1.2775/7.8 = 0.16378$ ppmv, matching 0.1638; 0.1268 ppmv would correspond to only $0.1268\\times7.8=0.989$ Pg, not 1.2775 Pg. The 0.168% of 760 Pg is correct ($0.16809\\%$). Output:\n```\nC16 fraction of 760: 0.16809 %\n ppmv at 7.8 Pg/ppmv: 0.163782\n Pg implied by 0.1268 ppmv at 7.8: 0.98904\n```\nLikely a digit transposition (1638 -> 1268), but as written the derived resting figure is wrong and contradicts the first sentence of the paragraph.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "1.2775 Pg / 7.8 Pg per ppmv = 0.1638 ppmv, not 0.1268 ppmv",
+    "checks": [
+     "checks/C15_C17_breathing.py"
+    ],
+    "passes": {
+     "restate": "1.2775/760 = 0.168%; 1.2775 Pg ~ 0.1638 ppmv; 'or 0.1268 ppmv resting' for the same baseline",
+     "attack": "recompute with 7.8 and physical 7.82 Pg/ppmv: 0.1638/0.1636",
+     "proof_steps": "0.168% OK; 0.1638 OK; 0.1268 WRONG",
+     "hypothesis_ledger": "implicit 7.8 Pg/ppmv (paper's own); no reading of '7 billion resting' yields 0.1268",
+     "cross_statement": "contradicts 0.1638 earlier in the same paragraph; C17's 0.24 scales from 0.1638, not 0.1268"
+    },
+    "alternate_readings": [
+     "Net of the 'half lost' absorption would give ~0.082, not 0.1268; no reading recovers 0.1268."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "1.2775/7.8 = 0.16378 != 0.1268 (off by >20%).",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C15_C17_breathing.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REFUTED",
+   "refutation_basis": "python",
+   "confidence": 0.88,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Sign/Arithmetic error",
+   "exact_quote": "0.1268ppmv resting",
+   "evidence": "The same quantity (7 billion people, resting, 1.2775 Pg/yr) is given two values in l.232: '~0.1638ppmv' and '0.1268ppmv resting'. With the conversion the paper uses everywhere else (~7.8 Pg CO$_2$/ppmv, l.218/222/224/230/30), $1.2775/7.8 = 0.16378$ ppmv, matching 0.1638; 0.1268 ppmv would correspond to only $0.1268\\times7.8=0.989$ Pg, not 1.2775 Pg. The 0.168% of 760 Pg is correct ($0.16809\\%$). Output:\n```\nC16 fraction of 760: 0.16809 %\n ppmv at 7.8 Pg/ppmv: 0.163782\n Pg implied by 0.1268 ppmv at 7.8: 0.98904\n```\nLikely a digit transposition (1638 -> 1268), but as written the derived resting figure is wrong and contradicts the first sentence of the paragraph.",
+   "reasoning": "Verified Python counterexample (claim not formalised in Lean: formalizable PARTIALLY; Step 4b applies only to formalizable YES). Human Breathing paragraph, l.232: resting baseline ppmv value",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C17",
+   "informal_review": {
+    "claim_id": "C17",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.7,
+    "severity": "minor",
+    "category": "Cross-statement inconsistency",
+    "defect_location": "Human Breathing paragraph, l.232: 2086 active estimate",
+    "exact_quote": "perhaps ~0.5ppmv of CO₂ in air with most people active",
+    "evidence": "Linear scaling by $10.4/7 = 1.486$: resting $0.1638\\to0.2434$ (matches '~0.24', so the paper scales from 0.1638, not its 0.1268). The current active value 'up to ~0.25ppmv' scales to $0.25\\times1.486=0.371$ ppmv, not ~0.5. 0.5 requires an activity factor $0.5/0.2434=2.05$, while today's stated factor is $0.25/0.1638=1.53$. Only the mixed pair (0.1268 resting with 0.25 active, factor 1.97) gives ~0.5, i.e. the 0.5 inherits the erroneous 0.1268 of C16. Output:\n```\nC17 base 0.1638 -> 2086 resting 0.2434 ; active factor 0.25/base = 1.526 ; 2086 active (0.25 scaled) = 0.3714\nfactor implied by 0.5/0.2434 = 2.055\n```\nHedged ('perhaps'), so minor; the 0.24 resting figure is correct.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "0.25 ppmv x 10.4/7 = 0.371 ppmv, not ~0.5",
+    "checks": [
+     "checks/C15_C17_breathing.py"
+    ],
+    "passes": {
+     "restate": "2086: resting ~0.24, active ~0.5; today active up to ~0.25",
+     "attack": "scale each by 10.4/7",
+     "proof_steps": "0.24 OK (from 0.1638); 0.5 WRONG vs 'up to 0.25' scaled = 0.37",
+     "hypothesis_ledger": "linear in population, same per-capita rates",
+     "cross_statement": "0.24 uses 0.1638, 0.5 implicitly uses the 0.1268 baseline (C16)"
+    },
+    "alternate_readings": [
+     "If 'up to ~0.25' is not a cap, 0.5 is an unsupported guess rather than a contradiction; still not derivable from the stated figures."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "0.25*10.4/7 = 0.371 < 0.45; the 0.24 part is provable.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C15_C17_breathing.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "python",
+   "confidence": 0.7,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Cross-statement inconsistency",
+   "exact_quote": "perhaps ~0.5ppmv of CO₂ in air with most people active",
+   "evidence": "Linear scaling by $10.4/7 = 1.486$: resting $0.1638\\to0.2434$ (matches '~0.24', so the paper scales from 0.1638, not its 0.1268). The current active value 'up to ~0.25ppmv' scales to $0.25\\times1.486=0.371$ ppmv, not ~0.5. 0.5 requires an activity factor $0.5/0.2434=2.05$, while today's stated factor is $0.25/0.1638=1.53$. Only the mixed pair (0.1268 resting with 0.25 active, factor 1.97) gives ~0.5, i.e. the 0.5 inherits the erroneous 0.1268 of C16. Output:\n```\nC17 base 0.1638 -> 2086 resting 0.2434 ; active factor 0.25/base = 1.526 ; 2086 active (0.25 scaled) = 0.3714\nfactor implied by 0.5/0.2434 = 2.055\n```\nHedged ('perhaps'), so minor; the 0.24 resting figure is correct.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. Human Breathing paragraph, l.232: 2086 active estimate",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C18",
+   "informal_review": {
+    "claim_id": "C18",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.88,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$0.327/32.7 = 1.00\\%$; $0.327/760 = 0.0430\\%$; $0.327/7.8 = 0.0419$ ppmv (physical 7.82: 0.0418) -> ~0.042. All three consistent.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C14_C18_conversions.py"
+    ],
+    "passes": {
+     "restate": "UK 0.327 Pg = 1% of 32.7, 0.043% of 760, ~0.042 ppmv",
+     "attack": "recomputed all three",
+     "proof_steps": "all OK",
+     "hypothesis_ledger": "uses 32.7 and 760 from l.212-214 and implicit 7.8 Pg/ppmv",
+     "cross_statement": "consistent with C10 and l.218 conversion"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "three divisions, norm_num with tolerance.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C14_C18_conversions.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$0.327/32.7 = 1.00\\%$; $0.327/760 = 0.0430\\%$; $0.327/7.8 = 0.0419$ ppmv (physical 7.82: 0.0418) -> ~0.042. All three consistent.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect.",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C19",
+   "informal_review": {
+    "claim_id": "C19",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.6,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "As printed $1.4-1.1=0.3$ tn = £300bn vs £321bn stated. The inputs are visibly rounded ('up to £1.4 trillion', '£1.1 trillion'); e.g. £1.43tn - £1.11tn = £321bn, so £321bn lies inside the rounding interval [0.2, 0.4] tn. USD: $385.2/321 = 1.2000$, an exact 1.20 USD/GBP rate, consistent. Not flagged; at most a presentation issue.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C19_C20_costs.py"
+    ],
+    "passes": {
+     "restate": "£1.4tn - £1.1tn = £321bn; £321bn = $385.2bn",
+     "attack": "exact subtraction gives 300; rounding interval [1.35,1.45]-[1.05,1.15] = [0.2,0.4] contains 0.321",
+     "proof_steps": "subtraction GAP (rounded inputs), FX OK at 1.2",
+     "hypothesis_ledger": "inputs one-decimal rounded",
+     "cross_statement": "none"
+    },
+    "alternate_readings": [
+     "exact reading: 1.4-1.1 = 0.3 != 0.321 (arithmetic error)",
+     "rounded reading: inputs to 0.1tn, difference in [0.2,0.4], 0.321 consistent"
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Exact reading 1.4-1.1=0.3!=0.321 refutes; rounded reading proves. Formalise with intervals.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C19_C20_costs.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "As printed $1.4-1.1=0.3$ tn = £300bn vs £321bn stated. The inputs are visibly rounded ('up to £1.4 trillion', '£1.1 trillion'); e.g. £1.43tn - £1.11tn = £321bn, so £321bn lies inside the rounding interval [0.2, 0.4] tn. USD: $385.2/321 = 1.2000$, an exact 1.20 USD/GBP rate, consistent. Not flagged; at most a presentation issue.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect (low confidence: cited/empirical figure not derivable from the paper).",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C20",
+   "informal_review": {
+    "claim_id": "C20",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.7,
+    "severity": "minor",
+    "category": "Invalid inference",
+    "defect_location": "Abstract item 4, l.11: per-household total",
+    "exact_quote": "All this expenditure, ~£300,000 per household in total",
+    "evidence": "The items enumerated as 'all this expenditure' are £78,000 + £58,000 = £136,000 per household plus £40bn/yr investment to 2050. For any plausible UK household count (26-30 m) and horizon (26-29 yr) the investment adds £35-45k per household; even additionally double-counting the gross £1.4tn (£47-54k/household) the maximum is ~£235k, well short of ~£300k. Output:\n```\nC20 hh=28.0m yrs=26: 78k+58k=136000, invest/hh=37,143, +gross 1.4tn/hh=50,000, max total=223,143\nC20 hh=26.0m yrs=29: ... max total=234,462\n```\nThe paper gives no derivation and no combination of its stated figures reaches ~£300k.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "With 28 m households, 26 yr: 136,000 + 37,143 = £173,143 (plus 50,000 if the 1.4tn is added = £223,143)",
+    "checks": [
+     "checks/C19_C20_costs.py"
+    ],
+    "passes": {
+     "restate": "78k + 58k + (40bn/yr to 2050 per household) ~ 300k",
+     "attack": "swept households 26-30m, horizon 26-29 yr, even added 1.4tn gross",
+     "proof_steps": "sum not shown; recomputed <= 235k -> WRONG/unsupported",
+     "hypothesis_ledger": "implicit household count and horizon not stated",
+     "cross_statement": "inconsistent with l.11's own components"
+    },
+    "alternate_readings": [
+     "If ~£300,000 is an external total (Sasse 2021) not built from the listed items, it is an unsupported citation rather than an arithmetic error; but 'All this expenditure' refers to the listed items."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "136k + 40e9*29/26e6 + 1.4e12/26e6 < 240k < 0.9*300k.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C19_C20_costs.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "python",
+   "confidence": 0.7,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Invalid inference",
+   "exact_quote": "All this expenditure, ~£300,000 per household in total",
+   "evidence": "The items enumerated as 'all this expenditure' are £78,000 + £58,000 = £136,000 per household plus £40bn/yr investment to 2050. For any plausible UK household count (26-30 m) and horizon (26-29 yr) the investment adds £35-45k per household; even additionally double-counting the gross £1.4tn (£47-54k/household) the maximum is ~£235k, well short of ~£300k. Output:\n```\nC20 hh=28.0m yrs=26: 78k+58k=136000, invest/hh=37,143, +gross 1.4tn/hh=50,000, max total=223,143\nC20 hh=26.0m yrs=29: ... max total=234,462\n```\nThe paper gives no derivation and no combination of its stated figures reaches ~£300k.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. Abstract item 4, l.11: per-household total",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C21",
+   "informal_review": {
+    "claim_id": "C21",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.72,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Kinetic theory paragraph, l.178",
+    "exact_quote": "there are 10³⁴ collisions between air molecules per second per cubic meter of gas at a pressure of 1 atmosphere",
+    "evidence": "Kinetic theory, hard-sphere air ($M=28.97$, $d=3.64$-$3.70$ A), 1 atm: $n=P/kT\\approx2.5\\times10^{25}$ m$^{-3}$, $z=\\sqrt2 n\\sigma\\bar v\\approx7\\times10^9$ s$^{-1}$, binary collision density $Z=nz/2\\approx 8.3$-$9.8\\times10^{34}$ m$^{-3}$s$^{-1}$ ($\\log_{10}=34.92$-$34.99$) for 273-298 K. The order of magnitude is $10^{35}$ (or $1.8\\times10^{35}$ counting per-molecule collisions without halving); $10^{34}$ is ~9x too low. Output:\n```\nT=288.15 d=3.70e-10: n=2.547e+25 m^-3, z=7.109e+09 /s, Z=n z/2=9.053e+34 m^-3 s^-1, log10=34.96\n```\nThe argument's qualitative point (very many collisions) is unaffected, hence minor.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "Z(288 K, d=3.7 A) = 9.05e34 m^-3 s^-1",
+    "checks": [
+     "checks/C21_collision_rate.py"
+    ],
+    "passes": {
+     "restate": "binary collision rate density of air at 1 atm ~ 1e34 m^-3 s^-1",
+     "attack": "standard kinetic-theory computation over T in 273-298 K and d range",
+     "proof_steps": "cited value, no derivation; recomputation gives ~9e34",
+     "hypothesis_ledger": "near-surface T, hard spheres",
+     "cross_statement": "none"
+    },
+    "alternate_readings": [
+     "As a lower bound ('at least 10^34') it is true; as an order-of-magnitude statement it is off by ~1 decade."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Z = n^2 sigma vbar/sqrt2 with n=P/kT gives log10 Z ~ 34.95 at 288 K.",
+    "new_claim_suggested": null
+   },
+   "checks": [
+    "checks/C21_collision_rate.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "python",
+   "confidence": 0.72,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "there are 10³⁴ collisions between air molecules per second per cubic meter of gas at a pressure of 1 atmosphere",
+   "evidence": "Kinetic theory, hard-sphere air ($M=28.97$, $d=3.64$-$3.70$ A), 1 atm: $n=P/kT\\approx2.5\\times10^{25}$ m$^{-3}$, $z=\\sqrt2 n\\sigma\\bar v\\approx7\\times10^9$ s$^{-1}$, binary collision density $Z=nz/2\\approx 8.3$-$9.8\\times10^{34}$ m$^{-3}$s$^{-1}$ ($\\log_{10}=34.92$-$34.99$) for 273-298 K. The order of magnitude is $10^{35}$ (or $1.8\\times10^{35}$ counting per-molecule collisions without halving); $10^{34}$ is ~9x too low. Output:\n```\nT=288.15 d=3.70e-10: n=2.547e+25 m^-3, z=7.109e+09 /s, Z=n z/2=9.053e+34 m^-3 s^-1, log10=34.96\n```\nThe argument's qualitative point (very many collisions) is unaffected, hence minor.",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. Kinetic theory paragraph, l.178",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C22",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C04_C05_arith.py"
+    ],
+    "alternate_readings": [
+     "If 200x were derived from the 80/20 attribution it would be wrong (ratio 4); the text does not claim that derivation."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C22",
+    "confidence": 0.6,
+    "evidence": "80/20 = 4 (IPCC warming attribution) vs '200 times' (Lightfoot & Mamer's back-radiation conclusion); concentration ratio 5%/0.04% = 125 (script). Different quantities from different sources; the paper presents 200x as L&M's conclusion after analysing (and disputing) the IPCC attribution, so there is no internal arithmetic contradiction. Minor: the paraphrase at l. 156 ('is 200 times') drops the 'up to' of the quotation at l. 158 ('up to 200 times larger'), turning an upper bound into an equality -- a misquote, not a mathematical error.",
+    "passes": {
+     "restate": "Back-radiation effect of water vapour = 200 x that of CO₂ (per L&M 2017).",
+     "attack": "Compared with the 80/20 ratio and the concentration ratio.",
+     "proof_steps": "Cited; no derivation.",
+     "hypothesis_ledger": "n/a",
+     "cross_statement": "l. 156 'is 200 times' vs l. 158 'up to 200 times' -- paraphrase drops the bound qualifier."
+    },
+    "prover_hint": "unclear",
+    "prover_note": "Cited physical claim; only 80/20=4 is formalizable and it is not asserted equal to 200."
+   },
+   "checks": [
+    "checks/C04_C05_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "80/20 = 4 (IPCC warming attribution) vs '200 times' (Lightfoot & Mamer's back-radiation conclusion); concentration ratio 5%/0.04% = 125 (script). Different quantities from different sources; the paper presents 200x as L&M's conclusion after analysing (and disputing) the IPCC attribution, so there is no internal arithmetic contradiction. Minor: the paraphrase at l. 156 ('is 200 times') drops the 'up to' of the quotation at l. 158 ('up to 200 times larger'), turning an upper bound into an equality -- a misquote, not a mathematical error.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect (low confidence: cited/empirical figure not derivable from the paper).",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C23",
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.55,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Residence time = stock/outflux. With the paper's own figures (420 ppmv ≈ 3278 Pg CO₂, $E_r=760$ Pg/yr) $\\tau=4.31$ yr, slightly above 4.1; with IPCC AR5's 829 PgC stock $\\tau=4.0$.\n```\nC23 tau = stock/Er = 4.313 ; with 829 PgC 3.997\n```\nThe 3.0-4.1 range is cited from Harde (2017), not derived; roughly consistent with l. 218 '3 to 5 years' and l. 246 '~5 years'. Residence vs adjustment time conflation is a physics-interpretation issue, not a checkable arithmetic defect.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "τ = M/F_out ∈ [3.0, 4.1] yr",
+     "attack": "recomputed from paper's numbers: 4.3 yr",
+     "proof_steps": "cited, no derivation: GAP",
+     "hypothesis_ledger": "none stated",
+     "cross_statement": "mild tension with 4.3 yr from l.212/218 numbers; '3 to 5' at l.218, '~5' at l.246"
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Depends on which IPCC stock/flux data; with the paper's numbers τ≈4.3, outside [3.0,4.1].",
+    "new_claim_suggested": null,
+    "claim_id": "C23"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.55,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Residence time = stock/outflux. With the paper's own figures (420 ppmv ≈ 3278 Pg CO₂, $E_r=760$ Pg/yr) $\\tau=4.31$ yr, slightly above 4.1; with IPCC AR5's 829 PgC stock $\\tau=4.0$.\n```\nC23 tau = stock/Er = 4.313 ; with 829 PgC 3.997\n```\nThe 3.0-4.1 range is cited from Harde (2017), not derived; roughly consistent with l. 218 '3 to 5 years' and l. 246 '~5 years'. Residence vs adjustment time conflation is a physics-interpretation issue, not a checkable arithmetic defect.",
+   "refutation_basis": null,
+   "reasoning": "Adversarial review completed its passes and found no defect (low confidence: cited/empirical figure not derivable from the paper).",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  },
+  {
+   "claim_id": "C24",
+   "informal_review": {
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.8,
+    "severity": "minor",
+    "category": "Cross-statement inconsistency",
+    "defect_location": "l. 252 vs l. 246: Skrable et al. (2022) cited for two incompatible values",
+    "exact_quote": "it is small ~18 ppmv (Skrable et al., 2022;",
+    "evidence": "l. 246: 'Skrable et al., (2022), show that accumulated human CO₂ is 11% of CO₂ in air or ~46.84 ppmv'. l. 252 cites the same Skrable et al. (2022) for a human contribution of '~18 ppmv'. $46.84/18=2.60$; both cannot be Skrable's figure. The 11% arithmetic is fine ($0.11\\times420=46.2$, $46.84/420=11.15\\%$).\n```\nC24 0.11*420 = 46.2  46.84/420 = 0.1115  46.84 vs 18 ratio 2.602\n```",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/B_C10_C24_arith.py"
+    ],
+    "passes": {
+     "restate": "11% of air ≈ 46.84 ppmv; Skrable supports ~18 ppmv",
+     "attack": "compared the two citations",
+     "proof_steps": "11%≈46.84: OK; Skrable ⇒ ~18 ppmv: WRONG (contradicts l.246)",
+     "hypothesis_ledger": "420 ppmv l.218",
+     "cross_statement": "l.246 vs l.252 contradict; 46.84 also vs C11's 18 ppmv"
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "46.84 vs 18 differ by 2.6x; arithmetic part (|0.11*420-46.84|/46.84 < 0.015) is provable.",
+    "new_claim_suggested": null,
+    "claim_id": "C24"
+   },
+   "checks": [
+    "checks/B_C10_C24_arith.py"
+   ],
+   "deviations": [],
+   "missing_hypothesis": null,
+   "audit_status": "REVIEWED_ERROR",
+   "refutation_basis": "informal",
+   "confidence": 0.8,
+   "error_detected": true,
+   "severity": "minor",
+   "category": "Cross-statement inconsistency",
+   "exact_quote": "it is small ~18 ppmv (Skrable et al., 2022;",
+   "evidence": "l. 246: 'Skrable et al., (2022), show that accumulated human CO₂ is 11% of CO₂ in air or ~46.84 ppmv'. l. 252 cites the same Skrable et al. (2022) for a human contribution of '~18 ppmv'. $46.84/18=2.60$; both cannot be Skrable's figure. The 11% arithmetic is fine ($0.11\\times420=46.2$, $46.84/420=11.15\\%$).\n```\nC24 0.11*420 = 46.2  46.84/420 = 0.1115  46.84 vs 18 ratio 2.602\n```",
+   "reasoning": "Adversarial review found a specific, checkable defect; no Lean statement. l. 252 vs l. 246: Skrable et al. (2022) cited for two incompatible values",
+   "channels": [
+    "adversary",
+    "python"
+   ]
+  }
+ ],
+ "verdict": "CRITICAL_ERRORS",
+ "verdict_confidence": 0.9,
+ "summary": "24 claims. Lean settled 5 claims on statements an independent auditor passed: C01 (Eq. 2 from the ideal gas law), C10 (4.3% anthropogenic share) and C15 (1.2775 Pg breathing total) PROVED; C08 (Figure 1 values 0.64/0.81 °C) and C09 (the 'upper limit ~0.81 °C') REFUTED. C08: the paper attributes F = 5.35 Log(Ct/C0) to the IPCC (natural log) but evaluates it with log10, understating warming by ×2.3. C09: a logarithmic forcing law is unbounded, so there is no upper limit (2.675 °C at 4000 ppmv under the paper's own base-10 evaluation). Python counterexamples refute C02 (wrong units for R) and C16 (0.1268 vs 0.1638 ppmv for the same quantity). The adversarial review flags further defects without Lean: C03 (pressure alone does not fix temperature in Eq. 2; critical to the Venus argument), C07 (Beer-Lambert is not logarithmic in concentration), C12, C17, C20, C21, C24 (arithmetic/cross-statement inconsistencies). The rest were reviewed with no defect; C06, C19, C22, C23 are cited figures reviewed at low confidence. Lean and the adversary agree on every claim."
+}

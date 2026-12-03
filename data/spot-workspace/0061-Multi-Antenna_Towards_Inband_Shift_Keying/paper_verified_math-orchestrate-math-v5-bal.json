@@ -1,0 +1,2540 @@
+{
+  "paper_name": "paper",
+  "paper_path": "C:\\Users\\Iacopo\\Documents\\Github\\Wittgenstein\\data\\spot-workspace\\0061-Multi-Antenna_Towards_Inband_Shift_Keying\\paper.md",
+  "pipeline": "orchestrate-math-v5",
+  "tag": "orchestrate-math-v5-bal",
+  "lean_project": "MATH_VERIFICATION/Paper",
+  "lean_project_kept": true,
+  "audit_dir": "math-audit-v5-bal",
+  "totals": {
+    "snippets_extracted": 27,
+    "routed_to_math": 18,
+    "routed_to_lean": 9,
+    "lean_passed": 8,
+    "lean_refuted": 1,
+    "lean_failed": 0,
+    "fallbacks_run": 9,
+    "errors_detected": 2,
+    "claims_proved": 8,
+    "claims_refuted": 1,
+    "assumption_gaps": 0,
+    "not_formalizable": 2,
+    "unsettled": 0,
+    "reviewed_informally": 27,
+    "statements_frozen": 9,
+    "statement_audits_failed": 0
+  },
+  "results": [
+    {
+      "snippet_id": "paper::EQUATION::0",
+      "snippet_type": "EQUATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "Data rate \\(R\\) is fundamentally related to SNR. For the complex-valued AWGN channel, the relation is well-investigated and given by\r\n\\[\r\nR = \\log_2(1 + \\mathrm{SNR})\r\n\\]\r",
+      "route": "verify-math",
+      "route_rationale": "Capacity requires information-theoretic machinery (mutual information, coding theorem) absent from Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C01",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Standard result; no computation needed.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "Capacity of the complex AWGN channel with SNR = P/N0 is log2(1+SNR) bits per complex channel use.",
+          "attack": "Real-vs-complex factor 1/2: real AWGN gives (1/2)log2(1+SNR); paper explicitly says complex-valued, so log2(1+SNR) is correct.",
+          "proof_steps": "No proof; quoted standard result: OK.",
+          "hypothesis_ledger": "Hypothesis: complex AWGN (stated l.27). Used.",
+          "cross_statement": "R is later reused as repetition code rate (l.137): notation overload only, not a mathematical inconsistency."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Standard Shannon capacity of complex AWGN, C = log2(1+SNR) per complex use; not formalizable in Mathlib.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C01",
+        "label": "Eq. (1)",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          27,
+          30
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: complex-valued AWGN channel (l. 27)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::1",
+      "snippet_type": "EQUATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "If the link budget is critical, SNR is low, that means SNR ≪ 1. In that case, the logarithm in (1) is well approximated by a linear function. We have\r\n\\[\r\nR \\approx \\frac{\\mathrm{SNR}}{\\ln 2}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "≈ read as asymptotic equivalence as SNR→0⁺ (assumptions.md I2).",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::1",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C02.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C02 — Eq. (2), §II, paper lines 31–34.\n\nVerbatim: \"If the link budget is critical, SNR is low, that means SNR ≪ 1. In that case, the\nlogarithm in (1) is well approximated by a linear function. We have R ≈ SNR / ln 2\"\n\nTranslation: R = log₂(1 + SNR) (eq. 1) is rendered `Real.logb 2 (1 + snr)`. \"≈ for SNR ≪ 1\"\nis read as asymptotic equivalence as SNR → 0⁺: the ratio log₂(1+SNR) / (SNR / ln 2) tends to 1\nalong `𝓝[>] 0`.\nDeviations from the paper: \"≈\" made precise as a limit of the ratio (assumptions.md I2).\n-/\n\nnamespace PaperAudit.C02\n\ndef claim : Prop :=\n  Filter.Tendsto (fun snr : ℝ => Real.logb 2 (1 + snr) / (snr / Real.log 2))\n    (nhdsWithin 0 (Set.Ioi 0)) (nhds 1)\n\nend PaperAudit.C02\n",
+          "compiler_feedback": "'PaperAudit.C02.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "ab050b44e9e06f6af4c4e2ba4fd10e16095fbab348f15831bd67a851f7120079",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C02",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "The real function snr |-> log_2(1+snr) / (snr / ln 2) tends to 1 as snr -> 0 from the right (filter nhdsWithin 0 (Ioi 0)). No hypotheses, no supporting definitions.",
+            "binders": [
+              {
+                "binder": "snr : R (bound by the lambda, ranging over the punctured right neighbourhood of 0)",
+                "bin": "SOURCE",
+                "citation": "l. 31 (SNR << 1, SNR a positive linear ratio, l. 27)"
+              },
+              {
+                "binder": "reading of '≈' as asymptotic equivalence (ratio -> 1) as SNR -> 0+",
+                "bin": "DECLARED",
+                "citation": "docstring; assumptions.md I2; l. 31-34"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 0,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "'R ≈ SNR/ln 2 for SNR << 1' formalised as lim_{SNR->0+} log2(1+SNR)/(SNR/ln 2) = 1 (first-order asymptotic equivalence), which is the standard precise meaning of the linear approximation."
+            ],
+            "convention_risks": [
+              "division by snr: snr = 0 excluded by the nhdsWithin (Ioi 0) filter",
+              "Real.log 2 > 0 so no x/0 junk",
+              "Real.logb 2 (1+snr) = log(1+snr)/log 2, 1+snr > 0 near 0+"
+            ],
+            "nonvacuity_witness": "no hypotheses; the filter nhdsWithin 0 (Ioi 0) is non-trivial (NeBot)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Eq. (2) is a low-SNR linearisation of eq. (1); the ratio limit along SNR -> 0+ is exactly the claimed asymptotic equivalence with the paper's constant 1/ln 2, and the reading is declared.",
+            "reviewer": "subagent",
+            "statement_sha256": "ab050b44e9e06f6af4c4e2ba4fd10e16095fbab348f15831bd67a851f7120079"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C02",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.95,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C02 limit log2(1+x)/(x/ln2) -> 1`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "As SNR -> 0+, log2(1+SNR) ~ SNR/ln 2.",
+          "attack": "Checked the constant: log2(1+x) = ln(1+x)/ln2 ~ x/ln2 (not x*ln2). sympy limit = 1.",
+          "proof_steps": "First-order Taylor: OK.",
+          "hypothesis_ledger": "SNR << 1 used for the approximation.",
+          "cross_statement": "Consistent with (1)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "log2(1+x) = ln(1+x)/ln 2 and ln(1+x)/x -> 1 as x -> 0+.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C02",
+        "label": "Eq. (2)",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          31,
+          34
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C01"
+        ],
+        "assumptions": [
+          "stated: SNR ≪ 1 (l. 31)"
+        ],
+        "deviations": [
+          "'R ≈ SNR/ln 2 for SNR << 1' formalised as lim_{SNR->0+} log2(1+SNR)/(SNR/ln 2) = 1 (first-order asymptotic equivalence), which is the standard precise meaning of the linear approximation."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::0",
+      "snippet_type": "PROPOSITION",
+      "location": "I. Introduction",
+      "content": "Transmit beamforming is a spatial repetition code. On each antenna, the same data is transmitted. If there are N transmit antennas, the code rate is 1/N. Coherent superposition in the vicinity of the receiver improves the signal-to-noise ratio (SNR) by a factor of N. In time domain, data symbols are conveniently separated by orthogonality via pulse shaping.\r",
+      "route": "verify-math",
+      "route_rationale": "Physical/channel model not specified.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C03",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.85,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C03 N 8 gain 8.000000000000002`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "With N antennas sending the same symbol coherently (rate 1/N spatial repetition) under fixed total power, received SNR is multiplied by N.",
+          "attack": "Per-antenna power normalisation would give N^2; the conventional total-power reading gives N. Numeric check: gain N for N=1,2,8.",
+          "proof_steps": "No proof; standard array-gain fact: OK under total power constraint.",
+          "hypothesis_ledger": "Implicit: total power fixed, coherent (phase-aligned) channels; both standard for 'beamforming gain'.",
+          "cross_statement": "Consistent with C04 (gain T) and the space/time symmetry argument at l.9."
+        },
+        "alternate_readings": [
+          "total power fixed -> gain N (true)",
+          "per-antenna power fixed -> gain N^2 (claim would understate; not an error)"
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Array gain N under a total-transmit-power constraint: |sum sqrt(P/N)|^2 = N P against unchanged noise.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C03",
+        "label": "§I beamforming gain",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          7,
+          7
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: N transmit antennas, same data on each"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::1",
+      "snippet_type": "PROPOSITION",
+      "location": "I. Introduction",
+      "content": "Let all data be repeated T times. The rate of this temporal repetition code is 1/T. Coherent superposition within the receiver improves the SNR by a factor of T. In spatial domain, data symbols can be conveniently separated by orthogonality via frequency multiplex, if each subcarrier is transmitted over a different antenna.\r",
+      "route": "verify-math",
+      "route_rationale": "Needs a stochastic noise model.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C04",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.88,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C04 T 8 SNR gain 7.997196233463216`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "Repeating each symbol T times (same per-copy energy) and coherently combining multiplies SNR by T.",
+          "attack": "Monte-Carlo: SNR gain ~ T for T=1,2,8.",
+          "proof_steps": "No proof; standard: OK.",
+          "hypothesis_ledger": "Implicit: i.i.d. AWGN across copies, equal per-copy energy; standard reading.",
+          "cross_statement": "Consistent with C03; underlies C24."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Coherent sum of T copies: signal amplitude T a, noise variance T sigma^2 -> SNR x T.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C04",
+        "label": "§I temporal repetition gain",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          11,
+          11
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: AWGN, repetition T times"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::2",
+      "snippet_type": "PROPOSITION",
+      "location": "I. Introduction",
+      "content": "For low-rate repetition coding, it is not an issue to leave the amplitude dimension of the signal unused and utilize the phase only. After all, a repetition code only utilizes one out of many dimensions in signal-space. On the AWGN channel, restricting to phase modulation has a very similar effect as a repetition code of rate one half, if the SNR is high. For low SNR, i.e. for critical link budget, the effect vanishes.\r",
+      "route": "verify-math",
+      "route_rationale": "Capacity of phase-only input not in Mathlib.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C05",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.8,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C05 SNR 1e6 log2(1+s)=19.93 half-rep 10.47` (pre-log 1/2 on the repetition side)",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "On AWGN, phase-only (constant-modulus) inputs give rate ~ (1/2)log2 SNR at high SNR (like a rate-1/2 repetition code: (1/2)log2(1+2SNR)), and lose nothing to first order at low SNR.",
+          "attack": "Both high-SNR behaviours have pre-log 1/2 (constant-envelope inputs use one of two real dimensions); low-SNR first-order capacity is achieved by circular/QPSK inputs. Qualitative 'very similar' claim survives.",
+          "proof_steps": "Heuristic, no proof: OK as a qualitative statement.",
+          "hypothesis_ledger": "AWGN stated.",
+          "cross_statement": "Consistent with C01/C02."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "High SNR: constant-modulus input capacity ~ (1/2)log2 SNR, same pre-log as a rate-1/2 repetition code; at low SNR PSK achieves SNR/ln2 to first order.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.8,
+      "audit": {
+        "claim_id": "C05",
+        "label": "§I phase-only modulation",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          21,
+          21
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C01"
+        ],
+        "assumptions": [
+          "stated: AWGN channel"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::0",
+      "snippet_type": "DERIVATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "For the all-one codeword, the short-term spectrum looks very similar. The frequency shift is not towards lower frequencies, but also upwards. This is as GSM uses differential precoding. Thus, a sequence of 148 1-bits is first converted into a sequence of at least 147 0-symbols before it is fed into the modulator. For a duration of at least 142 symbols¹, the instantaneous frequency is identical. However, the waveform is phase-shifted by \\(\\pi\\).\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Direct computation.",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::0",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C06.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C06 — §II, paper line 39.\n\nVerbatim: \"This is as GSM uses differential precoding. Thus, a sequence of 148 1-bits is first\nconverted into a sequence of at least 147 0-symbols before it is fed into the modulator.\"\n\nTranslation: a bit stream is `b : ℕ → Bool` (`true` = logical 1). GSM differential precoding\nproduces the symbol `xor (b (i+1)) (b i)` from consecutive bits i, i+1 (`precode b i`). A block of\n148 consecutive 1-bits starting at position `s` (bits s, …, s+147) yields 147 consecutive\n0-symbols `precode b i = false` for i = s, …, s+146 (the symbol at the block start also depends on\nthe preceding bit, hence \"at least\").\nDeviations from the paper: the precoding rule dᵢ = bᵢ ⊕ bᵢ₋₁ is not written in the paper; it is\nthe GSM convention the paper refers to (assumptions.md I1).\n-/\n\nnamespace PaperAudit.C06\n\n/-- Differential precoding: symbol from bits `i` and `i+1`. -/\ndef precode (b : ℕ → Bool) (i : ℕ) : Bool := xor (b (i + 1)) (b i)\n\ndef claim : Prop :=\n  ∀ (b : ℕ → Bool) (s : ℕ),\n    (∀ i, s ≤ i → i < s + 148 → b i = true) →\n    ∀ i, s ≤ i → i < s + 147 → precode b i = false\n\nend PaperAudit.C06\n",
+          "compiler_feedback": "'PaperAudit.C06.proved' depends on axioms: [propext, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "938d614c37ff6ad7497479b49d33adc55b37167f9a69f1a212a5eae413dc84bd",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C06",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "Define precode b i := b(i+1) XOR b(i) for a bit stream b : N -> Bool. Claim: for every b and start s, if b i = true for all i with s <= i < s+148 (a block of 148 one-bits), then precode b i = false for every i with s <= i < s+147 (147 consecutive zero-symbols).",
+            "binders": [
+              {
+                "binder": "b : ℕ → Bool",
+                "bin": "TYPING",
+                "citation": "l. 39 (bit sequence; true = logical 1)"
+              },
+              {
+                "binder": "s : ℕ (block start)",
+                "bin": "TYPING",
+                "citation": "l. 39 (position of the 148-bit block within the stream)"
+              },
+              {
+                "binder": "∀ i, s ≤ i → i < s + 148 → b i = true",
+                "bin": "SOURCE",
+                "citation": "l. 39 ('a sequence of 148 1-bits')"
+              },
+              {
+                "binder": "def precode b i := xor (b (i+1)) (b i)",
+                "bin": "DECLARED",
+                "citation": "l. 39 'GSM uses differential precoding'; docstring; assumptions.md I1 (GSM d_i = b_i XOR b_{i-1})"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Differential precoding rule d_i = b_i XOR b_{i-1} supplied from the GSM convention (not written in the paper)."
+            ],
+            "convention_risks": [
+              "Indexing: symbol i uses bits i and i+1; the 147 symbols s..s+146 are exactly those with both inputs in the block, matching 'at least 147'",
+              "true = logical 1, false = 0-symbol"
+            ],
+            "nonvacuity_witness": "b = fun _ => true, s = 0",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "The statement asserts exactly that the 147 internal precoded symbols of a 148-one block are zeros, which is the paper's 'at least 147 0-symbols'; the only addition is the declared GSM XOR precoding rule.",
+            "reviewer": "subagent",
+            "statement_sha256": "938d614c37ff6ad7497479b49d33adc55b37167f9a69f1a212a5eae413dc84bd"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C06",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C06 prev 0 zeros 147`, `C06 prev 1 zeros 148`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "Under d_i = b_i XOR b_{i-1}, 148 consecutive 1-bits produce at least 147 0-symbols.",
+          "attack": "Enumerated the preceding bit: prev=0 -> 147 zeros, prev=1 -> 148 zeros; 'at least 147' is exact.",
+          "proof_steps": "Direct computation: OK.",
+          "hypothesis_ledger": "Implicit GSM precoding convention (I1); paper states GSM uses differential precoding.",
+          "cross_statement": "Consistent with the all-zero FCCH giving 0-symbols (same upward shift) and with the 'phase-shifted by pi' remark (first symbol differs when prev=0)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "d_i = b_i xor b_{i-1}: the 147 internal pairs of the all-one block give 0; the first symbol depends on the preceding bit.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C06",
+        "label": "§II precoding of all-one word",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          39,
+          39
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: GSM uses differential precoding (l. 39)",
+          "implicit: d_i = b_i XOR b_{i-1} (I1)"
+        ],
+        "deviations": [
+          "Differential precoding rule d_i = b_i XOR b_{i-1} supplied from the GSM convention (not written in the paper)."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::1",
+      "snippet_type": "DERIVATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "For the all-one codeword, the short-term spectrum looks very similar. The frequency shift is not towards lower frequencies, but also upwards. This is as GSM uses differential precoding. Thus, a sequence of 148 1-bits is first converted into a sequence of at least 147 0-symbols before it is fed into the modulator. For a duration of at least 142 symbols¹, the instantaneous frequency is identical. However, the waveform is phase-shifted by \\(\\pi\\).\r",
+      "route": "verify-math",
+      "route_rationale": "Arithmetic is checkable; the semantics of memory is informal.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C07",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.82,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C07 window L 5 ... 143`, `C07 window L 6 ... 142`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "Within a run of 147 identical symbols, with GMSK memory of at most 5 symbols, the instantaneous frequency is identical (to the all-zero case) for at least 142 symbol periods.",
+          "attack": "Readings of 'memory of up to 5 symbols': total window 5 -> 143 steady intervals; current + 5 past -> 142. 'At least 142' holds under both.",
+          "proof_steps": "Subtract memory: OK (conservative).",
+          "hypothesis_ledger": "Footnote 1 hypothesis used.",
+          "cross_statement": "Depends on C06's 147: consistent."
+        },
+        "alternate_readings": [
+          "window of 5 symbols -> 143 >= 142",
+          "current + 5 memory symbols -> exactly 142"
+        ],
+        "prover_hint": "prove",
+        "prover_note": "147 - 5 = 142; with a 5- or 6-symbol window the steady count is 143 or 142, both >= 142.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.82,
+      "audit": {
+        "claim_id": "C07",
+        "label": "§II footnote 1: 142 symbols",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "python",
+        "statement_lines": [
+          39,
+          39
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C06"
+        ],
+        "assumptions": [
+          "stated: GMSK memory up to 5 symbols (l. 49)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::2",
+      "snippet_type": "DERIVATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "The spectrum in Fig. 1 can be flipped. For that purpose, we need to change the repetition code from \\(\\mathcal{R}_u = \\{0000 \\ldots, 1111 \\ldots \\}\\) to \\(\\mathcal{R}_l = \\{1010 \\ldots, 0101 \\ldots \\}\\). After differential precoding, this leads to an all-one sequence of at least 147 symbols. As MSK maps a logical 0 to a phase shift of \\(\\phi = \\frac{\\pi}{2}\\) and a logical 1 to a phase shift of \\(\\phi = -\\frac{\\pi}{2}\\), it results in a lowering of the instantaneous frequency.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Adjacent bits always differ.",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C08.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C08 — §II, paper line 45.\n\nVerbatim: \"we need to change the repetition code from R_u = {0000…, 1111…} to\nR_l = {1010…, 0101…}. After differential precoding, this leads to an all-one sequence of at\nleast 147 symbols.\"\n\nTranslation: as in C06, bits `b : ℕ → Bool` (`true` = logical 1), precoded symbol\n`xor (b (i+1)) (b i)`. A codeword of R_l of length 148 (the length of l. 39) starting at `s` is\nalternating: bit `s + j` equals `xor c (j % 2 = 1)` for a starting value `c` (c = true gives\n1010…, c = false gives 0101…). Its 147 internal precoded symbols i = s, …, s+146 are all `true`.\nDeviations from the paper: precoding rule as in C06 (assumptions.md I1); block length 148 taken\nfrom l. 39.\n-/\n\nnamespace PaperAudit.C08\n\n/-- Differential precoding: symbol from bits `i` and `i+1`. -/\ndef precode (b : ℕ → Bool) (i : ℕ) : Bool := xor (b (i + 1)) (b i)\n\ndef claim : Prop :=\n  ∀ (b : ℕ → Bool) (c : Bool) (s : ℕ),\n    (∀ i, s ≤ i → i < s + 148 → b i = xor c (decide ((i - s) % 2 = 1))) →\n    ∀ i, s ≤ i → i < s + 147 → precode b i = true\n\nend PaperAudit.C08\n",
+          "compiler_feedback": "'PaperAudit.C08.proved' depends on axioms: [propext, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "3b4e2474e8d03fd977fa0544dca9006cf4a043459edc620f1f64ec46df18b752",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C08",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "precode b i := b(i+1) XOR b(i). Claim: for every bit stream b, starting bit c and start s, if for all i in [s, s+148) b i = c XOR [(i-s) mod 2 = 1] (an alternating block of length 148, 1010... for c = true, 0101... for c = false), then precode b i = true for all i in [s, s+147).",
+            "binders": [
+              {
+                "binder": "b : ℕ → Bool",
+                "bin": "TYPING",
+                "citation": "l. 45"
+              },
+              {
+                "binder": "c : Bool (selects codeword 1010… or 0101…)",
+                "bin": "SOURCE",
+                "citation": "l. 45 (R_l = {1010…, 0101…})"
+              },
+              {
+                "binder": "s : ℕ",
+                "bin": "TYPING",
+                "citation": "l. 45 (block position)"
+              },
+              {
+                "binder": "∀ i, s ≤ i → i < s + 148 → b i = xor c (decide ((i - s) % 2 = 1))",
+                "bin": "SOURCE",
+                "citation": "l. 45 (codeword of R_l); length 148 from l. 39"
+              },
+              {
+                "binder": "block length 148",
+                "bin": "DECLARED",
+                "citation": "docstring; l. 39 (148-bit burst), implied by 'at least 147'"
+              },
+              {
+                "binder": "def precode b i := xor (b (i+1)) (b i)",
+                "bin": "DECLARED",
+                "citation": "assumptions.md I1; l. 39/45"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 2,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Differential precoding rule XOR of consecutive bits (GSM convention).",
+              "Codeword length 148 taken from l. 39."
+            ],
+            "convention_risks": [
+              "(i - s) is natural-number subtraction, safe because s <= i is assumed",
+              "c = true gives position 0 = 1 (1010…), c = false gives 0101…"
+            ],
+            "nonvacuity_witness": "c = true, s = 0, b i = decide (i % 2 = 0)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Both R_l codewords are covered and the conclusion is exactly 147 consecutive 1-symbols after precoding; deviations are the declared, benign precoding rule and block length.",
+            "reviewer": "subagent",
+            "statement_sha256": "3b4e2474e8d03fd977fa0544dca9006cf4a043459edc620f1f64ec46df18b752"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C08",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C08 start 0 prev 0 ones 147 maxrun1 147` (minimum over cases)",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "Precoding either alternating length-148 word yields at least 147 1-symbols.",
+          "attack": "All 4 combinations of start bit and preceding bit: 147 or 148 ones, max run >= 147.",
+          "proof_steps": "Direct computation: OK.",
+          "hypothesis_ledger": "Implicit precoding and length 148 from l.39.",
+          "cross_statement": "Consistent with the next sentence: 1 -> -pi/2 repeated -> lower frequency."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Alternating bits: b_i xor b_{i-1} = 1 for every internal pair.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C08",
+        "label": "§II precoding of R_l",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          45,
+          45
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "implicit: d_i = b_i XOR b_{i-1}; codeword length 148 as in l. 39"
+        ],
+        "deviations": [
+          "Differential precoding rule XOR of consecutive bits (GSM convention).",
+          "Codeword length 148 taken from l. 39."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::3",
+      "snippet_type": "PROPOSITION",
+      "location": "II. Repetition coded GMSK",
+      "content": "Instead of changing the code, we could alternatively change the mapping. Let us use the code \\( R_u \\) for all subcarriers. However, for the subcarriers in the upper sideband, we use the mapping\r\n\\[\r\n\\phi(s) =  \\begin{cases}\r\n\\frac{\\pi}{2} & \\text{for } s = 0 \\\\\r\n-\\frac{\\pi}{2} & \\text{for } s = 1\r\n\\end{cases} \\tag{3}\r\n\\]\r\nFor subcarriers in the lower sideband, we use the mapping \\( -\\phi(s) \\). Clearly, this gives the same result, as the two codes just differ in the sign of the symbols fed into the modulator.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Precoding complements symbols; φ is odd under complement.",
+      "lean_result": {
+        "snippet_id": "paper::PROPOSITION::3",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C09.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C09 — §II, paper lines 51–58.\n\nVerbatim: \"Instead of changing the code, we could alternatively change the mapping. Let us use the\ncode R_u for all subcarriers. However, for the subcarriers in the upper sideband, we use the\nmapping φ(s) = π/2 for s = 0, −π/2 for s = 1 (3). For subcarriers in the lower sideband, we use\nthe mapping −φ(s). Clearly, this gives the same result, as the two codes just differ in the sign\nof the symbols fed into the modulator.\"\n\nTranslation: bits and precoding as in C06 (`true` = logical 1). φ is `phi`, with\n`phi false = π/2`, `phi true = -π/2`. The R_l codewords are the R_u codewords XOR-ed with an\nalternating pattern `alt c j = xor c (j % 2 = 1)`. \"Same result\" = the modulator input\n(phase-shift sequence) for code R_l under mapping φ equals that for code R_u under −φ. Stated for\nevery bit stream `b` (in particular every R_u codeword) and both alternating patterns.\nDeviations from the paper: precoding rule as in C06 (assumptions.md I1).\n-/\n\nnamespace PaperAudit.C09\n\n/-- Differential precoding: symbol from bits `i` and `i+1`. -/\ndef precode (b : ℕ → Bool) (i : ℕ) : Bool := xor (b (i + 1)) (b i)\n\n/-- The MSK mapping of eq. (3); `false` is s = 0, `true` is s = 1. -/\nnoncomputable def phi : Bool → ℝ\n  | false => Real.pi / 2\n  | true => -(Real.pi / 2)\n\n/-- Alternating pattern turning an R_u codeword into an R_l codeword. -/\ndef alt (c : Bool) (j : ℕ) : Bool := xor c (decide (j % 2 = 1))\n\ndef claim : Prop :=\n  ∀ (b : ℕ → Bool) (c : Bool) (i : ℕ),\n    phi (precode (fun j => xor (b j) (alt c j)) i) = -phi (precode b i)\n\nend PaperAudit.C09\n",
+          "compiler_feedback": "'PaperAudit.C09.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "5fc8ebc33297e7c5cc298a8ab632cfbc9d13ca583d485bd8d388f0f18889e6a7",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C09",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "precode b i := b(i+1) XOR b(i); phi false = π/2, phi true = -π/2; alt c j := c XOR [j mod 2 = 1]. Claim: for every bit stream b, every c : Bool and every index i, phi(precode (b XOR alt c) i) = -phi(precode b i), i.e. the modulator input of the R_l-type word b XOR alt c under mapping φ equals the modulator input of b under −φ.",
+            "binders": [
+              {
+                "binder": "b : ℕ → Bool (any stream, in particular any R_u codeword)",
+                "bin": "SOURCE",
+                "citation": "l. 51 (code R_u) — generalised to all streams, a strengthening of the conclusion"
+              },
+              {
+                "binder": "c : Bool (which alternating pattern)",
+                "bin": "SOURCE",
+                "citation": "l. 45 (R_l = {1010…, 0101…})"
+              },
+              {
+                "binder": "i : ℕ",
+                "bin": "TYPING",
+                "citation": "symbol index"
+              },
+              {
+                "binder": "def phi (false ↦ π/2, true ↦ −π/2)",
+                "bin": "SOURCE",
+                "citation": "eq. (3), l. 52-56; l. 45"
+              },
+              {
+                "binder": "def alt; R_l = R_u XOR alternating pattern",
+                "bin": "TYPING",
+                "citation": "l. 45 (1010… = 0000… XOR 1010…, etc.)"
+              },
+              {
+                "binder": "def precode := XOR of consecutive bits",
+                "bin": "DECLARED",
+                "citation": "assumptions.md I1; docstring"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 3,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Precoding rule from GSM convention.",
+              "Quantified over every bit stream rather than only the two R_u codewords (stronger; specialises to the paper's case)."
+            ],
+            "convention_risks": [
+              "Infinite streams: the statement holds at every index, so in particular on the finite codeword window",
+              "'same result' interpreted as equal modulator-input (phase-shift) sequences, matching 'the two codes just differ in the sign of the symbols fed into the modulator' (l. 58)"
+            ],
+            "nonvacuity_witness": "no hypotheses; e.g. b = fun _ => false, c = true, i = 0",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Lean states that R_l under φ and R_u under −φ feed identical symbols to the modulator, for both pairings and all streams; this is the paper's equivalence with only the declared precoding rule added.",
+            "reviewer": "subagent",
+            "statement_sha256": "5fc8ebc33297e7c5cc298a8ab632cfbc9d13ca583d485bd8d388f0f18889e6a7"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C09",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.92,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C09 exhaustive n<=9 phi(pre(b xor alt)) == -phi(pre(b)): True`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "For every bit sequence b, phi applied to the precoded sequence of b xor (1010...) equals -phi applied to the precoded sequence of b; so R_l with phi equals R_u with -phi.",
+          "attack": "Exhaustive check for all b of length <= 9 and both preceding bits (preceding alternating bit taken consistently): identity holds.",
+          "proof_steps": "Complement + odd mapping: OK.",
+          "hypothesis_ledger": "Eq. (3) and precoding used.",
+          "cross_statement": "Matches the upper/lower assignment of l.47 (R_u upper, R_l lower) and C08 (lowering)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "pre(b xor alt) = not pre(b) pointwise (internal positions; first position with consistent preceding bit), and phi(not s) = -phi(s).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C09",
+        "label": "§II mapping equivalence",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          51,
+          58
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C06",
+          "C08"
+        ],
+        "assumptions": [
+          "stated: φ(0)=π/2, φ(1)=−π/2 (eq. 3)",
+          "implicit: precoding d_i = b_i XOR b_{i-1}"
+        ],
+        "deviations": [
+          "Precoding rule from GSM convention.",
+          "Quantified over every bit stream rather than only the two R_u codewords (stronger; specialises to the paper's case)."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::2",
+      "snippet_type": "EQUATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "We can correct the frequency shift by an offset to the phase shifts, as instantaneous frequency is the derivative of the phase. This means, we use the mappings\r\n\\[\r\n\\phi_u(s) = \\phi(s) - \\frac{\\pi}{2} = \\begin{cases}\r\n0 & \\text{for } s = 0 \\\\\r\n-\\pi & \\text{for } s = 1\r\n\\end{cases}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Substitution.",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::2",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C10.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C10 — Eq. (4), first display (φ_u), §II, paper lines 60–66.\n\nVerbatim: \"φ_u(s) = φ(s) − π/2 = { 0 for s = 0 ; −π for s = 1 }\"\n\nTranslation: φ from eq. (3): `phi false = π/2` (s = 0), `phi true = -π/2` (s = 1). The claim is\nthe closed form of φ_u at both symbol values.\nDeviations from the paper: none.\n-/\n\nnamespace PaperAudit.C10\n\n/-- The MSK mapping of eq. (3); `false` is s = 0, `true` is s = 1. -/\nnoncomputable def phi : Bool → ℝ\n  | false => Real.pi / 2\n  | true => -(Real.pi / 2)\n\ndef claim : Prop :=\n  phi false - Real.pi / 2 = 0 ∧ phi true - Real.pi / 2 = -Real.pi\n\nend PaperAudit.C10\n",
+          "compiler_feedback": "'PaperAudit.C10.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "e4de7208abab1ed9ed375bb9d569ef39d9f5bc3fb2c0d1c78dce026a8df14d64",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C10",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "With phi false = π/2 and phi true = −π/2: phi false − π/2 = 0 and phi true − π/2 = −π.",
+            "binders": [
+              {
+                "binder": "def phi : Bool → ℝ (false ↦ π/2, true ↦ −π/2)",
+                "bin": "SOURCE",
+                "citation": "eq. (3), l. 52-56"
+              },
+              {
+                "binder": "encoding s = 0 ↦ false, s = 1 ↦ true",
+                "bin": "TYPING",
+                "citation": "l. 54-55"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "none: pure real arithmetic with Real.pi"
+            ],
+            "nonvacuity_witness": "no hypotheses",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Exactly the two case values of φ_u(s) = φ(s) − π/2 displayed at l. 62-65, with φ as in eq. (3).",
+            "reviewer": "subagent",
+            "statement_sha256": "e4de7208abab1ed9ed375bb9d569ef39d9f5bc3fb2c0d1c78dce026a8df14d64"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C10",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.97,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C10 [0, -pi]`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "phi_u(0)=0, phi_u(1)=-pi.",
+          "attack": "sympy substitution confirms.",
+          "proof_steps": "Substitution: OK.",
+          "hypothesis_ledger": "Eq. (3).",
+          "cross_statement": "Upper sideband: repeated shift 0 (frequency corrected), data shift -pi (deviation downward, toward band centre): consistent with the design goal."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Substitute eq. (3): pi/2 - pi/2 = 0, -pi/2 - pi/2 = -pi.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C10",
+        "label": "Eq. (4), φ_u",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          60,
+          66
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C09"
+        ],
+        "assumptions": [
+          "stated: eq. (3)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::EQUATION::3",
+      "snippet_type": "EQUATION",
+      "location": "II. Repetition coded GMSK",
+      "content": "\\[\r\n\\phi_l(s) = \\frac{\\pi}{2} - \\phi(s) = \\begin{cases}\r\n0 & \\text{for } s = 0 \\\\\r\n\\pi & \\text{for } s = 1\r\n\\end{cases} \\tag{4}\r\n\\]\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Substitution.",
+      "lean_result": {
+        "snippet_id": "paper::EQUATION::3",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C11.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C11 — Eq. (4), second display (φ_l), §II, paper lines 67–72.\n\nVerbatim: \"φ_l(s) = π/2 − φ(s) = { 0 for s = 0 ; π for s = 1 }\"\n\nTranslation: φ from eq. (3): `phi false = π/2` (s = 0), `phi true = -π/2` (s = 1). The claim is\nthe closed form of φ_l at both symbol values.\nDeviations from the paper: none.\n-/\n\nnamespace PaperAudit.C11\n\n/-- The MSK mapping of eq. (3); `false` is s = 0, `true` is s = 1. -/\nnoncomputable def phi : Bool → ℝ\n  | false => Real.pi / 2\n  | true => -(Real.pi / 2)\n\ndef claim : Prop :=\n  Real.pi / 2 - phi false = 0 ∧ Real.pi / 2 - phi true = Real.pi\n\nend PaperAudit.C11\n",
+          "compiler_feedback": "'PaperAudit.C11.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "87a58a1b71d82676780ab6457e8903f7bae7cc907577651e6e1c38f111ff1b51",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C11",
+            "verdict": "FAITHFUL",
+            "scope": "FULL_CLAIM",
+            "back_translation": "With phi false = π/2 and phi true = −π/2: π/2 − phi false = 0 and π/2 − phi true = π.",
+            "binders": [
+              {
+                "binder": "def phi : Bool → ℝ (false ↦ π/2, true ↦ −π/2)",
+                "bin": "SOURCE",
+                "citation": "eq. (3), l. 52-56"
+              },
+              {
+                "binder": "encoding s = 0 ↦ false, s = 1 ↦ true",
+                "bin": "TYPING",
+                "citation": "l. 69-70"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 1,
+              "DECLARED": 0,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [],
+            "convention_risks": [
+              "none: pure real arithmetic with Real.pi"
+            ],
+            "nonvacuity_witness": "no hypotheses",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Exactly the two case values of φ_l(s) = π/2 − φ(s) displayed in eq. (4), l. 68-71.",
+            "reviewer": "subagent",
+            "statement_sha256": "87a58a1b71d82676780ab6457e8903f7bae7cc907577651e6e1c38f111ff1b51"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C11",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.97,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C11 [0, pi]`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "phi_l(0)=0, phi_l(1)=pi.",
+          "attack": "sympy confirms; also equals -phi(s)+pi/2, i.e. the lower-sideband mapping -phi plus offset.",
+          "proof_steps": "Substitution: OK.",
+          "hypothesis_ledger": "Eq. (3).",
+          "cross_statement": "Lower sideband: data shift +pi, toward band centre: consistent."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Substitute eq. (3): pi/2 - pi/2 = 0, pi/2 + pi/2 = pi.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C11",
+        "label": "Eq. (4), φ_l",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          67,
+          72
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C09"
+        ],
+        "assumptions": [
+          "stated: eq. (3)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::4",
+      "snippet_type": "PROPOSITION",
+      "location": "II. Repetition coded GMSK",
+      "content": "for the upper and the lower sideband, respectively. Here, it is important to note that a phase shift by \\(\\pi\\) and by \\(-\\pi\\) are not identical in CPFSK. A positive phase shift means that the instantaneous frequency is temporarily increased, while a negative phase shift means that it is temporarily reduced. After the decay of the frequency pulse, the result does not differ, of course. If the code rate \\( \\frac{1}{T} \\) is small, the receiver will hardly notice the difference, either, but the radio spectrum is strongly affected.\r",
+      "route": "verify-math",
+      "route_rationale": "Continuous-time waveform model not specified.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C12",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.9,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`C12 ... final exp equal True`",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/A_batch_checks.py"
+        ],
+        "passes": {
+          "restate": "In CPFSK, a +pi and a -pi phase shift give different instantaneous-frequency trajectories but the same final phase modulo 2pi.",
+          "attack": "Trajectories differ at intermediate t; endpoints equal mod 2pi.",
+          "proof_steps": "Physical statement: OK.",
+          "hypothesis_ledger": "None.",
+          "cross_statement": "Consistent with C10/C11 and with l.113 (indistinguishable in discrete time)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Phase trajectories +pi*g(t) and -pi*g(t) differ in derivative sign but end at e^{i pi} = e^{-i pi}.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C12",
+        "label": "§II ±π not identical in CPFSK",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          73,
+          73
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C10",
+          "C11"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/A_batch_checks.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::5",
+      "snippet_type": "PROPOSITION",
+      "location": "III. Generalization",
+      "content": "GSM is standardized with minimum shift keying as modulation format. This was based on the thought that minimum shift keying is the most efficient frequency modulation, which is correct [6]. However, GMSK is combined with differential precoding. Thus, it is a differential frequency modulation. In that case, minimum shift keying is not proven optimal. For the time-bandwidth product of BT = 0.3 in GSM, it can be well-approximated by linear modulation [7]. In this case, it is certainly not optimal.\r",
+      "route": "verify-math",
+      "route_rationale": "Optimality notion undefined.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C13",
+        "outcome": "CANNOT_REVIEW",
+        "error_detected": false,
+        "confidence": 0.55,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Bare appeal to Proakis [6]; 'most efficient frequency modulation' has no defined criterion in the paper (spectral efficiency? minimum modulation index $h=1/2$ for orthogonal CPFSK?). Under the standard reading (MSK has the minimum tone separation $h=1/2$ giving orthogonal binary CPFSK, with a compact spectrum) the citation is a fair textbook statement. The follow-up claims ('not proven optimal' with differential precoding; 'certainly not optimal' when linearisable at BT=0.3) are opinions supported only by the QMSK argument of l. 81; nothing concrete to refute.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "MSK is the most efficient FM [6]; with differential precoding MSK is not proven optimal; at BT=0.3 GMSK ~ linear modulation and is then not optimal.",
+          "attack": "No defined optimality criterion, so no instance can contradict it.",
+          "proof_steps": "citation only",
+          "hypothesis_ledger": "none stated",
+          "cross_statement": "Consistent with l. 81 (QMSK argued more spectrally efficient), offered as the reason MSK is not optimal."
+        },
+        "alternate_readings": [
+          "efficiency = minimum orthogonal tone spacing (h=1/2): true, standard",
+          "efficiency = bits/s/Hz over all FM schemes: not a theorem in [6]; overstated but not checkable"
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Not formalisable: optimality notion undefined; treat as citation.",
+        "new_claim_suggested": null
+      },
+      "status": "UNVERIFIABLE",
+      "error_detected": false,
+      "confidence": 0.0,
+      "audit": {
+        "claim_id": "C13",
+        "label": "§III MSK optimality [6]",
+        "audit_status": "NOT_FORMALIZABLE",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          79,
+          79
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Citation claim with no defined criterion; not formalisable and the adversary could not review it beyond plausibility.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::6",
+      "snippet_type": "PROPOSITION",
+      "location": "III. Generalization",
+      "content": "Consider a quaternary minimum shift keying [8] with Gaussian pulse filtering, i.e. a generalization of GMSK where everything stays as it is, except for having quaternary phase-shift keying (QPSK) symbols instead of its binary counterpart. Instead of the phase shifts ±π/2, we have phase shifts from the set {±π/4, ±3π/4} and apply Gray mapping. Both quadrature components can be demodulated independently from each other [8]. For the QPSK example above, the maximal frequency deviation is 3π/4 instead of π/2. This results in an at most 37% wider (slightly above the shoulder of the first sidelobe) spectrum as shown in Fig. 2. However, it doubles data rate. This is a boost in spectral efficiency of at least 46% that was not realized. An alternative way to utilize the inherent redundancy of binary GMSK is reported in [9].\r",
+      "route": "verify-math",
+      "route_rationale": "Trivial arithmetic; checked in Python.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C14",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.92,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C14_C15_arith.py`: `max |shift| = 3*pi/4 ratio to pi/2 = 3/2`. The phase-shift set $\\{\\pm\\pi/4,\\pm3\\pi/4\\}$ has maximum modulus $3\\pi/4$ vs $\\pi/2$ for binary MSK. 'Frequency deviation' is expressed in phase-per-symbol units, consistent with $f=\\dot\\varphi/2\\pi$. The '37% wider' spectrum is read off Fig. 2 (not checkable here); it is not in tension with the 1.5 ratio, since the occupied bandwidth of Gaussian-filtered CPM is not proportional to peak deviation.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C14_C15_arith.py"
+        ],
+        "passes": {
+          "restate": "max{|x| : x in {+-pi/4, +-3pi/4}} = 3pi/4 (> pi/2).",
+          "attack": "computed; correct.",
+          "proof_steps": "max of finite set: OK",
+          "hypothesis_ledger": "set as stated l. 81",
+          "cross_statement": "Gray mapping of 4 shifts consistent; rate doubling (C15) consistent with 2 bits/symbol."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Finite max over 4 reals; norm_num with pi > 0.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C14",
+        "label": "§III QPSK max deviation",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          81,
+          81
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: phase shifts {±π/4, ±3π/4}"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C14_C15_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::3",
+      "snippet_type": "DERIVATION",
+      "location": "III. Generalization",
+      "content": "Consider a quaternary minimum shift keying [8] with Gaussian pulse filtering, i.e. a generalization of GMSK where everything stays as it is, except for having quaternary phase-shift keying (QPSK) symbols instead of its binary counterpart. Instead of the phase shifts ±π/2, we have phase shifts from the set {±π/4, ±3π/4} and apply Gray mapping. Both quadrature components can be demodulated independently from each other [8]. For the QPSK example above, the maximal frequency deviation is 3π/4 instead of π/2. This results in an at most 37% wider (slightly above the shoulder of the first sidelobe) spectrum as shown in Fig. 2. However, it doubles data rate. This is a boost in spectral efficiency of at least 46% that was not realized. An alternative way to utilize the inherent redundancy of binary GMSK is reported in [9].\r",
+      "route": "verify-math",
+      "route_rationale": "Ratio 2/1.37.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C15",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.72,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C14_C15_arith.py`: `2/1.37 = 200/137 1.4598540145985401 gain% = 45.98540145985402 >=46%? False`. Spectral-efficiency ratio = (rate ratio 2)/(bandwidth ratio <= 1.37) >= 200/137 ~ 1.4599, i.e. a gain of at least 45.99%. 'At least 46%' therefore holds only to rounding (0.015 percentage points short if 37% is exact; true if the real widening is <= 36.98%, and 37% is itself a rounded figure read off Fig. 2). The direction of the bound is right (upper bound on width gives lower bound on efficiency). Not a substantive error.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C14_C15_arith.py"
+        ],
+        "passes": {
+          "restate": "If width ratio w <= 1.37 and rate ratio = 2, then efficiency ratio 2/w >= 1.46.",
+          "attack": "boundary w = 1.37 gives 1.45985 < 1.46 (rounding only).",
+          "proof_steps": "2/w >= 2/1.37: OK; 2/1.37 >= 1.46: off by rounding (1.4599)",
+          "hypothesis_ledger": "w <= 1.37 from Fig. 2; rate doubling from QPSK vs binary",
+          "cross_statement": "depends on C14 (no defect)."
+        },
+        "alternate_readings": [
+          "exact reading: 2/1.37 - 1 >= 0.46 -- false by 0.00015",
+          "rounded reading: gain ~ 46% to the stated precision -- true"
+        ],
+        "prover_hint": "unclear",
+        "prover_note": "Literal 2/1.37 >= 1.46 is false (200/137 < 146/100); with rounding tolerance (e.g. >= 1.455) it is norm_num.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.72,
+      "audit": {
+        "claim_id": "C15",
+        "label": "§III spectral efficiency gain",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          81,
+          81
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C14"
+        ],
+        "assumptions": [
+          "stated: at most 37% wider (from Fig. 2)",
+          "stated: doubles data rate"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect. Note: 2/1.37 = 1.4599, i.e. 45.99%; 'at least 46%' holds only after rounding — not reported as an error.",
+        "checks": [
+          "checks/C14_C15_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::7",
+      "snippet_type": "PROPOSITION",
+      "location": "III. Generalization",
+      "content": "Consider a quaternary minimum shift keying [8] with Gaussian pulse filtering, i.e. a generalization of GMSK where everything stays as it is, except for having quaternary phase-shift keying (QPSK) symbols instead of its binary counterpart. Instead of the phase shifts ±π/2, we have phase shifts from the set {±π/4, ±3π/4} and apply Gray mapping. Both quadrature components can be demodulated independently from each other [8]. For the QPSK example above, the maximal frequency deviation is 3π/4 instead of π/2. This results in an at most 37% wider (slightly above the shoulder of the first sidelobe) spectrum as shown in Fig. 2. However, it doubles data rate. This is a boost in spectral efficiency of at least 46% that was not realized. An alternative way to utilize the inherent redundancy of binary GMSK is reported in [9].\r",
+      "route": "verify-math",
+      "route_rationale": "Citation.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C16",
+        "outcome": "CANNOT_REVIEW",
+        "error_detected": false,
+        "confidence": 0.7,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Citation to Ekanayake [8]. Standard fact: MSK/QMSK can be viewed as offset-QAM-type signalling where the I and Q branches carry independent bit streams; with Gray mapping each quadrature bit is detected separately. Plausible and not contradicted elsewhere in the paper; with Gaussian filtering the independence is approximate, but the claim is attributed to [8].",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [],
+        "passes": {
+          "restate": "In QMSK with Gray mapping the two quadrature components are separately demodulable.",
+          "attack": "none concrete; Gaussian filtering adds only approximate cross-ISI.",
+          "proof_steps": "citation only",
+          "hypothesis_ledger": "Gray mapping (stated)",
+          "cross_statement": "consistent with l. 81 rate doubling."
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Citation; not formalisable from the paper.",
+        "new_claim_suggested": null
+      },
+      "status": "UNVERIFIABLE",
+      "error_detected": false,
+      "confidence": 0.0,
+      "audit": {
+        "claim_id": "C16",
+        "label": "§III quaternary MSK demodulation [8]",
+        "audit_status": "NOT_FORMALIZABLE",
+        "formalizable": "NO",
+        "verification_target": "citation",
+        "statement_lines": [
+          81,
+          81
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary"
+        ],
+        "reasoning": "Citation claim with no defined criterion; not formalisable and the adversary could not review it beyond plausibility.",
+        "checks": []
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::8",
+      "snippet_type": "PROPOSITION",
+      "location": "III. Generalization",
+      "content": "Differential precoding converts any constellation of phases into a constellation of phase shifts. Any regular PSK constellation with $M$ points is mapped onto the set of phase shifts\r\n\r\n\\[\r\n\\mathcal{P} = \\left\\{0, \\frac{2\\pi}{M}, \\ldots, \\frac{2\\pi(M - 1)}{M}\\right\\}.\r\n\\]\r\n\r\nWhile a symbol is repeated, no phase shift occurs and the instantaneous frequency keeps constant.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "Congruence mod 2π made explicit.",
+      "lean_result": {
+        "snippet_id": "paper::PROPOSITION::8",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C17.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C17 — §III, paper lines 103–109.\n\nVerbatim: \"Differential precoding converts any constellation of phases into a constellation of\nphase shifts. Any regular PSK constellation with M points is mapped onto the set of phase shifts\n𝒫 = {0, 2π/M, …, 2π(M − 1)/M}. While a symbol is repeated, no phase shift occurs and the\ninstantaneous frequency keeps constant.\"\n\nTranslation: the regular M-PSK phases are 2πk/M, k : Fin M. Differential precoding transmits the\nphase difference between consecutive constellation phases, taken modulo 2π. The claim has three\nparts: (into) every difference 2πl/M − 2πk/M is congruent mod 2π to some 2πj/M with j : Fin M;\n(onto) every element 2πj/M of 𝒫 arises as such a difference, from any starting phase k;\n(repeat) a repeated symbol gives phase shift 0.\nDeviations from the paper: \"mapped onto\" made precise as congruence modulo 2π (assumptions.md I5);\nM ≥ 1 implicit.\n-/\n\nnamespace PaperAudit.C17\n\ndef claim : Prop :=\n  ∀ (M : ℕ), 0 < M →\n    (∀ k l : Fin M, ∃ j : Fin M, ∃ n : ℤ,\n        2 * Real.pi * (l : ℝ) / M - 2 * Real.pi * (k : ℝ) / M\n          = 2 * Real.pi * (j : ℝ) / M + 2 * Real.pi * n) ∧\n    (∀ k j : Fin M, ∃ l : Fin M, ∃ n : ℤ,\n        2 * Real.pi * (l : ℝ) / M - 2 * Real.pi * (k : ℝ) / M\n          = 2 * Real.pi * (j : ℝ) / M + 2 * Real.pi * n) ∧\n    (∀ k : Fin M, 2 * Real.pi * (k : ℝ) / M - 2 * Real.pi * (k : ℝ) / M = 0)\n\nend PaperAudit.C17\n",
+          "compiler_feedback": "'PaperAudit.C17.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "8fda9be7cdd3a6776743e3fda0d7b01642cd5356675cc1b0701bce78dcfa8c54",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C17",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every natural M > 0: (i) for all k, l in Fin M there exist j in Fin M and an integer n with 2πl/M − 2πk/M = 2πj/M + 2πn (every difference of two M-PSK phases is congruent mod 2π to an element of P = {2πj/M}); (ii) for all k, j in Fin M there exist l in Fin M and an integer n with the same equation (every element of P is attained from any starting phase k); (iii) for every k, 2πk/M − 2πk/M = 0 (repeated symbol gives zero shift).",
+            "binders": [
+              {
+                "binder": "M : ℕ",
+                "bin": "SOURCE",
+                "citation": "l. 103 (M points)"
+              },
+              {
+                "binder": "0 < M",
+                "bin": "TYPING",
+                "citation": "l. 103 (a constellation with M points needs M >= 1); declared in docstring"
+              },
+              {
+                "binder": "constellation phases 2πk/M, k : Fin M (zero offset)",
+                "bin": "DECLARED",
+                "citation": "l. 103 'regular PSK'; docstring Translation. Offset θ0 is WLOG since only differences appear"
+              },
+              {
+                "binder": "phase shift = difference of consecutive constellation phases, compared mod 2π (∃ n : ℤ)",
+                "bin": "DECLARED",
+                "citation": "l. 103 'differential precoding converts phases into phase shifts'; assumptions.md I5; docstring"
+              },
+              {
+                "binder": "k, l, j : Fin M",
+                "bin": "TYPING",
+                "citation": "l. 106 index range 0..M−1"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 2,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "'mapped onto' made precise as into + onto modulo 2π.",
+              "Regular PSK taken with zero phase offset; the conclusion involves only differences, so any offset cancels.",
+              "Part (iii) is a ring identity, mirroring the paper's (trivial) sentence l. 109."
+            ],
+            "convention_risks": [
+              "division by M: M = 0 excluded by 0 < M",
+              "(k : ℝ) for k : Fin M elaborates through Fin.val then Nat.cast, values 0..M−1 as in the paper"
+            ],
+            "nonvacuity_witness": "M = 4 (QPSK)",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Lean says the set of mod-2π differences of regular M-PSK phases is exactly P, plus the trivial repeated-symbol statement; that is the paper's claim under the declared mod-2π reading.",
+            "reviewer": "subagent",
+            "statement_sha256": "8fda9be7cdd3a6776743e3fda0d7b01642cd5356675cc1b0701bce78dcfa8c54"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C17",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C17_C18_phaseshift.py` for M = 1..8: every difference of two regular M-PSK phases $2\\pi b/M-2\\pi a/M$ reduced mod $2\\pi$ lies in $\\mathcal P=\\{2\\pi j/M\\}_{j=0}^{M-1}$ (`diff-in-P True` for every M), and the map is onto (j = b-a mod M). A repeated symbol gives difference 0, so no phase shift and constant instantaneous frequency. The mod-2pi identification is the paper's own discrete-time convention (l. 113).",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ],
+        "passes": {
+          "restate": "for all a b in ZMod M: 2pi b/M - 2pi a/M == 2pi((b-a) mod M)/M (mod 2pi); a=b gives 0.",
+          "attack": "M=1..8 exhaustive, including degenerate M=1.",
+          "proof_steps": "residue difference: OK",
+          "hypothesis_ledger": "regular PSK; mod-2pi (l. 113)",
+          "cross_statement": "Consistent with Sec. II (phi_u(0)=phi_l(0)=0 is the repeated shift) and with C18, where the first element 0 of P(omega) is never shifted."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "b-a = j + M q with j = (b-a) mod M, so the difference is 2pi j/M + 2pi q.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C17",
+        "label": "§III differential precoding of M-PSK",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          103,
+          109
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: regular PSK, M points"
+        ],
+        "deviations": [
+          "'mapped onto' made precise as into + onto modulo 2π.",
+          "Regular PSK taken with zero phase offset; the conclusion involves only differences, so any offset cancels.",
+          "Part (iii) is a ring identity, mirroring the paper's (trivial) sentence l. 109."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::9",
+      "snippet_type": "PROPOSITION",
+      "location": "III-A Antenna/Subcarrier-dependent constellation",
+      "content": "We can optimize the spectral shape without influencing the performance, e.g., error and information rate, of a digital communication system. In discrete time, a phase shift by $\\phi$ and by $\\phi + 2\\pi$ cannot be distinguished. In continuous time, however, the output signals of a CPFSK modulator differ. For the latter case, the instantaneous frequency is larger than for the former. This influences the spectral shape.\r\n\r\nConsider the general set of PSK phase shifts\r\n\\[\r\n\\mathcal{P}(\\omega) = \\left\\{0, \\frac{2\\pi}{M} - 2\\pi\\omega_1, \\ldots, \\frac{2\\pi(M - 1)}{M} - 2\\pi\\omega_{M-1}\\right\\},\r\n\\]\r\nfor some binary vector $\\omega = [\\omega_1, \\ldots, \\omega_{M-1}] \\in \\{0, 1\\}^{M-1}$. For each subcarrier, we can find the optimal vector $\\omega$, such that the spectrum of the aggregated signal of all subcarriers is most confined.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "2π-periodicity of exp(i·).",
+      "lean_result": {
+        "snippet_id": "paper::PROPOSITION::9",
+        "verifier_name": "math-lean-v5",
+        "status": "NO_ERROR",
+        "lean": {
+          "lean_status": "PASSED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C18.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C18 — §III-A, paper lines 113–119.\n\nVerbatim: \"We can optimize the spectral shape without influencing the performance, e.g., error\nand information rate, of a digital communication system. In discrete time, a phase shift by φ and\nby φ + 2π cannot be distinguished. … Consider the general set of PSK phase shifts\n𝒫(ω) = {0, 2π/M − 2πω₁, …, 2π(M − 1)/M − 2πω_{M−1}}, for some binary vector\nω = [ω₁, …, ω_{M−1}] ∈ {0,1}^{M−1}.\"\n\nTranslation: a discrete-time symbol with phase shift θ is the unit complex number exp(iθ). The\nclaim: for every M ≥ 1 and every binary ω, each phase shift of 𝒫(ω) gives the same discrete-time\nsymbol as the corresponding element of 𝒫: exp(i(2πk/M − 2πω_k)) = exp(i·2πk/M) for k : Fin M.\nω is rendered `Fin M → Bool` (ω_k = 1 iff `ω k = true`); the paper has no ω₀ (its first element\nis 0), and quantifying over ω₀ as well only adds the case 0 − 2π, which is no stronger.\nDeviations from the paper: \"cannot be distinguished\" rendered as equality of exp(iθ); the\nperformance consequence (error/information rate unchanged) follows because the discrete-time\nsignal is identical and is not separately formalised.\n-/\n\nnamespace PaperAudit.C18\n\ndef claim : Prop :=\n  ∀ (M : ℕ), 0 < M → ∀ (ω : Fin M → Bool) (k : Fin M),\n    Complex.exp (Complex.I *\n        ((2 * Real.pi * (k : ℝ) / M - 2 * Real.pi * (if ω k then 1 else 0) : ℝ) : ℂ))\n      = Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) / M : ℝ) : ℂ))\n\nend PaperAudit.C18\n",
+          "compiler_feedback": "C18.lean:46:18: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲\n'PaperAudit.C18.proved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "8012c34161b3068b0268f19d02e6cefb389da00bbe1161c1ccda9dbc3d181cfd",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C18",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "For every natural M > 0, every ω : Fin M → Bool and every k : Fin M: exp(i·(2πk/M − 2π·[ω k])) = exp(i·2πk/M) in ℂ, where [ω k] is 1 if ω k = true else 0.",
+            "binders": [
+              {
+                "binder": "M : ℕ",
+                "bin": "SOURCE",
+                "citation": "l. 117 (M-PSK)"
+              },
+              {
+                "binder": "0 < M",
+                "bin": "TYPING",
+                "citation": "l. 117 (M points, division by M)"
+              },
+              {
+                "binder": "ω : Fin M → Bool",
+                "bin": "SOURCE",
+                "citation": "l. 119 ω ∈ {0,1}^{M−1}; Lean adds a free ω_0 at index 0 (only adds the case exp(−2πi) = exp(0); strengthens, does not weaken)"
+              },
+              {
+                "binder": "k : Fin M",
+                "bin": "TYPING",
+                "citation": "l. 117 element index 0..M−1"
+              },
+              {
+                "binder": "'cannot be distinguished in discrete time' rendered as equality of exp(iθ)",
+                "bin": "DECLARED",
+                "citation": "l. 113; docstring"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 2,
+              "STANDING": 0,
+              "TYPING": 2,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "Indistinguishability rendered as equality of the unit complex symbols exp(iθ).",
+              "The performance consequence (error/information rate unchanged, l. 113) is not separately formalised; it follows because the discrete-time symbols are identical.",
+              "Extra binary coordinate ω_0 quantified (harmless generalisation)."
+            ],
+            "convention_risks": [
+              "division by M: excluded by 0 < M",
+              "real-to-complex casts wrap the whole real phase before multiplication by I, as intended",
+              "the general sentence 'φ and φ+2π indistinguishable' is used only at the elements of P(ω), which is what the claim record asks"
+            ],
+            "nonvacuity_witness": "M = 4, ω = fun _ => true, k = 1",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "Lean says each element of P(ω) gives the same discrete-time symbol as the matching element of P, for every binary ω; that is the paper's claim with the declared exp(iθ) rendering.",
+            "reviewer": "subagent",
+            "statement_sha256": "8012c34161b3068b0268f19d02e6cefb389da00bbe1161c1ccda9dbc3d181cfd"
+          }
+        }
+      },
+      "fallback_result": {
+        "claim_id": "C18",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.93,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "`checks/C17_C18_phaseshift.py`: for M=1..8 and every omega in {0,1}^{M-1}, $e^{i(2\\pi k/M-2\\pi\\omega_k)}=e^{i2\\pi k/M}$ (`omega-invariant True`). All-zero omega gives shifts in [0, 2pi(M-1)/M] (subset of [0,2pi)); all-one omega gives {0} together with [-2pi(M-1)/M, -2pi/M] (subset of (-2pi,0]). 'For the latter case [phi+2pi] the instantaneous frequency is larger than for the former' is correct: a larger phase increment over the same pulse means a larger frequency integral. Error/information-rate invariance holds because the discrete-time symbol set is identical.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ],
+        "passes": {
+          "restate": "for all M, omega, k: exp(i(2pi k/M - 2pi omega_k)) = exp(i 2pi k/M).",
+          "attack": "exhaustive small M; M=1 (empty omega) trivial.",
+          "proof_steps": "2pi-periodicity of exp(i.): OK",
+          "hypothesis_ledger": "omega binary (any integer vector would do)",
+          "cross_statement": "consistent with C17 and with l. 73/91 (2pi multiples matter only in continuous time)."
+        },
+        "alternate_readings": [],
+        "prover_hint": "prove",
+        "prover_note": "Complex.exp_sub plus exp(2 pi i n) = 1 for integer n (Complex.exp_int_mul_two_pi_mul_I).",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.95,
+      "audit": {
+        "claim_id": "C18",
+        "label": "§III-A shifted constellation indistinguishable",
+        "audit_status": "PROVED",
+        "formalizable": "YES",
+        "verification_target": "lean",
+        "statement_lines": [
+          113,
+          119
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C17"
+        ],
+        "assumptions": [
+          "stated: ω binary vector (l. 119)"
+        ],
+        "deviations": [
+          "Indistinguishability rendered as equality of the unit complex symbols exp(iθ).",
+          "The performance consequence (error/information rate unchanged, l. 113) is not separately formalised; it follows because the discrete-time symbols are identical.",
+          "Extra binary coordinate ω_0 quantified (harmless generalisation)."
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary"
+        ],
+        "reasoning": "Frozen statement audited faithful by an independent auditor; prover closed `claim`; orchestrator re-ran `verify` (PASSED). Adversary found no defect.",
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::10",
+      "snippet_type": "PROPOSITION",
+      "location": "III-A Antenna/Subcarrier-dependent constellation",
+      "content": "For the leftmost subcarrier the optimal choice is the all-zero vector, if the number of subcarriers is large. For the rightmost subcarrier, it is the all one-vector. This is, as we prefer the sidelobes to appear towards the center of the channel band.\r",
+      "route": "verify-math",
+      "route_rationale": "Optimality criterion left undefined (l. 123).",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C19",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.65,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Direction check: all-zero omega gives phase shifts in [0,2pi), so frequency deviations go only upward, i.e. toward the band centre for the leftmost subcarrier; all-one omega gives shifts in (-2pi,0], deviations only downward, toward the centre for the rightmost subcarrier (ranges verified in `checks/C17_C18_phaseshift.py`). This agrees with Sec. II (upper sideband phi_u in {0,-pi}, lower sideband phi_l in {0,pi}) and with l. 159 (centre carrier uses -pi). Not swapped. 'Optimal' is undefined (l. 123 concedes the criterion is open), so the optimality is heuristic; under the paper's own heuristic (minimise the maximal deviation from band centre) all-zero/all-one are optimal at the edges provided an excursion of up to 2pi(M-1)/M per symbol does not cross the band centre, which is what 'if the number of subcarriers is large' secures. No checkable defect.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ],
+        "passes": {
+          "restate": "For the leftmost subcarrier the optimal omega is 0; for the rightmost it is the all-one vector.",
+          "attack": "tested for a swapped direction: consistent with sign conventions of eq. (4) and l. 159.",
+          "proof_steps": "heuristic; GAP (optimality not proven, criterion undefined)",
+          "hypothesis_ledger": "'N large' used implicitly so deviations stay in band",
+          "cross_statement": "consistent with C18, eq. (4), l. 159"
+        },
+        "alternate_readings": [],
+        "prover_hint": "unclear",
+        "prover_note": "Formalisable only under the l. 123 min-max-deviation criterion; then a sign argument.",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.65,
+      "audit": {
+        "claim_id": "C19",
+        "label": "§III-A optimal ω at band edges",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          121,
+          121
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C18"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C17_C18_phaseshift.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::11",
+      "snippet_type": "PROPOSITION",
+      "location": "III-C Subcarrier separation",
+      "content": "For $N$ subcarriers, the rate $R$ of the repetition code should be slightly smaller than $1/N$. If we repeat for $T > N$ times, the frequency pulse has time to decay such that the instantaneous frequency is constant for $N$ symbol periods. In that case, we can sample the received signal, window it for $N$ symbol periods and perfectly\r\n\r\nseparate the N subcarriers via FFT. In practice, some crosstalk may remain. The frequency pulse may not have fully decayed or channel dispersion may jeopardize the orthogonality. These effects can be counteracted by slightly reducing the rate R, as demonstrated in Section IV.\r",
+      "route": "verify-math",
+      "route_rationale": "Requires pulse length ≤ T−N and tones on DFT bins; unstated.",
+      "lean_result": null,
+      "fallback_result": {
+        "claim_id": "C20",
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "confidence": 0.7,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "evidence": "Charitable reading (frequency pulse length L chips <= T-N, subcarriers on N-point DFT bins with spacing $1/(N T_{chip})$): in the last N chips of each symbol every subcarrier is a pure tone $e^{i(2\\pi nk/N+\\theta_n)}$ and the FFT separates them exactly. `checks/C20_fft_orth.py` (N=8, causal pulse spreading the shift over L chips): T=10, L=2 or 3 gives `|X| = [8. 8. 8. 8. 8. 8. 8. 8.]` (perfect separation); T=10, L=5 gives `[ 8.029  8.    10.882  7.127 10.397 ...]` and T=8=N, L=3 gives `[ 2.018  3.569  5.537 ...]` (crosstalk). So 'T > N' alone does not make the pulse decay; the claim needs L <= T-N (+1 with this sampling convention). The paper states this caveat itself right afterwards ('The frequency pulse may not have fully decayed ... some crosstalk may remain', l. 139) and Sec. IV says 'largely decayed', so this is not a MISSING_HYPOTHESIS finding. Side note for the orchestrator (outside this claim): in the Sec. IV example the chip is 800/70 = 11.43 ns and the spacing 1/(64 x 11.43 ns) = 1.367 MHz (matches '1.37 MHz'), but the 91.4 ns pulse spans 8.0 chips > T-N = 6, so decay there is only partial, consistent with the finite SIR of 34.4 dB.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": "l. 139 (frequency pulse may not have fully decayed; crosstalk may remain); l. 147 ('largely decayed')",
+        "counterexample": null,
+        "checks": [
+          "checks/C20_fft_orth.py"
+        ],
+        "passes": {
+          "restate": "If the pulse decays within T-N chips, then over an N-chip window each subcarrier is a constant-frequency tone on a DFT bin, so an N-point FFT separates them perfectly.",
+          "attack": "T=N+small with long pulse: separation fails (script); excluded by reading 'the frequency pulse has time to decay' as a hypothesis, and hedged at l. 139.",
+          "proof_steps": "T>N implies decay: GAP (needs L <= T-N); constant frequency implies DFT orthogonality: OK",
+          "hypothesis_ledger": "T>N stated; pulse length <= T-N implicit but acknowledged l. 139; bin-aligned tones implicit (spacing 1/(N T_chip), matches l. 147)",
+          "cross_statement": "consistent with C17 (repeated symbol, zero shift, constant frequency) and l. 163/169 (T=N gives ICI)."
+        },
+        "alternate_readings": [
+          "literal: T>N alone suffices -- false for pulse length > T-N",
+          "intended: T-N >= pulse length -- true"
+        ],
+        "prover_hint": "prove",
+        "prover_note": "With explicit hypotheses L <= T-N and bin-aligned tones: sum_k exp(2 pi i (n-m) k/N) = N [n=m].",
+        "new_claim_suggested": null
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.7,
+      "audit": {
+        "claim_id": "C20",
+        "label": "§III-C T > N orthogonality",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          137,
+          139
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C17"
+        ],
+        "assumptions": [
+          "stated: N subcarriers, T > N"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect. Note: perfect separation additionally needs pulse length ≤ T − N chips; the paper itself flags incomplete decay at l. 139.",
+        "checks": [
+          "checks/C20_fft_orth.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::4",
+      "snippet_type": "DERIVATION",
+      "location": "IV. Numerical example",
+      "content": "We target the spectral mask of 5G downlink at 100 MHz channel bandwidth. We choose a transmit array with N = 64 antennas/subcarriers and QPSK modulation at a symbol rate of 1.25 Msymbols/s on each subcarrier resulting in a total data rate of 160 Mbit/s. The corresponding symbol period is 800 ns. We take a Gaussian filtered rectangular pulse like in the GSM standard [7] but with time-bandwidth product of 0.1 and scale it in time to fit the new data rate. This leads to a pulse duration of 91.4 ns.\r",
+      "route": "verify-math",
+      "route_rationale": "Arithmetic.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "claim_id": "C21",
+        "confidence": 0.97,
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ],
+        "evidence": "Exact: $64\\times1.25\\,\\text{Msym/s}\\times2\\,\\text{bit}=160$ Mbit/s; $1/1.25\\,\\text{MHz}=800$ ns. Script: `C21 rate Mbit/s: 160  period ns: 800`.",
+        "passes": {
+          "restate": "N=64, QPSK (2 bit/sym), 1.25 Msym/s per subcarrier => 160 Mbit/s total, symbol period 800 ns.",
+          "attack": "Recomputed exactly with Fractions; matches.",
+          "proof_steps": "single arithmetic step OK",
+          "hypothesis_ledger": "N, QPSK, symbol rate all stated in l.145.",
+          "cross_statement": "Consistent with C23 (chip 800/70 ns) and band 87.5 MHz < 100 MHz."
+        },
+        "prover_hint": "prove",
+        "prover_note": "norm_num: 64*(5/4)*2 = 160 and 1/(5/4 * 10^6) = 8e-7."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C21",
+        "label": "§IV data rate and symbol period",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          145,
+          145
+        ],
+        "proof_lines": null,
+        "depends_on": [],
+        "assumptions": [
+          "stated: N=64, QPSK, 1.25 Msym/s"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::5",
+      "snippet_type": "DERIVATION",
+      "location": "IV. Numerical example",
+      "content": "We target the spectral mask of 5G downlink at 100 MHz channel bandwidth. We choose a transmit array with N = 64 antennas/subcarriers and QPSK modulation at a symbol rate of 1.25 Msymbols/s on each subcarrier resulting in a total data rate of 160 Mbit/s. The corresponding symbol period is 800 ns. We take a Gaussian filtered rectangular pulse like in the GSM standard [7] but with time-bandwidth product of 0.1 and scale it in time to fit the new data rate. This leads to a pulse duration of 91.4 ns.\r",
+      "route": "verify-math",
+      "route_rationale": "Truncation length of Gaussian pulse unstated.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "'scale to fit the new data rate' = symbol rate 1.25 Msym/s: pulse would be microseconds, contradicting 91.4 ns; the chip-rate reading gives exactly 8 chips, so the charitable reading survives."
+        ],
+        "new_claim_suggested": null,
+        "claim_id": "C22",
+        "confidence": 0.7,
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ],
+        "evidence": "Chip duration $800/70=11.43$ ns; $91.4/11.43=7.9975\\approx 8$ chips. For BT=0.1 the Gaussian filter has $\\sigma=\\sqrt{\\ln 2}/(2\\pi BT)=1.325$ chips, so a $\\pm3\\sigma$ truncation spans 7.95 chips; an 8-chip truncation is the natural choice. Truncation rule is not stated, so not exactly checkable, but 91.4 ns = 8 chips is self-consistent. Script: `91.4/chip = 7.9975`, `+-3sigma span: 7.95`.",
+        "passes": {
+          "restate": "Gaussian-filtered rect pulse with BT=0.1, time-scaled to the chip duration 800/70 ns, truncated to 91.4 ns.",
+          "attack": "91.4/11.4286 = 7.9975 -> 8 chips (rounding); Gaussian +-3 sigma = 7.95 chips. No inconsistency.",
+          "proof_steps": "no proof; scaling step GAP (truncation length unstated) but consistent",
+          "hypothesis_ledger": "Implicitly uses T=70 from l.147 (forward reference); 'fit the new data rate' must mean the chip rate 87.5 Mchip/s, not the symbol rate (which would give microsecond pulses).",
+          "cross_statement": "Consistent with C23; pulse (91.4 ns) longer than T-N=6 chips (68.6 ns), matching 'largely decayed' and the residual ICI of Table I."
+        },
+        "prover_hint": "unclear",
+        "prover_note": "Formalise as |8*800/70 - 91.4| < 0.05 (pulse = 8 chips); truncation length itself is not derivable from the text."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.7,
+      "audit": {
+        "claim_id": "C22",
+        "label": "§IV pulse duration",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "python",
+        "statement_lines": [
+          145,
+          145
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C21"
+        ],
+        "assumptions": [
+          "stated: BT = 0.1, T = 70 (l. 147)"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect. Pulse truncation rule unstated; 91.4 ns = 8 chips of 800/70 ns.",
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::6",
+      "snippet_type": "DERIVATION",
+      "location": "IV. Numerical example",
+      "content": "In order to have the GMSK pulse largely decayed before the FFT window starts, we set T = 70. This results in a subcarrier spacing of 1.37 MHz. This is, by far, wide enough to be insensitive to Doppler-induced frequency shifts.\r",
+      "route": "verify-math",
+      "route_rationale": "Arithmetic.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "spacing = symbol rate 1.25 MHz (does not match 1.37); the FFT-window reading (l.137) is intended and matches."
+        ],
+        "new_claim_suggested": null,
+        "claim_id": "C23",
+        "confidence": 0.93,
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ],
+        "evidence": "$T_c=800/70$ ns, FFT window $N T_c=731.4$ ns, spacing $1/(N T_c)=1.3671875$ MHz -> 1.37 MHz; total $64\\times1.367=87.5$ MHz fits the 100 MHz channel. Script: `C23 spacing MHz 1/(N Tc): 1.3671875  total band MHz: 87.5`.",
+        "passes": {
+          "restate": "With T=70 chips per 800 ns symbol and an N=64-chip FFT window, spacing = 70/(64*800 ns) = 1.367 MHz.",
+          "attack": "Reading spacing = 1/(800 ns) = 1.25 MHz would not match; the reading tied to the N-chip FFT window (l.137) gives 1.367 -> 1.37 exactly.",
+          "proof_steps": "arithmetic OK",
+          "hypothesis_ledger": "T=70, N=64, 800 ns stated.",
+          "cross_statement": "Consistent with C20 (N-point FFT over N chips) and C21."
+        },
+        "prover_hint": "prove",
+        "prover_note": "norm_num: 70/(64*800e-9) = 1367187.5, so |x/1e6 - 1.37| < 0.005."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.85,
+      "audit": {
+        "claim_id": "C23",
+        "label": "§IV subcarrier spacing",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          147,
+          147
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C21"
+        ],
+        "assumptions": [
+          "stated: T=70, N=64, 800 ns"
+        ],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::DERIVATION::7",
+      "snippet_type": "DERIVATION",
+      "location": "IV. Numerical example",
+      "content": "The temporal combining gain is 18.1 dB. Note that the temporal combining gain can slightly exceed 18 dB as \\(T = 70 > N = 64\\). Setting \\(T > N\\) is spectrally wasteful. However, it reduces inter-carrier interference, cf. Table I. Note that linear single-carrier modulation is also spectrally wasteful due to the roll-off factor.\r",
+      "route": "verify-math-lean",
+      "route_rationale": "10 log10 of combined copies.",
+      "lean_result": {
+        "snippet_id": "paper::DERIVATION::7",
+        "verifier_name": "math-lean-v5",
+        "status": "ERROR_DETECTED",
+        "lean": {
+          "lean_status": "REFUTED",
+          "project": "MATH_VERIFICATION/Paper",
+          "file": "math-audit-v5-bal/lean/Proofs/C24.lean",
+          "formal_statement": "import Mathlib\n\n/-!\nClaim C24 — §IV numerical example, paper line 171 (with l. 11 and l. 147).\n\nVerbatim: \"The temporal combining gain is 18.1 dB. Note that the temporal combining gain can\nslightly exceed 18 dB as T = 70 > N = 64.\"\n\nContext: l. 11 \"Let all data be repeated T times. … Coherent superposition within the receiver\nimproves the SNR by a factor of T.\"; l. 147 \"we set T = 70\".\n\nTranslation: the temporal combining gain is the SNR factor T of l. 11, expressed in decibels,\n10·log₁₀ T, with T = 70 (l. 147). \"is 18.1 dB\" is read as: 18.1 is that value rounded to one\ndecimal, i.e. |10·log₁₀ 70 − 18.1| ≤ 0.05.\nDeviations from the paper: \"18.1 dB\" interpreted with rounding tolerance ±0.05 dB (the most\nlenient reading of a one-decimal figure).\n-/\n\nnamespace PaperAudit.C24\n\n/-- Number of repetitions of the §IV example (l. 147). -/\ndef T : ℕ := 70\n\n/-- Temporal combining gain in dB: SNR factor T (l. 11), in decibels. -/\nnoncomputable def gainDB : ℝ := 10 * Real.logb 10 (T : ℝ)\n\ndef claim : Prop :=\n  |gainDB - 18.1| ≤ 0.05\n\nend PaperAudit.C24\n",
+          "compiler_feedback": "'PaperAudit.C24.refuted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "project_kept": true,
+          "frozen_statement_sha256": "c238c2168880416a62bc47f7aad3b656eb2b94ab48cd24ad6aefee63448f1c4c",
+          "statement_version": 1,
+          "extras": {},
+          "faithfulness": {
+            "claim_id": "C24",
+            "verdict": "FAITHFUL_WITH_DEVIATIONS",
+            "scope": "FULL_CLAIM",
+            "back_translation": "No bound variables or hypotheses. T is the natural number 70. gainDB is the real number 10 * log_10(70) (Real.logb 10 applied to the cast of T). claim: |10 * log_10(70) - 18.1| <= 0.05, i.e. 10 log10 70 lies in [18.05, 18.15].",
+            "binders": [
+              {
+                "binder": "def T : ℕ := 70",
+                "bin": "SOURCE",
+                "citation": "l. 147 'we set T = 70'; restated l. 171 'T = 70 > N = 64'"
+              },
+              {
+                "binder": "def gainDB := 10 * Real.logb 10 T (temporal combining gain = SNR factor T in dB)",
+                "bin": "STANDING",
+                "citation": "l. 11 'Coherent superposition within the receiver improves the SNR by a factor of T'; l. 171 attributes exceeding 18 dB to T = 70 > N = 64, i.e. gain is a function of T; assumptions.md I4"
+              },
+              {
+                "binder": "'is 18.1 dB' read as |gainDB - 18.1| <= 0.05 (one-decimal rounding tolerance)",
+                "bin": "DECLARED",
+                "citation": "docstring 'Deviations from the paper'; makes the rounding convention of a one-decimal figure explicit and is the most lenient reading, so it does not make the claim harder or easier than the paper's intended assertion"
+              }
+            ],
+            "bin_counts": {
+              "SOURCE": 1,
+              "STANDING": 1,
+              "TYPING": 0,
+              "DECLARED": 1,
+              "EXCESS": 0
+            },
+            "added_hypotheses": [],
+            "dropped_hypotheses": [],
+            "deviations": [
+              "'18.1 dB' encoded as |10 log10 70 - 18.1| <= 0.05 (rounding to one decimal)"
+            ],
+            "convention_risks": [
+              "Real.logb 10 of 70: argument positive, base > 1, no junk value",
+              "ℕ -> ℝ cast of T = 70 is exact",
+              "Interpretive risk: one could read 'temporal combining gain' as 10 log10 N (only the N-symbol FFT window of l. 137 is combined), which gives 18.06 ~ 18.1. Rejected: l. 11 defines the coherent-superposition SNR factor as T, and l. 171 itself explains the excess over 18 dB by T = 70 > N = 64, which only makes sense if the gain is a function of T."
+            ],
+            "nonvacuity_witness": "No hypotheses; the proposition is a closed numerical statement whose truth value is decided by the value 10 log10 70, not by the encoding.",
+            "underspecified_source": false,
+            "first_mismatch": null,
+            "suggested_fix": null,
+            "rationale": "The claim is the closed numerical assertion that the temporal combining gain 10 log10 T with T = 70 (l. 11, l. 147) equals 18.1 dB to one decimal; Lean states exactly that with a declared, benign rounding tolerance. The second sentence ('can slightly exceed 18 dB') is implied by the encoded bound (gainDB >= 18.05 > 18).",
+            "reviewer": "subagent",
+            "statement_sha256": "c238c2168880416a62bc47f7aad3b656eb2b94ab48cd24ad6aefee63448f1c4c"
+          }
+        }
+      },
+      "fallback_result": {
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "severity": "minor",
+        "category": "Sign/Arithmetic error",
+        "defect_location": "Section IV, l. 171, first two sentences",
+        "exact_quote": "The temporal combining gain is 18.1 dB.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "gain = 10log10 T (l.11): 18.45 dB, value 18.1 wrong",
+          "gain = 10log10 N (only FFT-window chips combined): 18.06 dB, value OK but 'as T = 70 > N = 64' justification wrong since the gain would not depend on T"
+        ],
+        "new_claim_suggested": null,
+        "claim_id": "C24",
+        "confidence": 0.78,
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ],
+        "evidence": "The paper defines the temporal combining gain as the factor $T$ (l. 11: 'Coherent superposition within the receiver improves the SNR by a factor of T'). With $T=70$: $10\\log_{10}70=18.45$ dB, not 18.1 dB. 18.1 dB is $10\\log_{10}64=18.06$ dB, i.e. the beamforming gain $N$ of l. 7. The next sentence says the gain 'can slightly exceed 18 dB as T = 70 > N = 64', attributing the excess over the 18 dB beamforming gain to $T>N$; that excess is $10\\log_{10}(70/64)=0.39$ dB, giving 18.45 dB. Under the other reading (only the $N=64$ chips inside the FFT window are combined, 18.06 dB) the gain is independent of $T$, so the justification 'as T = 70 > N = 64' is false. Either way l. 171 is internally inconsistent. Script: `10log10 N = 18.0618  10log10 T = 18.4510`.",
+        "passes": {
+          "restate": "Temporal combining gain (10 log10 of the number of coherently combined repetitions) = 18.1 dB, exceeding the ~18 dB beamforming gain because T=70>N=64.",
+          "attack": "10log10(70)=18.45 dB != 18.1; 18.1 = 10log10(64).",
+          "proof_steps": "value 18.1 dB WRONG under the paper's own definition (gain = T, l.11) with T=70; explanatory sentence inconsistent with the value",
+          "hypothesis_ledger": "T=70 (l.147), N=64 (l.145), gain factor T (l.11, C04).",
+          "cross_statement": "Contradicts C04 (gain factor T) instantiated at T=70; matches C03 at N=64 instead."
+        },
+        "prover_hint": "refute",
+        "prover_note": "With gain := 10*log10 T, T=70: 10*log10 70 > 18.4, so it is not 18.1 (to 0.05)."
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.9,
+      "audit": {
+        "claim_id": "C24",
+        "label": "§IV temporal combining gain",
+        "audit_status": "REFUTED",
+        "formalizable": "YES",
+        "verification_target": "python",
+        "statement_lines": [
+          171,
+          171
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C04",
+          "C20"
+        ],
+        "assumptions": [
+          "stated: T=70, N=64"
+        ],
+        "deviations": [
+          "'18.1 dB' encoded as |10 log10 70 - 18.1| <= 0.05 (rounding to one decimal)"
+        ],
+        "missing_hypothesis": null,
+        "channels": [
+          "lean",
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Statement (gain = 10·log10 T, T = 70, tolerance ±0.05 dB) audited FAITHFUL_WITH_DEVIATIONS; prover compiled `¬ claim`; orchestrator re-ran verify (REFUTED). Adversary independently reported the same defect (conf. 0.78).",
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::12",
+      "snippet_type": "PROPOSITION",
+      "location": "IV. Numerical example",
+      "content": "The power spectral density (PSD) of the transmit signal is shown in Fig. 6. While the aggregate signal is wideband, the transmit signals at any individual antenna element is very narrowband. This simplifies the design of the RF-circuitry. In fact, narrowband RF-circuitry would even help to suppress sidelobes and reduce inter-carrier interference. Furthermore, the asymmetry of the PSD at the leftmost and rightmost subcarriers is evident. Even the spectrum of the centered carrier is not symmetric, as it performs phase shifts by –π, but not by +π. The overall spectrum shows significantly less sidelobes than the spectra of the individual subcarriers. This is a direct result of the in-band direction of the frequency deviations.\r",
+      "route": "verify-math",
+      "route_rationale": "Tie-breaking unspecified.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "exact-centre carrier (N odd): tie, either sign admissible; claim then depends on an arbitrary tie-break, not an error"
+        ],
+        "new_claim_suggested": null,
+        "claim_id": "C25",
+        "confidence": 0.72,
+        "checks": [
+          "checks/C25_centre_omega.py"
+        ],
+        "evidence": "Enumerating $\\omega\\in\\{0,1\\}^3$ for QPSK and minimising the maximal phase-shift deviation (proxy for maximal instantaneous-frequency deviation from band centre). At the exact centre there is a tie between $\\{0,\\pi/2,\\pi,-\\pi/2\\}$ and $\\{0,\\pi/2,-\\pi,-\\pi/2\\}$. A carrier slightly above the centre has the unique minimiser with $-\\pi$; slightly below, $+\\pi$. With $N=64$ even no carrier sits exactly at the centre, so 'the centered carrier' (a middle carrier) uses $-\\pi$ only and its PSD is asymmetric. Script: `offset 0.5 -> [((0, 1, 1), [0.0, 0.5, -1.0, -0.5])]`.",
+        "passes": {
+          "restate": "Under the min-max-deviation rule (l.123) the centre subcarrier's QPSK shift set is {0, pi/2, -pi, -pi/2}; -pi but not +pi occurs, hence asymmetric PSD.",
+          "attack": "Exact centre gives a tie; with N even the middle carrier above centre breaks it toward -pi. Survives.",
+          "proof_steps": "tie-break GAP (unspecified) but resolved by N even / small offset",
+          "hypothesis_ledger": "Uses l.123 heuristic, QPSK M=4.",
+          "cross_statement": "Consistent with C18 and with l.73 (+pi and -pi differ spectrally in CPFSK)."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Finite enumeration over omega in {0,1}^3 with positive carrier offset: unique minimiser contains -pi, not +pi."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.72,
+      "audit": {
+        "claim_id": "C25",
+        "label": "§IV centred carrier asymmetry",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          159,
+          159
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C18"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C25_centre_omega.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::13",
+      "snippet_type": "PROPOSITION",
+      "location": "V. Conclusions",
+      "content": "Transmit beamforming is a spatial repetition code and can be replaced by a temporal repetition code without reducing the data rate or the link budget. This is conveniently implemented via a multi-carrier system where each subcarrier is mapped onto one transmit antenna.\r",
+      "route": "verify-math",
+      "route_rationale": "Physical model.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "PROOF_DEFECT",
+        "error_detected": true,
+        "severity": "critical",
+        "category": "Cross-statement inconsistency",
+        "defect_location": "Section V Conclusions, l. 173 (rests on the space/time exchange argument of l. 7-11)",
+        "exact_quote": "Transmit beamforming is a spatial repetition code and can be replaced by a temporal repetition code without reducing the data rate or the link budget.",
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [
+          "'link budget' with per-antenna or total power fixed: the factor-N loss appears under both",
+          "spatial repetition without coherent alignment (no CSIT): beamforming then has no array gain and the claim holds trivially, but this contradicts l.5/l.7 ('concentrates the signal energy around the receiving unit')"
+        ],
+        "new_claim_suggested": null,
+        "claim_id": "C26",
+        "confidence": 0.68,
+        "checks": [
+          "checks/C26_snr_compare.py"
+        ],
+        "evidence": "The two gains being equated are measured against different baselines. Beamforming's factor $N$ (l. 7, C03) is an array gain relative to one antenna with the same total power, and it requires the transmit phases to be aligned to the receiver. The temporal factor $T$ (l. 11, C04) is relative to the per-chip SNR of one subcarrier, and in MA-TISK each subcarrier carries only $P_{tot}/N$ of the power. With $T\\approx N$ that gain exactly cancels the $1/N$ power split, leaving the per-symbol SNR of a single antenna with power $P_{tot}$. Take $N$ antennas, total power $P$, per-chip noise $\\sigma^2$ and one symbol per chip in both schemes (equal data rate). Beamforming gives SNR $NP/\\sigma^2$; MA-TISK (subcarrier $k$ on antenna $k$, $N$-point FFT) gives $P/\\sigma^2$. Under a per-antenna amplitude constraint $a$ the values are $N^2a^2/\\sigma^2$ and $Na^2/\\sigma^2$. Either way MA-TISK's link budget is $10\\log_{10}N$ worse (18 dB at $N=64$). Monte-Carlo: `BF SNR (dB): 18.06  MA-TISK SNR (dB): 0.17  difference: 17.89 dB (10log10 N = 18.06)`; single antenna with power $P$: 0.00 dB. The space/time exchange of l. 9 holds for a repetition gain bought with rate. The array gain of beamforming is bought with channel knowledge instead, and MA-TISK explicitly does without that (l. 185: no beam alignment).",
+        "passes": {
+          "restate": "N Tx antennas, single Rx antenna, AWGN: MA-TISK (N subcarriers one per antenna, temporal repetition T~N) attains the same data rate and received SNR as N-antenna transmit beamforming.",
+          "attack": "Equal-rate, equal-power comparison computed analytically and by simulation: beamforming leads by factor N under both total-power and per-antenna-power normalisations.",
+          "proof_steps": "l.7 gain N vs single antenna: OK; l.11 gain T vs per-chip SNR: OK alone; l.9/l.173 equating them: WRONG (different baselines; the 1/N power split over subcarriers is ignored)",
+          "hypothesis_ledger": "Unstated: that the temporal combining gain is additional to, not a compensation for, the per-subcarrier power split. Also unstated: beamforming needs CSIT, which MA-TISK lacks.",
+          "cross_statement": "C03 and C04 each hold with their own baselines but are not commensurable; C24's 'temporal combining gain' cannot be set against the 18 dB array gain."
+        },
+        "prover_hint": "refute",
+        "prover_note": "Model y = sum_k a h_k x_k + n with |h_k|=1. BF: x_k = conj(h_k) s gives N^2 a^2/sigma^2. FDM over N chips plus FFT gives N a^2/sigma^2 per symbol at the same rate. Ratio N > 1 for N >= 2."
+      },
+      "status": "ERROR_DETECTED",
+      "error_detected": true,
+      "confidence": 0.7,
+      "audit": {
+        "claim_id": "C26",
+        "label": "§V beamforming replaceable",
+        "audit_status": "REVIEWED_ERROR",
+        "formalizable": "NO",
+        "verification_target": "informal",
+        "statement_lines": [
+          173,
+          173
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C03",
+          "C04"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Not formalisable (physical channel model unspecified). Adversary (conf. 0.68) shows by analysis and Monte-Carlo that at equal rate and equal (total or per-antenna) power beamforming has SNR N·P/σ² while MA-TISK with T≈N has P/σ²: the temporal gain T only compensates the 1/N power split across subcarriers, so the array gain N is lost (18 dB at N = 64). The orchestrator re-derived the same energy-per-symbol balance independently (per-subcarrier energy (P/N)·(N/B) = P/B vs N·P/B for beamforming), hence confidence set to 0.70. The claim holds only if beamforming is assumed to have no coherent alignment, contradicting l. 5/l. 7. Rests on C03, C04.",
+        "checks": [
+          "checks/C26_snr_compare.py"
+        ]
+      }
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::14",
+      "snippet_type": "PROPOSITION",
+      "location": "IV. Numerical example",
+      "content": "For most of the symbol period, MA-TISK is linear phase modulation. The instantaneous frequency is constant. The phase of each subcarrier corresponds to the PSK symbol to be transmitted. Only during phase transitions, when the instantaneous frequency changes, the modulated signal relates to the PSK symbol in a nonlinear way. For many antennas, this period is much shorter than the symbol period and can be dismissed in a similar way as the cyclic prefix in orthogonal frequency division multiplexing.\r\n\r\nThe more antennas are utilized, the larger the symbol period, as the overall bandwidth is divided into more subbands. This makes MA-TISK the more robust against channel dispersion the more antennas are used.\r",
+      "route": "verify-math",
+      "route_rationale": "Scaling law depends on the unspecified bandwidth model.",
+      "lean_result": null,
+      "fallback_result": {
+        "outcome": "NO_DEFECT_FOUND",
+        "error_detected": false,
+        "severity": null,
+        "category": null,
+        "defect_location": null,
+        "exact_quote": null,
+        "missing_hypothesis": null,
+        "stated_elsewhere": null,
+        "counterexample": null,
+        "alternate_readings": [],
+        "new_claim_suggested": null,
+        "claim_id": "C27",
+        "confidence": 0.82,
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ],
+        "evidence": "At fixed occupied bandwidth $B$, spacing is $B/N$ and symbol period $T T_c=(T/N)\\,N/B$, which grows linearly in $N$ at fixed $T/N$. Script: `[200, 800, 3200] ns` for $N=16,64,256$ at $B=87.5$ MHz. The transition (pulse of about 8 chips, $T_c\\approx 1/B$) is fixed in absolute time, so its fraction of the symbol, about $8/T$, shrinks as $N$ (and $T>N$) grows, which supports l. 155.",
+        "passes": {
+          "restate": "Fixed total bandwidth => symbol period proportional to N; transition fraction ~ pulse/(T Tc) -> 0 as N grows.",
+          "attack": "Claim is qualitative (monotone in N); holds under the fixed-bandwidth model.",
+          "proof_steps": "bandwidth-division argument OK",
+          "hypothesis_ledger": "Implicit: fixed total bandwidth, T scaled with N (T>N, l.137).",
+          "cross_statement": "Consistent with C23 (spacing 1/(N Tc)) and C20."
+        },
+        "prover_hint": "prove",
+        "prover_note": "Symbol period = T*Tc with Tc ~ 1/B and T > N: monotone increasing in N for fixed B and T/N."
+      },
+      "status": "NO_ERROR",
+      "error_detected": false,
+      "confidence": 0.82,
+      "audit": {
+        "claim_id": "C27",
+        "label": "§IV symbol period scales with N",
+        "audit_status": "REVIEWED_OK",
+        "formalizable": "PARTIALLY",
+        "verification_target": "informal",
+        "statement_lines": [
+          155,
+          157
+        ],
+        "proof_lines": null,
+        "depends_on": [
+          "C23"
+        ],
+        "assumptions": [],
+        "deviations": [],
+        "missing_hypothesis": null,
+        "channels": [
+          "adversary",
+          "python"
+        ],
+        "reasoning": "Adversarial review (counterexample search / recomputation) found no defect.",
+        "checks": [
+          "checks/C21_C24_arith.py"
+        ]
+      }
+    }
+  ],
+  "findings": [
+    {
+      "snippet_id": "paper::DERIVATION::7",
+      "category": "Arithmetic / internal inconsistency",
+      "severity": "minor",
+      "confidence": 0.9,
+      "evidence": "The paper defines the temporal combining gain as the SNR factor $T$ (l. 11) and sets $T=70$ (l. 147). $10\\log_{10}70 = 18.45$ dB, not 18.1 dB; Lean proves $|10\\log_{10}70-18.1|>0.05$ (via $10^{363}<70^{200}$). 18.1 dB is $10\\log_{10}64=18.06$ dB, i.e. $N$, not $T$; but the next sentence attributes the excess over 18 dB to $T=70>N=64$, which would give 18.45 dB. Under either reading l. 171 is internally inconsistent.",
+      "verifier": "verify-math-lean",
+      "exact_quote": "The temporal combining gain is 18.1 dB.",
+      "claim_id": "C24",
+      "audit_status": "REFUTED"
+    },
+    {
+      "snippet_id": "paper::PROPOSITION::13",
+      "category": "Cross-statement inconsistency",
+      "severity": "critical",
+      "confidence": 0.7,
+      "evidence": "The two gains being equated are measured against different baselines. Beamforming's factor $N$ (l. 7, C03) is an array gain relative to one antenna with the same total power, and it requires the transmit phases to be aligned to the receiver. The temporal factor $T$ (l. 11, C04) is relative to the per-chip SNR of one subcarrier, and in MA-TISK each subcarrier carries only $P_{tot}/N$ of the power. With $T\\approx N$ that gain exactly cancels the $1/N$ power split, leaving the per-symbol SNR of a single antenna with power $P_{tot}$. Take $N$ antennas, total power $P$, per-chip noise $\\sigma^2$ and one symbol per chip in both schemes (equal data rate). Beamforming gives SNR $NP/\\sigma^2$; MA-TISK (subcarrier $k$ on antenna $k$, $N$-point FFT) gives $P/\\sigma^2$. Under a per-antenna amplitude constraint $a$ the values are $N^2a^2/\\sigma^2$ and $Na^2/\\sigma^2$. Either way MA-TISK's link budget is $10\\log_{10}N$ worse (18 dB at $N=64$). Monte-Carlo: `BF SNR (dB): 18.06  MA-TISK SNR (dB): 0.17  difference: 17.89 dB (10log10 N = 18.06)`; single antenna with power $P$: 0.00 dB. The space/time exchange of l. 9 holds for a repetition gain bought with rate. The array gain of beamforming is bought with channel knowledge instead, and MA-TISK explicitly does without that (l. 185: no beam alignment).",
+      "verifier": "math-v5-adversary",
+      "exact_quote": "Transmit beamforming is a spatial repetition code and can be replaced by a temporal repetition code without reducing the data rate or the link budget.",
+      "claim_id": "C26",
+      "audit_status": "REVIEWED_ERROR"
+    }
+  ],
+  "verdict": "CRITICAL_ERRORS",
+  "verdict_confidence": 0.75,
+  "summary": "27 claims inventoried. 8 claims (eq. 2 low-SNR limit, differential-precoding derivations, eq. 3–4 mappings, M-PSK phase-shift set, 2π-shift indistinguishability) were formalised, independently audited and PROVED in Lean. One numeric claim (C24, temporal combining gain 18.1 dB) was REFUTED in Lean on an audited statement: with the paper's own gain factor T = 70 the value is 18.45 dB; 18.1 dB equals 10·log10 N, which contradicts the sentence that attributes the excess over 18 dB to T > N. The adversary also raised a critical-severity, moderate-confidence (0.70) informal finding against the conclusion that beamforming can be replaced by temporal repetition without loss of link budget (C26): at equal power and rate the array gain N is lost. The remaining claims were reviewed informally without defects; two citation claims could not be reviewed. No Lean/adversary disagreement.",
+  "audit_summary": "27 claims identified · 8 proved in Lean · 1 refuted · 0 assumption gaps · 2 not formalizable · 0 unsettled · 27 reviewed informally",
+  "report_problems": []
+}

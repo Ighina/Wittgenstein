@@ -1,0 +1,99 @@
+{"audits": [
+{
+  "claim_id": "C04",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For every type M (universe 0) with a monoid structure, every pair of units tau, f of M and every element phi of M: if f*phi = phi*f then tau*phi*tau^{-1} = (tau*f^{-1})*phi*(tau*f^{-1})^{-1}, where inverses are unit inverses coerced to M. No supporting definitions.",
+  "binders": [
+    {"binder": "M : Type, [Monoid M]", "bin": "DECLARED", "citation": "composition of self-maps of P^1_K (l. 86-89) generalised to an arbitrary monoid; declared in docstring; a generalisation, does not make the claim easier"},
+    {"binder": "tau : M^x", "bin": "TYPING", "citation": "tau_sigma is an automorphism of P^1_K, l. 86"},
+    {"binder": "f : M^x", "bin": "TYPING", "citation": "f in N_phi is a k-linear isomorphism, l. 77"},
+    {"binder": "phi : M", "bin": "TYPING", "citation": "phi : P^1_K -> P^1_K endomorphism, l. 86"},
+    {"binder": "(f : M) * phi = phi * (f : M)", "bin": "SOURCE", "citation": "f in N_phi, definition l. 77; premise l. 88"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["'sigma is the image of f' (l. 88): not needed for the identity, but needed for the l. 91 conclusion"],
+  "deviations": ["monoid of self-maps of P^1_K generalised to an arbitrary Type-0 monoid (declared)"],
+  "convention_risks": ["M : Type (universe 0): the paper's monoid of scheme endomorphisms may live in a higher universe; harmless for an identity (pass to the generated submonoid), but noted", "inverse of tau*f^{-1} taken in M^x, so (tau f^{-1})^{-1} = f tau^{-1} as in the paper"],
+  "nonvacuity_witness": "M = Equiv.Perm (Fin 3) (as a monoid), tau any permutation, f = 1, phi any permutation",
+  "underspecified_source": false,
+  "first_mismatch": "statement_lines are 88-91, and l. 91 draws the conclusion 'tau_sigma o f^{-1} is K-linear, hence sigma in Gal(K/k_xi)'. The Lean claim formalises only the composition identity of l. 89; the K-linearity of tau_sigma o f^{-1} (i.e. that it maps to the identity of Gal(K/k), which needs 'sigma is the image of f') is absent, so the conclusion is weakened.",
+  "suggested_fix": "Either narrow the claim record's statement_lines to 88-89 (then the current Lean is FAITHFUL_WITH_DEVIATIONS), or add a group G and a hom chi : M^x ->* G (the map N_phi -> Gal(K/k)) with hypotheses chi f = s and chi tau = s, and conclude additionally chi (tau * f^{-1}) = 1.",
+  "rationale": "The displayed identity is rendered correctly (order of composition, inverses) and generalising to an arbitrary monoid is benign, but the step's lines include the l. 91 inference, which Lean omits.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C05",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For every type M (universe 0) with a monoid structure, every pair of units tau, f of M and every phi in M: if f*phi*f^{-1} = tau*phi*tau^{-1} then (tau*f^{-1})*phi = phi*(tau*f^{-1}). No supporting definitions.",
+  "binders": [
+    {"binder": "M : Type, [Monoid M]", "bin": "DECLARED", "citation": "composition of self-maps of P^1_K generalised to an arbitrary monoid; declared in docstring"},
+    {"binder": "tau : M^x", "bin": "TYPING", "citation": "tau_sigma automorphism, l. 86"},
+    {"binder": "f : M^x", "bin": "TYPING", "citation": "f in PGL_2(K), l. 93"},
+    {"binder": "phi : M", "bin": "TYPING", "citation": "phi endomorphism of P^1_K"},
+    {"binder": "f*phi*f^{-1} = tau*phi*tau^{-1}", "bin": "SOURCE", "citation": "l. 93: phi^sigma = f o phi o f^{-1} and phi^sigma = tau_sigma o phi o tau_sigma^{-1}, combined by transitivity"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["f in PGL_2(K) is K-linear (maps to the identity of Gal(K/k)); needed only for the dropped 'mapping to sigma' conjunct"],
+  "deviations": ["monoid generalised (declared)", "conclusion conjunct 'mapping to sigma' omitted (declared, but not benign: it weakens the conclusion)"],
+  "convention_risks": ["M : Type (universe 0); harmless via generated submonoid", "composition read literally as f o phi o f^{-1}, matching the paper's display; the conclusion is the paper's element tau_sigma o f^{-1}, not f^{-1} o tau_sigma"],
+  "nonvacuity_witness": "M = Equiv.Perm (Fin 3), f = tau = 1, phi arbitrary (hypothesis holds)",
+  "underspecified_source": false,
+  "first_mismatch": "The paper concludes that tau_sigma o f^{-1} is an element of N_phi AND maps to sigma; the Lean conclusion keeps only the commutation, dropping 'mapping to sigma'. The commutation part (the order-of-composition risk) is encoded faithfully, so a disproof of the Lean claim would transfer to the paper, but a proof would not settle the full claim.",
+  "suggested_fix": "Add a group G and a hom chi : M^x ->* G with hypotheses chi f = 1 (f is K-linear) and chi tau = s, and conclude (tau*f^{-1})*phi = phi*(tau*f^{-1}) AND chi (tau * f^{-1}) = s.",
+  "rationale": "Hypotheses and the commutation conclusion match l. 93 exactly, but a declared omission of a conclusion conjunct is a weakened conclusion, not a benign deviation.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C12",
+  "verdict": "FAITHFUL",
+  "scope": "SUB_STEP",
+  "back_translation": "For every field K, natural n with 0 < n, element zeta of K that is a primitive n-th root of unity (zeta^n = 1 and zeta^l = 1 implies n | l), and integer a: if zeta^a = zeta (integer power) then a is congruent to 1 modulo n in Z.",
+  "binders": [
+    {"binder": "K : Type, [Field K]", "bin": "TYPING", "citation": "K algebraically closed field (l. 3); arbitrary field is a generalisation"},
+    {"binder": "n : Nat", "bin": "TYPING", "citation": "n = order of A_phi, l. 131"},
+    {"binder": "_hn : 0 < n", "bin": "STANDING", "citation": "A_phi finite (l. 95), n its order (l. 131), so n >= 1; declared in docstring"},
+    {"binder": "zeta : K, IsPrimitiveRoot zeta n", "bin": "SOURCE", "citation": "zeta_n a primitive n-th root of 1, l. 131"},
+    {"binder": "a : Int", "bin": "TYPING", "citation": "a in Z, l. 137"},
+    {"binder": "zeta ^ a = zeta", "bin": "SOURCE", "citation": "displayed zeta_n = zeta_n^a, l. 141-143"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 3, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["zpow with negative a: zeta != 0 since n > 0, so zeta^a is the genuine power", "Int.ModEq with modulus (n : Z); n = 0 excluded by hn (and would be harmless anyway)"],
+  "nonvacuity_witness": "K = Q, n = 2, zeta = -1, a = 3",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The claim record is the single 'i.e.' inference at l. 145 (PROOF_STEP); Lean states exactly zeta^a = zeta implies a = 1 mod n for a primitive n-th root, with n >= 1 a standing fact.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C14",
+  "verdict": "FAITHFUL",
+  "scope": "SUB_STEP",
+  "back_translation": "For every natural n and integers a, d1, d2: if n != 1, a = 1 mod n (in Z), and 2a + n*d1 - n*d2 = 0 (in Z), then n = 2 and a = d2 - d1.",
+  "binders": [
+    {"binder": "n : Nat", "bin": "TYPING", "citation": "n = order of A_phi, l. 131"},
+    {"binder": "a d1 d2 : Int", "bin": "TYPING", "citation": "a in Z (l. 137); d_i = deg q_i natural, embedded in Z (generalisation)"},
+    {"binder": "n != 1", "bin": "SOURCE", "citation": "l. 157 'equivalently n != 1'"},
+    {"binder": "a = 1 [ZMOD n]", "bin": "SOURCE", "citation": "l. 157, from l. 145"},
+    {"binder": "2a + n d1 - n d2 = 0", "bin": "SOURCE", "citation": "l. 157, from l. 150"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": ["n = 0 admitted (paper has n >= 1): then a = 1 and 2 = 0, hypotheses inconsistent, so harmless", "degrees as Int rather than Nat: generalisation, strengthens the statement", "all arithmetic in Z via casts, no Nat subtraction"],
+  "nonvacuity_witness": "n = 2, a = 1, d1 = 0, d2 = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Lean is exactly the l. 157 derivation: premises n != 1, a = 1 mod n, 2a + n deg q1 - n deg q2 = 0, conclusions n = 2 and a = deg q2 - deg q1, with degrees generalised to integers.",
+  "reviewer": "subagent"
+}
+]}

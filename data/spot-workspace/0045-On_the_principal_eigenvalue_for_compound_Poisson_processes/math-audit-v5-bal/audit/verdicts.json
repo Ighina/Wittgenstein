@@ -1,0 +1,1929 @@
+{
+ "verdicts": [
+  {
+   "claim_id": "C01",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.93,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "λ_1^X(D) = (r / |D|) ∫_D ∫_{D^c} j(y − x) dy dx.",
+   "evidence": "Exact argument: with $K f(x)=\\int_D j(y-x)f(y)\\,dy$ on $L^2(D)$ (compact, self-adjoint since $j$ is symmetric, positive kernel), $\\int_D A(x,n,D)dx=\\langle K^n 1_D,1_D\\rangle$, so by (3.3) $Q_D^X(t)=e^{-rt}\\langle e^{rtK}1_D,1_D\\rangle=\\sum_n e^{-rt(1-\\mu_n)}\\langle 1_D,\\psi_n\\rangle^2$ with $\\langle 1_D,\\psi_1\\rangle>0$ (Krein-Rutman / positivity of $\\psi_1$). Hence $-\\lim_t \\log Q_D^X(t)/t=r(1-\\mu_1)$, $\\mu_1=\\sup_f \\langle Kf,f\\rangle/\\|f\\|^2$. The paper's $\\alpha=\\langle K1_D,1_D\\rangle/|D|$ is the Rayleigh quotient at $f=1_D$, so $\\mu_1\\ge\\alpha$ with equality iff $K1_D=\\alpha 1_D$ a.e. on $D$, i.e. iff $x\\mapsto\\int_D j(y-x)dy$ is a.e. constant on $D$. For a Gaussian $j$ and an interval $D$, $K1_D(x)=\\Phi(L-x)-\\Phi(-x)$ is not constant, so $\\mu_1>\\alpha$ strictly and $\\lambda_1^X(D)=r(1-\\mu_1)<r(1-\\alpha)=\\frac{r}{|D|}\\int_D\\int_{D^c}j(y-x)dydx$. \n\nScript `checks/C01_eigenvalue_vs_alpha.py` (d=1, D=(0,L), j = N(0,1) density, r=1, Gauss-Legendre Nystrom, 400 nodes):\n```\nL=3.0: alpha=0.734293  mu1=0.754040  r(1-alpha)=0.265707  r(1-mu1)=0.245960\n   K1 on D ranges over [0.4987, 0.8664]\n   P_x(S_(n+1) in D | path in D), x=L/2, n=1,5,20,60: 0.866379 0.754065 0.754040 0.754040\nL=3.0 t=200.0: -logQ/t = 0.240617   (= r(1-mu1) - log(c_1^2)/t)\nL=6.0: alpha=0.867019  mu1=0.908485 ; conditional prob -> 0.908485\nL=1.0: alpha=0.368746  mu1=0.369171\n```\n\nThe formula equals $r(1-\\alpha)$, the Rayleigh quotient of $-\\mathcal L$ at $1_D$, i.e. only an upper bound for $\\lambda_1$. It is exact only in the degenerate case where $\\int_D j(y-x)dy$ is constant on $D$ (e.g. uniform jumps with $D-D\\subset A$).",
+   "reasoning": "Python (adversary A, independently re-run by the orchestrator): by (3.3), Q(t) = e^{-rt}<e^{rtK}1_D,1_D> with K f(x) = int_D j(y-x) f(y) dy, so -lim log Q/t = r(1-mu_1), mu_1 the top eigenvalue of K. The paper's alpha = <K1,1>/|D| is only the Rayleigh quotient at 1_D, so mu_1 >= alpha with equality iff int_D j(y-x)dy is constant on D. Witness d=1, D=(0,3), j=N(0,1), r=1: alpha=0.734293, mu_1=0.754040; true lambda_1=0.2460 vs the formula's 0.2657. The root cause is the proof of Lemma 4.5 (C15). Not formalizable in Lean (killed semigroups/eigenvalues absent from Mathlib), so the refutation is Python-based.",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "python",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_eigenvalue_vs_alpha.py"
+   ],
+   "informal_review": {
+    "claim_id": "C01",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.95,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Theorem 2.1 statement (l. 31); root cause in Lemma 4.5 / its proof (l. 234-253) and (4.1) (l. 276)",
+    "exact_quote": "λ_1^X(D) = (r / |D|) ∫_D ∫_{D^c} j(y − x) dy dx.",
+    "evidence": "Exact argument: with $K f(x)=\\int_D j(y-x)f(y)\\,dy$ on $L^2(D)$ (compact, self-adjoint since $j$ is symmetric, positive kernel), $\\int_D A(x,n,D)dx=\\langle K^n 1_D,1_D\\rangle$, so by (3.3) $Q_D^X(t)=e^{-rt}\\langle e^{rtK}1_D,1_D\\rangle=\\sum_n e^{-rt(1-\\mu_n)}\\langle 1_D,\\psi_n\\rangle^2$ with $\\langle 1_D,\\psi_1\\rangle>0$ (Krein-Rutman / positivity of $\\psi_1$). Hence $-\\lim_t \\log Q_D^X(t)/t=r(1-\\mu_1)$, $\\mu_1=\\sup_f \\langle Kf,f\\rangle/\\|f\\|^2$. The paper's $\\alpha=\\langle K1_D,1_D\\rangle/|D|$ is the Rayleigh quotient at $f=1_D$, so $\\mu_1\\ge\\alpha$ with equality iff $K1_D=\\alpha 1_D$ a.e. on $D$, i.e. iff $x\\mapsto\\int_D j(y-x)dy$ is a.e. constant on $D$. For a Gaussian $j$ and an interval $D$, $K1_D(x)=\\Phi(L-x)-\\Phi(-x)$ is not constant, so $\\mu_1>\\alpha$ strictly and $\\lambda_1^X(D)=r(1-\\mu_1)<r(1-\\alpha)=\\frac{r}{|D|}\\int_D\\int_{D^c}j(y-x)dydx$. \n\nScript `checks/C01_eigenvalue_vs_alpha.py` (d=1, D=(0,L), j = N(0,1) density, r=1, Gauss-Legendre Nystrom, 400 nodes):\n```\nL=3.0: alpha=0.734293  mu1=0.754040  r(1-alpha)=0.265707  r(1-mu1)=0.245960\n   K1 on D ranges over [0.4987, 0.8664]\n   P_x(S_(n+1) in D | path in D), x=L/2, n=1,5,20,60: 0.866379 0.754065 0.754040 0.754040\nL=3.0 t=200.0: -logQ/t = 0.240617   (= r(1-mu1) - log(c_1^2)/t)\nL=6.0: alpha=0.867019  mu1=0.908485 ; conditional prob -> 0.908485\nL=1.0: alpha=0.368746  mu1=0.369171\n```\n\nThe formula equals $r(1-\\alpha)$, the Rayleigh quotient of $-\\mathcal L$ at $1_D$, i.e. only an upper bound for $\\lambda_1$. It is exact only in the degenerate case where $\\int_D j(y-x)dy$ is constant on $D$ (e.g. uniform jumps with $D-D\\subset A$).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": {
+     "d": 1,
+     "D": "(0,3)",
+     "j": "standard normal density",
+     "r": 1,
+     "alpha": 0.734293,
+     "mu_1": 0.75404,
+     "paper_value_r(1-alpha)": 0.265707,
+     "true_value_r(1-mu_1)": 0.24596
+    },
+    "checks": [
+     "checks/C01_eigenvalue_vs_alpha.py"
+    ],
+    "passes": {
+     "restate": "For symmetric pdf j (Cond. 4.1, plus the Lemma 4.3 moment/integrability conditions) and bounded open D: lambda_1^X(D) = -lim log Q_D^X(t)/t = r(1-alpha), alpha=(1/|D|) int_D int_D j(y-x).",
+     "attack": "Spectral computation: Q(t)=e^{-rt}<e^{rtK}1,1>, so the limit is r(1-mu_1), mu_1 = top eigenvalue of K >= alpha, strict unless K1_D is constant on D. Gaussian j on D=(0,3): 0.2460 vs paper's 0.2657.",
+     "proof_steps": "(3.3) OK | reduction to lim log Q/t OK | (4.1) from Lemma 4.5 WRONG (limit is mu_1 not alpha) | product bound OK given (4.1) | series bounds OK | conclusion collapses",
+     "hypothesis_ledger": "Condition 4.1 item 2 missing in text; Lemma 4.3 hypotheses (finite variance, |phi|^k integrable) not in printed Cond. 4.1 - irrelevant to the counterexample, which satisfies all of them. Discrete-spectrum assumption (l.85) does not hold for compound Poisson (essential spectrum at r), but the (3.2)-based value is r(1-mu_1) regardless.",
+     "cross_statement": "Lemma 4.4 (conditioning on {S_n in D}) is used in Lemma 4.5 where conditioning is on the whole path; this mismatch is the source. Lemma 4.5's last expression j(x+u) also differs from alpha's j(y-x) (C14)."
+    },
+    "alternate_readings": [
+     "lambda_1 as bottom of the spectrum of -L: equals r(1-mu_1), still fails",
+     "lambda_1 via (3.2): equals r(1-mu_1), still fails"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Refute via Rayleigh: mu_1 > alpha whenever x -> int_D j(y-x)dy is non-constant on D (Gaussian j, D=(0,3)); Q(t)=e^{-rt}<e^{rtK}1,1>.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C02",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "λ_1^X(D) ≥ (r / |D|) ∫_{D^*} ∫_{(D^*)^c} j^*(y − x) dy dx = λ_1^{X^*}(D^*)",
+   "evidence": "The killed generator on $L^2(D)$ is $-r(I-K)$ with $Kf(x)=\\int_D j(y-x)f(y)dy$ (bounded, compact, self-adjoint), so $\\lambda_1=r(1-\\kappa_1)$, $\\kappa_1=\\sup_f\\langle Kf,f\\rangle/\\|f\\|^2$. The paper's value is $r(1-\\alpha)$ with $\\alpha=\\langle K1,1\\rangle/|D|$, the Rayleigh quotient at $f=1$; hence $\\lambda_1\\le r(1-\\alpha)$, with equality iff $K1$ is constant on $D$, which fails generically. Take $d=1$, $D=D^*=(-1/2,1/2)$, $j=j^*$ the $N(0,s^2)$ density (symmetric, radial, strictly decreasing, finite variance, integrable characteristic function), $r=1$. Then $X^*=X$ and (2.1) would give $\\lambda_1^X(D)\\ge r(1-\\alpha)=\\lambda_1^X(D)$. Nystrom (400-pt Gauss-Legendre) and the directly computed decay rate of $Q_D(t)=\\langle e^{-rt(I-K)}1,1\\rangle$ give:\n```\ns=0.1: kappa1=0.961203 alpha=0.920212 lambda_true=0.038797 decay(Q)=0.038797 paper r(1-alpha)=0.079788\ns=0.25: kappa1=0.831740 alpha=0.800532 lambda_true=0.168260 decay(Q)=0.168260 paper r(1-alpha)=0.199468\ns=0.5: kappa1=0.616231 alpha=0.609548 lambda_true=0.383769 decay(Q)=0.383769 paper r(1-alpha)=0.390452\ns=1.0: kappa1=0.369171 alpha=0.368746 lambda_true=0.630829 decay(Q)=0.630829 paper r(1-alpha)=0.631254\n```\nSo for $s=0.1$: $\\lambda_1=0.0388<0.0798=(r/|D|)\\int_{D^*}\\int_{(D^*)^c}j^*$. Both the '$\\ge$' and the '$=\\lambda_1^{X^*}(D^*)$' in (2.1) fail. Root cause is Theorem 2.1 (C01): Lemma 4.5 uses Lemma 4.4 (conditioning on $S_n\\in D$ only) to describe $S_n$ conditioned on $\\bigcap_{k\\le n}\\{S_k\\in D\\}$, whose limit is the quasi-stationary law $\\propto\\varphi_1$, not uniform. The end-to-end inequality $\\lambda_1^X(D)\\ge\\lambda_1^{X^*}(D^*)$ is still true (by [1] / Riesz on the Rayleigh quotient).",
+   "reasoning": "(2.1) uses Theorem 2.1's formula (C01, refuted). Python witness d=1, D=D*=(-1/2,1/2), j=N(0,0.01), r=1: true lambda_1 = 0.03880 (also from the decay rate of Q) vs the middle term 0.07979, so both the '>=' and the '= lambda^{X*}(D*)' fail. The outer inequality lambda_1^X(D) >= lambda_1^{X*}(D*) remains true by [1] (C04).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "python",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C02_eigenvalue_vs_formula.py"
+   ],
+   "informal_review": {
+    "claim_id": "C02",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.92,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "(2.1), l. 39 (both the inequality and the equality, via Theorem 2.1, l. 31)",
+    "exact_quote": "λ_1^X(D) ≥ (r / |D|) ∫_{D^*} ∫_{(D^*)^c} j^*(y − x) dy dx = λ_1^{X^*}(D^*)",
+    "evidence": "The killed generator on $L^2(D)$ is $-r(I-K)$ with $Kf(x)=\\int_D j(y-x)f(y)dy$ (bounded, compact, self-adjoint), so $\\lambda_1=r(1-\\kappa_1)$, $\\kappa_1=\\sup_f\\langle Kf,f\\rangle/\\|f\\|^2$. The paper's value is $r(1-\\alpha)$ with $\\alpha=\\langle K1,1\\rangle/|D|$, the Rayleigh quotient at $f=1$; hence $\\lambda_1\\le r(1-\\alpha)$, with equality iff $K1$ is constant on $D$, which fails generically. Take $d=1$, $D=D^*=(-1/2,1/2)$, $j=j^*$ the $N(0,s^2)$ density (symmetric, radial, strictly decreasing, finite variance, integrable characteristic function), $r=1$. Then $X^*=X$ and (2.1) would give $\\lambda_1^X(D)\\ge r(1-\\alpha)=\\lambda_1^X(D)$. Nystrom (400-pt Gauss-Legendre) and the directly computed decay rate of $Q_D(t)=\\langle e^{-rt(I-K)}1,1\\rangle$ give:\n```\ns=0.1: kappa1=0.961203 alpha=0.920212 lambda_true=0.038797 decay(Q)=0.038797 paper r(1-alpha)=0.079788\ns=0.25: kappa1=0.831740 alpha=0.800532 lambda_true=0.168260 decay(Q)=0.168260 paper r(1-alpha)=0.199468\ns=0.5: kappa1=0.616231 alpha=0.609548 lambda_true=0.383769 decay(Q)=0.383769 paper r(1-alpha)=0.390452\ns=1.0: kappa1=0.369171 alpha=0.368746 lambda_true=0.630829 decay(Q)=0.630829 paper r(1-alpha)=0.631254\n```\nSo for $s=0.1$: $\\lambda_1=0.0388<0.0798=(r/|D|)\\int_{D^*}\\int_{(D^*)^c}j^*$. Both the '$\\ge$' and the '$=\\lambda_1^{X^*}(D^*)$' in (2.1) fail. Root cause is Theorem 2.1 (C01): Lemma 4.5 uses Lemma 4.4 (conditioning on $S_n\\in D$ only) to describe $S_n$ conditioned on $\\bigcap_{k\\le n}\\{S_k\\in D\\}$, whose limit is the quasi-stationary law $\\propto\\varphi_1$, not uniform. The end-to-end inequality $\\lambda_1^X(D)\\ge\\lambda_1^{X^*}(D^*)$ is still true (by [1] / Riesz on the Rayleigh quotient).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "d=1, D=(-1/2,1/2), j = N(0,0.01) density, r=1: lambda_1 = 0.03880 but middle term of (2.1) = 0.07979",
+    "checks": [
+     "checks/C02_eigenvalue_vs_formula.py"
+    ],
+    "passes": {
+     "restate": "lambda_1^X(D) >= (r/|D|) int_{D*}int_{(D*)^c} j*(y-x) = lambda_1^{X*}(D*), derived from Thm 2.1 + Riesz (C03).",
+     "attack": "D=D*, j=j* Gaussian: (2.1) reduces to Thm 2.1's formula, which numerics refute (lambda_true < r(1-alpha)).",
+     "proof_steps": "int_D int_{D^c} j = |D| - int_D int_D j (uses int j=1): OK; Riesz C03: OK; Thm 2.1 for X on D: WRONG; Thm 2.1 for X* on D*: WRONG.",
+     "hypothesis_ledger": "Condition 4.1 for X* (j* symmetric pdf) holds; item 2 missing from text but Gaussian satisfies any natural version (Var<inf, |phi|^k integrable).",
+     "cross_statement": "Inherits C01 defect; the Rayleigh principle gives lambda_1 <= r(1-alpha) in general, the opposite of what the first inequality needs."
+    },
+    "alternate_readings": [
+     "Reading (2.1) as only the outer inequality lambda^X(D) >= lambda^{X*}(D*): true (by [1]), but the displayed middle term and the equality are false."
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness D=(-1/2,1/2), Gaussian j: Rayleigh quotient at 1 is strictly below kappa_1 because K1 is non-constant on D.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C03",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Riesz rearrangement with $f=h=1_D$, $g=j$: $\\int\\int 1_D(x)j(y-x)1_D(y)\\le\\int\\int 1_{D^*}(x)j^*(y-x)1_{D^*}(y)$, using $(1_D)^*=1_{D^*}$. $j\\ge0$ integrable, so level sets $\\{j>t\\}$ have finite measure for $t>0$. Hypotheses of [8, Thm 3.7/3.9] hold.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C03",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.92,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Riesz rearrangement with $f=h=1_D$, $g=j$: $\\int\\int 1_D(x)j(y-x)1_D(y)\\le\\int\\int 1_{D^*}(x)j^*(y-x)1_{D^*}(y)$, using $(1_D)^*=1_{D^*}$. $j\\ge0$ integrable, so level sets $\\{j>t\\}$ have finite measure for $t>0$. Hypotheses of [8, Thm 3.7/3.9] hold.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "int_D int_D j(y-x) <= int_{D*}int_{D*} j*(y-x).",
+     "attack": "D a ball, j already symmetric decreasing: equality, consistent.",
+     "proof_steps": "Direct citation: OK.",
+     "hypothesis_ledger": "nonneg, finite-measure level sets: from j pdf.",
+     "cross_statement": "Consistent with (3.4) and l.124-127."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Cite Riesz with f=h=1_D, g=j; not available in Mathlib directly.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C04",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Statement is true: with $\\kappa_1(D)=\\sup\\langle K_Df,f\\rangle/\\|f\\|^2$, Riesz gives $\\langle K_D f,f\\rangle\\le\\langle K^*_{D^*}f^*,f^*\\rangle$ and $\\|f^*\\|=\\|f\\|$, so $\\kappa_1(D)\\le\\kappa_1^*(D^*)$, i.e. $\\lambda_1^X(D)\\ge\\lambda_1^{X^*}(D^*)$; also [1, Cor. 5.5]. The paper's proof 'follows from (2.1)' routes through the false middle term of (2.1) (defect reported on C02), but the outer inequality survives via [1], which the paper cites at l. 41. Under the hypothesis (j radial, strictly decreasing) $j^*=j$ and $X^*=X$, so this is Faber-Krahn for the same process.",
+   "reasoning": "Adversarial review completed its passes and found no defect. True by [1]; the paper's own route through (2.1) is defective (reported on C02).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C02_eigenvalue_vs_formula.py"
+   ],
+   "informal_review": {
+    "claim_id": "C04",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Statement is true: with $\\kappa_1(D)=\\sup\\langle K_Df,f\\rangle/\\|f\\|^2$, Riesz gives $\\langle K_D f,f\\rangle\\le\\langle K^*_{D^*}f^*,f^*\\rangle$ and $\\|f^*\\|=\\|f\\|$, so $\\kappa_1(D)\\le\\kappa_1^*(D^*)$, i.e. $\\lambda_1^X(D)\\ge\\lambda_1^{X^*}(D^*)$; also [1, Cor. 5.5]. The paper's proof 'follows from (2.1)' routes through the false middle term of (2.1) (defect reported on C02), but the outer inequality survives via [1], which the paper cites at l. 41. Under the hypothesis (j radial, strictly decreasing) $j^*=j$ and $X^*=X$, so this is Faber-Krahn for the same process.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C02_eigenvalue_vs_formula.py"
+    ],
+    "passes": {
+     "restate": "j radial strictly decreasing => lambda_1^X(D) >= lambda_1^{X*}(D*).",
+     "attack": "D=D*: equality; numerics consistent.",
+     "proof_steps": "'follows from (2.1)': GAP (middle of (2.1) false), repaired by Rayleigh+Riesz or [1].",
+     "hypothesis_ledger": "strict decrease not needed for the inequality.",
+     "cross_statement": "Depends on C02's defective chain; the endpoints of the chain are true."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Variational characterisation of kappa_1 plus Riesz on <Kf,f>; do not use Thm 2.1's formula.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C05",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.72,
+   "severity": "minor",
+   "category": "Invalid inference",
+   "exact_quote": "The proof for the equality cases follows from the equality case of strict rearrangement inequality [8, Theorem 3.9].",
+   "evidence": "The equality case is obtained by forcing equality in (2.1), i.e. equality in Riesz for $f=h=1_D$. That characterises equality of $\\lambda_1$ only if Theorem 2.1's formula $\\lambda_1=r(1-\\langle K1,1\\rangle/|D|)$ holds. That formula is false (C02 counterexample: $D=(-1/2,1/2)$, Gaussian $j$, $\\lambda_1=0.0388\\ne0.0798$), so the stated argument does not prove the 'only if'. The conclusion is still true up to null sets by another route: with $\\varphi>0$ the principal eigenfunction on $D$ ($j>0$ everywhere since it is strictly radially decreasing), $\\kappa_1(D)=\\langle K\\varphi,\\varphi\\rangle\\le\\langle K\\varphi^*,\\varphi^*\\rangle\\le\\kappa_1(D^*)$, and equality forces $\\varphi=\\varphi^*(\\cdot-y)$ by the strict Riesz equality case, so $D$ is a.e. a translate of $D^*$. Second, literally: 'D is a ball' omits 'up to measure zero'. $D=B(0,1)\\setminus\\{0\\}$ is bounded and open, has the same $\\lambda_1$ (the eigenvalue depends on $D$ only a.e., since the jump law has a density), but is not a ball. The paper uses the charitable (a.e.) reading elsewhere (Thm 2.3, Thm 3.1), so this is not counted as the finding.",
+   "reasoning": "The equality case is derived from the (false) Theorem 2.1 formula via (2.1); the conclusion is believed true up to null sets via the principal eigenfunction and strict Riesz, so the defect is in the proof, not the statement. Depends on C01/C02 (refuted).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C02_eigenvalue_vs_formula.py"
+   ],
+   "informal_review": {
+    "claim_id": "C05",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.72,
+    "severity": "minor",
+    "category": "Invalid inference",
+    "defect_location": "proof of Corollary 2.2, l. 50 (equality case)",
+    "exact_quote": "The proof for the equality cases follows from the equality case of strict rearrangement inequality [8, Theorem 3.9].",
+    "evidence": "The equality case is obtained by forcing equality in (2.1), i.e. equality in Riesz for $f=h=1_D$. That characterises equality of $\\lambda_1$ only if Theorem 2.1's formula $\\lambda_1=r(1-\\langle K1,1\\rangle/|D|)$ holds. That formula is false (C02 counterexample: $D=(-1/2,1/2)$, Gaussian $j$, $\\lambda_1=0.0388\\ne0.0798$), so the stated argument does not prove the 'only if'. The conclusion is still true up to null sets by another route: with $\\varphi>0$ the principal eigenfunction on $D$ ($j>0$ everywhere since it is strictly radially decreasing), $\\kappa_1(D)=\\langle K\\varphi,\\varphi\\rangle\\le\\langle K\\varphi^*,\\varphi^*\\rangle\\le\\kappa_1(D^*)$, and equality forces $\\varphi=\\varphi^*(\\cdot-y)$ by the strict Riesz equality case, so $D$ is a.e. a translate of $D^*$. Second, literally: 'D is a ball' omits 'up to measure zero'. $D=B(0,1)\\setminus\\{0\\}$ is bounded and open, has the same $\\lambda_1$ (the eigenvalue depends on $D$ only a.e., since the jump law has a density), but is not a ball. The paper uses the charitable (a.e.) reading elsewhere (Thm 2.3, Thm 3.1), so this is not counted as the finding.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C02_eigenvalue_vs_formula.py"
+    ],
+    "passes": {
+     "restate": "j radial strictly decreasing: lambda_1^X(D)=lambda_1^{X*}(D*) iff D is a ball (a.e.).",
+     "attack": "D = ball minus a point: literal 'only if' fails; the a.e. reading survives.",
+     "proof_steps": "Equality in (2.1) => equality in Riesz with 1_D: WRONG (relies on false Thm 2.1); strict Riesz => D translate of D*: OK given the previous step.",
+     "hypothesis_ledger": "strict decrease used for strict Riesz; open/bounded fine.",
+     "cross_statement": "Inherits the C01/C02 defect."
+    },
+    "alternate_readings": [
+     "literal set equality: false (ball minus a point)",
+     "up to null sets: true, but not by the given proof"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Prove the a.e. version via the eigenfunction Rayleigh quotient and strict Riesz; Thm 2.1's formula must not be used.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C06",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.78,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Under the stated assumptions (discrete spectrum, ONB $\\{\\varphi_n\\}$, existence of $p_D$), $Q_D(t)=\\langle P_t^D1,1\\rangle=\\sum_n e^{-t\\lambda_n}\\langle 1,\\varphi_n\\rangle^2$ by Parseval; the series converges since $\\sum\\langle1,\\varphi_n\\rangle^2=|D|$. Correct. Notes for the formaliser and orchestrator: (i) a compound Poisson process never has a transition density (atom $\\mathbb P_x(X_t=x)\\ge e^{-rt}$), so the hypothesis 'Y admits a transition density' fails for the X to which the paper later applies (3.1)/(3.2) (l. 267). The final identity still holds via the spectral theorem for $P_t^D=e^{-rt}e^{rtK}$ when K is compact self-adjoint, so this is not load-bearing. (ii) l. 85 writes $\\mathcal L\\varphi_n=\\lambda_n\\varphi_n$; with $P_t\\varphi_n=e^{-t\\lambda_n}\\varphi_n$ it should be $-\\lambda_n$ (outside these lines; a sign typo). (iii) For compound Poisson the eigenvalues accumulate at r, so 'discrete spectrum' must be read as 'pure point spectrum with an ONB of eigenfunctions'.",
+   "reasoning": "Adversarial review completed its passes and found no defect. Holds by the spectral theorem even though the assumed transition density does not exist for CPPs (C37).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "alternate_readings": [
+     "'discrete spectrum' = lambda_n -> infinity (false for compound Poisson) vs pure point spectrum with an ONB (adopted)."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C06",
+    "confidence": 0.78,
+    "evidence": "Under the stated assumptions (discrete spectrum, ONB $\\{\\varphi_n\\}$, existence of $p_D$), $Q_D(t)=\\langle P_t^D1,1\\rangle=\\sum_n e^{-t\\lambda_n}\\langle 1,\\varphi_n\\rangle^2$ by Parseval; the series converges since $\\sum\\langle1,\\varphi_n\\rangle^2=|D|$. Correct. Notes for the formaliser and orchestrator: (i) a compound Poisson process never has a transition density (atom $\\mathbb P_x(X_t=x)\\ge e^{-rt}$), so the hypothesis 'Y admits a transition density' fails for the X to which the paper later applies (3.1)/(3.2) (l. 267). The final identity still holds via the spectral theorem for $P_t^D=e^{-rt}e^{rtK}$ when K is compact self-adjoint, so this is not load-bearing. (ii) l. 85 writes $\\mathcal L\\varphi_n=\\lambda_n\\varphi_n$; with $P_t\\varphi_n=e^{-t\\lambda_n}\\varphi_n$ it should be $-\\lambda_n$ (outside these lines; a sign typo). (iii) For compound Poisson the eigenvalues accumulate at r, so 'discrete spectrum' must be read as 'pure point spectrum with an ONB of eigenfunctions'.",
+    "passes": {
+     "restate": "Q(t) = sum e^{-t lambda_n} (int_D phi_n)^2 under an ONB of eigenfunctions.",
+     "attack": "Compound Poisson: no density exists, but the identity survives via the spectral theorem.",
+     "proof_steps": "P_x(tau>t)=P_t^D 1(x) OK; int int p_D OK under the hypothesis; Parseval OK.",
+     "hypothesis_ledger": "The transition-density hypothesis fails for X (cross-statement note) but is not needed for the final identity.",
+     "cross_statement": "Applied to X in Thm 2.1 outside its literal hypothesis; harmless."
+    },
+    "prover_hint": "prove",
+    "prover_note": "Parseval for P_t^D 1 in the eigenbasis."
+   }
+  },
+  {
+   "claim_id": "C07",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "From (3.1), $e^{t\\lambda_1}Q(t)=\\sum_n e^{-t(\\lambda_n-\\lambda_1)}c_n^2\\in[\\sum_{\\lambda_n=\\lambda_1}c_n^2,\\ |D|]$. The lower end is positive. $P_t^D$ is positivity preserving, so the $\\lambda_1$-eigenspace contains a nonnegative nonzero function $\\psi$ (|phi| is also a minimiser of the Dirichlet form), and $\\langle1,\\psi\\rangle>0$, so $\\|\\mathrm{Proj}_{\\lambda_1}1\\|^2>0$. Hence $\\frac1t\\ln Q\\to-\\lambda_1$, with no spectral gap needed. The lead 'needs int phi_1 != 0' is handled by this positivity argument, even if the ONB element phi_1 itself has zero mean.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C07",
+    "confidence": 0.85,
+    "evidence": "From (3.1), $e^{t\\lambda_1}Q(t)=\\sum_n e^{-t(\\lambda_n-\\lambda_1)}c_n^2\\in[\\sum_{\\lambda_n=\\lambda_1}c_n^2,\\ |D|]$. The lower end is positive. $P_t^D$ is positivity preserving, so the $\\lambda_1$-eigenspace contains a nonnegative nonzero function $\\psi$ (|phi| is also a minimiser of the Dirichlet form), and $\\langle1,\\psi\\rangle>0$, so $\\|\\mathrm{Proj}_{\\lambda_1}1\\|^2>0$. Hence $\\frac1t\\ln Q\\to-\\lambda_1$, with no spectral gap needed. The lead 'needs int phi_1 != 0' is handled by this positivity argument, even if the ONB element phi_1 itself has zero mean.",
+    "passes": {
+     "restate": "lambda_1 = -lim ln Q(t)/t.",
+     "attack": "Degenerate eigenspace with int phi_1 = 0: the other eigenspace elements compensate.",
+     "proof_steps": "leading term OK; positivity of the eigenspace projection GAP (standard).",
+     "hypothesis_ledger": "Needs (3.1) and positivity preservation (true for a killed Markov semigroup).",
+     "cross_statement": "Used in Thm 2.1 for X; fine given the C06 note."
+    },
+    "prover_hint": "prove",
+    "prover_note": "Sandwich e^{t lambda_1} Q(t) between ||Proj_{lambda_1} 1||^2 > 0 and |D|."
+   }
+  },
+  {
+   "claim_id": "C08",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Paths of X are piecewise constant, taking the values $x,S_1,\\dots,S_{N_t}$ on [0,t] (with $S_k$ under $\\mathbb P_x$ meaning $x+J_1+\\dots+J_k$). For $x\\in D$, $\\{\\tau_D>t,N_t=n\\}=\\{\\bigcap_{k\\le n}S_k\\in D,N_t=n\\}$. Independence of N and $(J_i)$ factorises this to $A(x,n,D)e^{-rt}(rt)^n/n!$, and the sum/integral interchange is by Tonelli. Correct.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C08",
+    "confidence": 0.93,
+    "evidence": "Paths of X are piecewise constant, taking the values $x,S_1,\\dots,S_{N_t}$ on [0,t] (with $S_k$ under $\\mathbb P_x$ meaning $x+J_1+\\dots+J_k$). For $x\\in D$, $\\{\\tau_D>t,N_t=n\\}=\\{\\bigcap_{k\\le n}S_k\\in D,N_t=n\\}$. Independence of N and $(J_i)$ factorises this to $A(x,n,D)e^{-rt}(rt)^n/n!$, and the sum/integral interchange is by Tonelli. Correct.",
+    "passes": {
+     "restate": "(3.3) as stated.",
+     "attack": "n=0: A=1 and the term is e^{-rt}|D|, correct. Boundary tau=t occurs only if X_t is not in D, by right-continuity.",
+     "proof_steps": "all OK",
+     "hypothesis_ledger": "D open and bounded; independence used.",
+     "cross_statement": "Consistent with its uses at l. 262, 397, 452."
+    },
+    "prover_hint": "prove",
+    "prover_note": "Condition on N_t=n; event identity for piecewise-constant paths; Tonelli."
+   }
+  },
+  {
+   "claim_id": "C09",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "sympy: $\\sum_n e^{-rt}(rt)^n z^n/n!=e^{rt(z-1)}$, difference 0. $1-\\phi(\\xi)=\\int(1-e^{i\\xi y})\\mu(dy)$ since $\\mu(\\mathbb R^d)=1$. Numeric check (J uniform on [-1,1], rt=1.7): xi=0.3: 0.974934006822069 both sides; xi=2: 0.395700689861048; xi=7.5: 0.225962398486393. The middle equalities use independence of N and J. Levy measure $r\\mu$ is consistent with the l.65 form (the drift absorbs the compensator).",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Exponential series over C; characteristic function of X_t and Lévy measure r·mu.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "φ(ξ) abstracted as an arbitrary z with ‖z‖ ≤ 1 (covers every characteristic-function value; a generalisation).",
+    "Right-hand side ∫(1 - e^{iξ·y}) μ(dy) is rendered as 1 - z; this uses μ(R^d) = 1 and the definition of φ at l. 71. Explained in the docstring's Translation paragraph (though its 'Deviations: none' line does not list it). The remaining check is only linearity of the integral with ∫1 dμ = 1; the sign is correct (∫(1 - e^{iξy})dμ = 1 - φ(ξ))."
+   ],
+   "checks": [
+    "checks/C09_charfn_series.py"
+   ],
+   "informal_review": {
+    "claim_id": "C09",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "sympy: $\\sum_n e^{-rt}(rt)^n z^n/n!=e^{rt(z-1)}$, difference 0. $1-\\phi(\\xi)=\\int(1-e^{i\\xi y})\\mu(dy)$ since $\\mu(\\mathbb R^d)=1$. Numeric check (J uniform on [-1,1], rt=1.7): xi=0.3: 0.974934006822069 both sides; xi=2: 0.395700689861048; xi=7.5: 0.225962398486393. The middle equalities use independence of N and J. Levy measure $r\\mu$ is consistent with the l.65 form (the drift absorbs the compensator).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C09_charfn_series.py"
+    ],
+    "passes": {
+     "restate": "E e^{i xi X_t} = exp(-rt int (1-e^{i xi y}) mu(dy)).",
+     "attack": "t=0, phi=1, complex phi: all fine.",
+     "proof_steps": "all OK",
+     "hypothesis_ledger": "mu probability; N indep of J.",
+     "cross_statement": "consistent with the l.62 definition of psi."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Exponential series: sum e^{-a} a^n z^n/n! = exp(-a(1-z)).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C10",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.7,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Recalled local CLT. As printed it omits mean zero (Feller XV.5 Thm 2 assumes $E J=0$ and is 1-dimensional); with mean $m\\ne0$ the density of $S_n/(\\sigma\\sqrt n)$ drifts off and $j_n\\to0$ pointwise, so mean zero is necessary. It is supplied by the standing Section 4 assumption (l. 159-161, Condition 4.1: symmetric density, hence mean 0 given finite variance). For d>1, 'Var(J_1)' must be read as the covariance matrix with $\\sqrt{n\\,\\mathrm{Var}}$ its matrix square root (then the multivariate local CLT gives the standard Gaussian limit); under a scalar reading with anisotropic covariance the limit is $N(0,\\Sigma/\\sigma^2)$, not standard, but Lemma 4.4 only uses the value at 0, so nothing downstream breaks. $|\\phi|^k\\in L^1$ is the right hypothesis for uniform density convergence.",
+   "reasoning": "Adversarial review completed its passes and found no defect. Mean zero and (for d>1) covariance normalisation implicit; only the value at 0 is used downstream.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C10",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.7,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Recalled local CLT. As printed it omits mean zero (Feller XV.5 Thm 2 assumes $E J=0$ and is 1-dimensional); with mean $m\\ne0$ the density of $S_n/(\\sigma\\sqrt n)$ drifts off and $j_n\\to0$ pointwise, so mean zero is necessary. It is supplied by the standing Section 4 assumption (l. 159-161, Condition 4.1: symmetric density, hence mean 0 given finite variance). For d>1, 'Var(J_1)' must be read as the covariance matrix with $\\sqrt{n\\,\\mathrm{Var}}$ its matrix square root (then the multivariate local CLT gives the standard Gaussian limit); under a scalar reading with anisotropic covariance the limit is $N(0,\\Sigma/\\sigma^2)$, not standard, but Lemma 4.4 only uses the value at 0, so nothing downstream breaks. $|\\phi|^k\\in L^1$ is the right hypothesis for uniform density convergence.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": "mean zero via symmetry in Condition 4.1 (l. 159-161), standing for Section 4",
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "iid J_i with density, finite (co)variance, |phi|^k integrable => density of normalised S_n -> standard Gaussian uniformly.",
+     "attack": "nonzero mean (excluded by standing symmetry); anisotropic d>1 (fails only under the scalar reading).",
+     "proof_steps": "citation only",
+     "hypothesis_ledger": "mean zero implicit; matrix normalisation implicit in d>1",
+     "cross_statement": "Printed Condition 4.1 lacks finite variance / |phi|^k integrability, so Lemma 4.3 is not automatically applicable in Lemmas 4.4-4.5 (item (2) missing)."
+    },
+    "alternate_readings": [
+     "d=1 or matrix normalisation: true",
+     "scalar normalisation in d>1 anisotropic: false"
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "True with mean zero and matrix normalisation (standard local CLT); not in Mathlib.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C11",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.7,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Statement: for fixed $x$, the law of $x+S_n$ given $x+S_n\\in D$ converges weakly to Unif(D), uniformly in $x\\in E$ ($E$ undefined; l. 249 suggests $E=D$; any bounded $E$ works). True under the Lemma 4.3 hypotheses: $j_n\\to\\gamma$ uniformly and $\\gamma$ is continuous at 0, so $\\sup_{v\\in D-x}|j_n(v/\\sigma\\sqrt n)-\\gamma(0)|\\le\\|j_n-\\gamma\\|_\\infty+\\sup_{|u|\\le R/\\sigma\\sqrt n}|\\gamma(u)-\\gamma(0)|\\to0$ uniformly for $x$ in a bounded set; denominators $\\to|D|\\gamma(0)>0$. Gaps: (i) finite variance and $|\\phi|^k\\in L^1$ are needed (Lemma 4.3) but printed Condition 4.1 has only item 1; item (2), referenced at l. 170, is missing from the text, presumably these conditions; (ii) proof step l. 214 ($D-x\\subset D-D$) is wrong for $x\\notin D$ (reported on C12), repairable; (iii) d>1 anisotropic covariance: limit density is $N(0,\\Sigma/\\sigma^2)$ not $\\gamma$, but only its value at 0 matters; (iv) typo dv for dw at l. 228. This lemma is TRUE but it is not what Lemma 4.5 needs (see C15).",
+   "reasoning": "Adversarial review completed its passes and found no defect. True given finite variance and integrable |phi|^k; those hypotheses of Lemma 4.3 are not in Condition 4.1 as printed (its item 2 is missing from the text).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C12_sup_D_minus_x.py"
+   ],
+   "informal_review": {
+    "claim_id": "C11",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.7,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Statement: for fixed $x$, the law of $x+S_n$ given $x+S_n\\in D$ converges weakly to Unif(D), uniformly in $x\\in E$ ($E$ undefined; l. 249 suggests $E=D$; any bounded $E$ works). True under the Lemma 4.3 hypotheses: $j_n\\to\\gamma$ uniformly and $\\gamma$ is continuous at 0, so $\\sup_{v\\in D-x}|j_n(v/\\sigma\\sqrt n)-\\gamma(0)|\\le\\|j_n-\\gamma\\|_\\infty+\\sup_{|u|\\le R/\\sigma\\sqrt n}|\\gamma(u)-\\gamma(0)|\\to0$ uniformly for $x$ in a bounded set; denominators $\\to|D|\\gamma(0)>0$. Gaps: (i) finite variance and $|\\phi|^k\\in L^1$ are needed (Lemma 4.3) but printed Condition 4.1 has only item 1; item (2), referenced at l. 170, is missing from the text, presumably these conditions; (ii) proof step l. 214 ($D-x\\subset D-D$) is wrong for $x\\notin D$ (reported on C12), repairable; (iii) d>1 anisotropic covariance: limit density is $N(0,\\Sigma/\\sigma^2)$ not $\\gamma$, but only its value at 0 matters; (iv) typo dv for dw at l. 228. This lemma is TRUE but it is not what Lemma 4.5 needs (see C15).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": "Condition 4.1 item (2) referenced at l. 170 but absent from the text",
+    "counterexample": null,
+    "checks": [
+     "checks/C12_sup_D_minus_x.py"
+    ],
+    "passes": {
+     "restate": "For every x in R^d and xi: E_x[e^{i xi S_n} | S_n in D] -> |D|^{-1} int_D e^{i xi w} dw; uniformly on E.",
+     "attack": "x far from D (holds, by continuity of gamma at 0); d>1 anisotropic (holds); infinite variance not covered by the proof.",
+     "proof_steps": "change of variables l.196-202 OK | l.212 missing modulus on exponential, harmless | l.213 OK | l.214 WRONG for x not in D (minor, C12) | limit via Lemma 4.3 OK | ratio limit OK",
+     "hypothesis_ledger": "Needs Var<inf and |phi|^k integrable (Lemma 4.3), not in printed Cond. 4.1; mean zero from symmetry.",
+     "cross_statement": "Used by Lemma 4.5 for a different conditioning event; the defect is there, not here."
+    },
+    "alternate_readings": [
+     "E = D (from l. 249)",
+     "E arbitrary bounded set"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Local CLT (uniform density convergence) + continuity of gamma at 0; no local CLT in Mathlib.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C12",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.8,
+   "severity": "minor",
+   "category": "Invalid inference",
+   "exact_quote": "&\\leq |D| \\sup_{v \\in D-D} \\left| j_n\\left(\\frac{v}{\\sigma\\sqrt{n}}\\right) - \\gamma(0) \\right| ,",
+   "evidence": "The step $\\sup_{v\\in D-x}\\le\\sup_{v\\in D-D}$ needs $D-x\\subset D-D$, i.e. $x\\in D$, but Lemma 4.4 is stated for any $x\\in\\mathbb R^d$. Script `checks/C12_sup_D_minus_x.py` (J~N(0,1), so $j_n=\\gamma$; D=(0,1), x=5, xi=0):\n```\nx=5.0 n=1: LHS=3.989e-01  sup_(D-D)=1.570e-01  l.214 holds? False\nx=5.0 n=100: LHS=3.854e-02  sup_(D-D)=1.990e-03  l.214 holds? False\nx=5.0 n=10000: LHS=4.054e-04  sup_(D-D)=1.995e-05  l.214 holds? False\nx=0.5 (in D): holds for all n\n```\nThe chain's final bound is false for every n at x=5. Repair: bound by $\\|j_n-\\gamma\\|_\\infty+\\sup_{|u|\\le \\mathrm{diam}(D-x)/\\sigma\\sqrt n}|\\gamma(u)-\\gamma(0)|$, which still tends to 0 (uniformly for x in a bounded set). Line 212 also drops the modulus of $e^{i\\xi\\cdot(x+v)}$ (harmless). The limit claimed at l. 218-222 is correct.",
+   "reasoning": "Replacing sup over D-x by sup over D-D (l. 214) needs x in D, while the lemma is stated for all x; locally repairable, the limit still holds (adversary, Python check).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C12_sup_D_minus_x.py"
+   ],
+   "informal_review": {
+    "claim_id": "C12",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.8,
+    "severity": "minor",
+    "category": "Invalid inference",
+    "defect_location": "proof of Lemma 4.4, display l. 213-214",
+    "exact_quote": "&\\leq |D| \\sup_{v \\in D-D} \\left| j_n\\left(\\frac{v}{\\sigma\\sqrt{n}}\\right) - \\gamma(0) \\right| ,",
+    "evidence": "The step $\\sup_{v\\in D-x}\\le\\sup_{v\\in D-D}$ needs $D-x\\subset D-D$, i.e. $x\\in D$, but Lemma 4.4 is stated for any $x\\in\\mathbb R^d$. Script `checks/C12_sup_D_minus_x.py` (J~N(0,1), so $j_n=\\gamma$; D=(0,1), x=5, xi=0):\n```\nx=5.0 n=1: LHS=3.989e-01  sup_(D-D)=1.570e-01  l.214 holds? False\nx=5.0 n=100: LHS=3.854e-02  sup_(D-D)=1.990e-03  l.214 holds? False\nx=5.0 n=10000: LHS=4.054e-04  sup_(D-D)=1.995e-05  l.214 holds? False\nx=0.5 (in D): holds for all n\n```\nThe chain's final bound is false for every n at x=5. Repair: bound by $\\|j_n-\\gamma\\|_\\infty+\\sup_{|u|\\le \\mathrm{diam}(D-x)/\\sigma\\sqrt n}|\\gamma(u)-\\gamma(0)|$, which still tends to 0 (uniformly for x in a bounded set). Line 212 also drops the modulus of $e^{i\\xi\\cdot(x+v)}$ (harmless). The limit claimed at l. 218-222 is correct.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": {
+     "x": 5,
+     "D": "(0,1)",
+     "j": "N(0,1)",
+     "xi": 0,
+     "n": "any"
+    },
+    "checks": [
+     "checks/C12_sup_D_minus_x.py"
+    ],
+    "passes": {
+     "restate": "|num - gamma(0) int_D e^{i xi w}dw| <= |D| sup_{D-D}|j_n(v/sigma sqrt n)-gamma(0)| -> 0.",
+     "attack": "x outside D breaks D-x subset D-D; verified numerically.",
+     "proof_steps": "l.211->212 OK (modulus typo) | 212->213 OK | 213->214 WRONG unless x in D | ->0 via Lemma 4.3 OK",
+     "hypothesis_ledger": "implicit x in D used; lemma claims all x.",
+     "cross_statement": "Theorem 2.1 only needs x in D, so no downstream damage."
+    },
+    "alternate_readings": [
+     "If read only for x in D (or E=D), the step is OK"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "True for x in D; for general x take the sup over D-x and use continuity of gamma at 0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C13",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.92,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "= \\frac{1}{|D|} \\int_D \\mathbb{P}_x(J_1 \\in D) dx = \\frac{1}{|D|} \\int_D \\int_D j(x+u) du\\, dx.",
+   "evidence": "$\\mathbb P_x(S_{n+1}\\in D\\mid S_1,\\dots,S_n\\in D)=(K^{n+1}1_D)(x)/(K^n1_D)(x)\\to\\mu_1$ (power iteration: $K$ compact self-adjoint with positive kernel, $\\psi_1>0$, spectral gap), the top eigenvalue of $K$, not $\\alpha$. The law of $S_n$ given survival of the whole path converges to the quasi-stationary law $\\propto\\psi_1$, not to the uniform law. Script `checks/C01_eigenvalue_vs_alpha.py` (d=1, D=(0,L), j = N(0,1) density, r=1, Gauss-Legendre Nystrom, 400 nodes):\n```\nL=3.0: alpha=0.734293  mu1=0.754040  r(1-alpha)=0.265707  r(1-mu1)=0.245960\n   K1 on D ranges over [0.4987, 0.8664]\n   P_x(S_(n+1) in D | path in D), x=L/2, n=1,5,20,60: 0.866379 0.754065 0.754040 0.754040\nL=3.0 t=200.0: -logQ/t = 0.240617   (= r(1-mu1) - log(c_1^2)/t)\nL=6.0: alpha=0.867019  mu1=0.908485 ; conditional prob -> 0.908485\nL=1.0: alpha=0.368746  mu1=0.369171\n```\n\nWith x=L/2 the ratio stabilises at 0.754040 = mu_1 while alpha=0.734293. The second equality is also wrong as printed: $\\int_D\\int_D j(x+u)$ differs from $\\int_D\\int_D j(u-x)$ for symmetric $j$ (C14).",
+   "reasoning": "The conditional survival probability equals K^{n+1}1(x)/K^n 1(x) -> mu_1, not alpha (Python, Gaussian example on (0,3): 0.754040 vs alpha 0.734293). Its second equality (j(x+u)) is separately refuted in Lean as C14.",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "python",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_eigenvalue_vs_alpha.py"
+   ],
+   "informal_review": {
+    "claim_id": "C13",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.95,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "Lemma 4.5 statement (l. 234-235) and its proof (l. 249-253)",
+    "exact_quote": "= \\frac{1}{|D|} \\int_D \\mathbb{P}_x(J_1 \\in D) dx = \\frac{1}{|D|} \\int_D \\int_D j(x+u) du\\, dx.",
+    "evidence": "$\\mathbb P_x(S_{n+1}\\in D\\mid S_1,\\dots,S_n\\in D)=(K^{n+1}1_D)(x)/(K^n1_D)(x)\\to\\mu_1$ (power iteration: $K$ compact self-adjoint with positive kernel, $\\psi_1>0$, spectral gap), the top eigenvalue of $K$, not $\\alpha$. The law of $S_n$ given survival of the whole path converges to the quasi-stationary law $\\propto\\psi_1$, not to the uniform law. Script `checks/C01_eigenvalue_vs_alpha.py` (d=1, D=(0,L), j = N(0,1) density, r=1, Gauss-Legendre Nystrom, 400 nodes):\n```\nL=3.0: alpha=0.734293  mu1=0.754040  r(1-alpha)=0.265707  r(1-mu1)=0.245960\n   K1 on D ranges over [0.4987, 0.8664]\n   P_x(S_(n+1) in D | path in D), x=L/2, n=1,5,20,60: 0.866379 0.754065 0.754040 0.754040\nL=3.0 t=200.0: -logQ/t = 0.240617   (= r(1-mu1) - log(c_1^2)/t)\nL=6.0: alpha=0.867019  mu1=0.908485 ; conditional prob -> 0.908485\nL=1.0: alpha=0.368746  mu1=0.369171\n```\n\nWith x=L/2 the ratio stabilises at 0.754040 = mu_1 while alpha=0.734293. The second equality is also wrong as printed: $\\int_D\\int_D j(x+u)$ differs from $\\int_D\\int_D j(u-x)$ for symmetric $j$ (C14).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": {
+     "d": 1,
+     "D": "(0,3)",
+     "j": "standard normal density",
+     "r": 1,
+     "alpha": 0.734293,
+     "mu_1": 0.75404,
+     "paper_value_r(1-alpha)": 0.265707,
+     "true_value_r(1-mu_1)": 0.24596
+    },
+    "checks": [
+     "checks/C01_eigenvalue_vs_alpha.py"
+    ],
+    "passes": {
+     "restate": "lim_n P_x(S_{n+1} in D | S_1,...,S_n in D) = alpha, uniformly in x in E.",
+     "attack": "Explicit Gaussian computation: limit mu_1=0.75404 vs alpha=0.73429.",
+     "proof_steps": "Markov step l.242-246 OK | 'Lemma 4.4 gives uniform limit of S_n given path survival' WRONG (Lemma 4.4 conditions only on S_n in D) | bounded convergence/cancellation then gives the wrong limit",
+     "hypothesis_ledger": "All hypotheses satisfied by the counterexample.",
+     "cross_statement": "Misapplies Lemma 4.4 (different conditioning event); limit expression j(x+u) inconsistent with alpha at l.267."
+    },
+    "alternate_readings": [
+     "Uniform-in-x or pointwise reading: both false"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness d=1, D=(0,3), j=N(0,1): ratio -> mu_1(K) > alpha by the Rayleigh equality case.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C14",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.95,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "= \\frac{1}{|D|} \\int_D \\mathbb{P}_x(J_1 \\in D) dx = \\frac{1}{|D|} \\int_D \\int_D j(x+u) du\\, dx.",
+   "evidence": "With $\\mathbb{P}_x(J_1\\in D)=\\mathbb{P}(x+J_1\\in D)=\\int_D j(u-x)\\,du$ (the reading forced by $\\alpha$ at l. 267 and by Theorem 2.1, $\\lambda_1=r(1-\\alpha)$ with $\\alpha=\\frac1{|D|}\\int_D\\int_D j(y-x)dydx$), the middle term is $\\frac1{|D|}\\int_D\\int_D j(u-x)\\,du\\,dx$. Symmetry of $j$ gives $j(u-x)=j(x-u)$, not $j(x+u)$; the two double integrals agree only when e.g. $D=-D$. Exact check, $d=1$, $D=(0,1)$, $j=\\frac1{2h}1_{(-h,h)}$ (symmetric pdf, Condition 4.1 item 1):\n\n```\nh= 1/10  LHS (j(u-x)) = 19/20   RHS (j(x+u)) = 1/40\nh= 1/2   LHS (j(u-x)) = 3/4     RHS (j(x+u)) = 1/8\nGaussian sd=0.1: LHS ~ 0.918  RHS ~ 0.0396 ;  D=(-1/2,1/2): both ~0.92\n```\n\nSeverity minor: a slip in the identity; the proof of Thm 2.1 uses $\\alpha$ in the $\\mathbb P_z$ form, not the $j(x+u)$ form. **Routed to C13/C15/C01 (not this identity):** the *limit* asserted in Lemma 4.5 is itself false in general. The conditional survival ratio converges to the spectral radius $\\rho$ of $Kf(x)=\\int_D j(y-x)f(y)dy$ on $L^2(D)$ (quasi-stationary limit), and $\\alpha=\\langle 1,K1\\rangle/|D|\\le\\rho$ (Rayleigh quotient) with strict inequality unless $K1$ is constant on $D$. checks/C14_alpha_vs_rho.py, $D=(0,1)$, $h=0.1$: `alpha=0.95053  rho=0.98602  limiting survival ratio=0.98602`. The proof (l. 249) applies Lemma 4.4, which conditions only on $\\{S_n\\in D\\}$, to the law of $S_n$ conditioned on the whole path $\\bigcap_{k\\le n}\\{S_k\\in D\\}$; that law is not asymptotically uniform. Theorem 2.1's $r(1-\\alpha)$ should be $r(1-\\rho)$.",
+   "reasoning": "Lean: `¬ claim` compiles (verify REFUTED) on an audited-faithful statement. Witness E=R, mu=Lebesgue, D=(1,2), j=(1/2)1_[-1,1] (symmetric pdf): (1/|D|)int_D P_x(J_1 in D)dx = 1/2 but (1/|D|)int_D int_D j(x+u)du dx = 0. The integrand should be j(u-x); the two agree only for symmetric D. Python (adversary B) agrees with a second witness (19/20 vs 1/40). Minor in isolation (a sign slip), but it sits in the statement of Lemma 4.5.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "lean",
+   "missing_hypothesis": null,
+   "deviations": [
+    "R^d with Lebesgue measure generalised to a finite-dimensional real normed space with an additive Haar measure.",
+    "D.Nonempty added (implicit, needed for 1/|D| to be meaningful).",
+    "P_x(J_1 ∈ D) read as P(x + J_1 ∈ D) = ∫_D j(u - x) du. The proof (l. 244, P_{S_n}(J_{n+1} ∈ D) meaning S_n + J_{n+1} ∈ D), α at l. 267 and Theorem 2.1 (l. 30, ∫_D ∫_D j(y - x)) support this reading."
+   ],
+   "checks": [
+    "checks/C14_identity.py",
+    "checks/C14_alpha_vs_rho.py"
+   ],
+   "informal_review": {
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Lemma 4.5, second equality of the displayed statement (l. 235)",
+    "exact_quote": "= \\frac{1}{|D|} \\int_D \\mathbb{P}_x(J_1 \\in D) dx = \\frac{1}{|D|} \\int_D \\int_D j(x+u) du\\, dx.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "d=1, D=(0,1), j=5*1_{(-0.1,0.1)}: (1/|D|) int_D P_x(J_1 in D) dx = 19/20 but (1/|D|) int_D int_D j(x+u) du dx = 1/40.",
+    "checks": [
+     "checks/C14_identity.py",
+     "checks/C14_alpha_vs_rho.py"
+    ],
+    "alternate_readings": [
+     "P_x(J_1 in D)=P(x+J_1 in D) (adopted): the identity fails.",
+     "Literal P_x(J_1 in D)=P(J_1 in D)=int_D j: LHS = int_D j(u)du, still != RHS (D=(0,1), h=0.1: 1/2 vs 1/40)."
+    ],
+    "new_claim_suggested": null,
+    "claim_id": "C14",
+    "confidence": 0.93,
+    "evidence": "With $\\mathbb{P}_x(J_1\\in D)=\\mathbb{P}(x+J_1\\in D)=\\int_D j(u-x)\\,du$ (the reading forced by $\\alpha$ at l. 267 and by Theorem 2.1, $\\lambda_1=r(1-\\alpha)$ with $\\alpha=\\frac1{|D|}\\int_D\\int_D j(y-x)dydx$), the middle term is $\\frac1{|D|}\\int_D\\int_D j(u-x)\\,du\\,dx$. Symmetry of $j$ gives $j(u-x)=j(x-u)$, not $j(x+u)$; the two double integrals agree only when e.g. $D=-D$. Exact check, $d=1$, $D=(0,1)$, $j=\\frac1{2h}1_{(-h,h)}$ (symmetric pdf, Condition 4.1 item 1):\n\n```\nh= 1/10  LHS (j(u-x)) = 19/20   RHS (j(x+u)) = 1/40\nh= 1/2   LHS (j(u-x)) = 3/4     RHS (j(x+u)) = 1/8\nGaussian sd=0.1: LHS ~ 0.918  RHS ~ 0.0396 ;  D=(-1/2,1/2): both ~0.92\n```\n\nSeverity minor: a slip in the identity; the proof of Thm 2.1 uses $\\alpha$ in the $\\mathbb P_z$ form, not the $j(x+u)$ form. **Routed to C13/C15/C01 (not this identity):** the *limit* asserted in Lemma 4.5 is itself false in general. The conditional survival ratio converges to the spectral radius $\\rho$ of $Kf(x)=\\int_D j(y-x)f(y)dy$ on $L^2(D)$ (quasi-stationary limit), and $\\alpha=\\langle 1,K1\\rangle/|D|\\le\\rho$ (Rayleigh quotient) with strict inequality unless $K1$ is constant on $D$. checks/C14_alpha_vs_rho.py, $D=(0,1)$, $h=0.1$: `alpha=0.95053  rho=0.98602  limiting survival ratio=0.98602`. The proof (l. 249) applies Lemma 4.4, which conditions only on $\\{S_n\\in D\\}$, to the law of $S_n$ conditioned on the whole path $\\bigcap_{k\\le n}\\{S_k\\in D\\}$; that law is not asymptotically uniform. Theorem 2.1's $r(1-\\alpha)$ should be $r(1-\\rho)$.",
+    "passes": {
+     "restate": "For symmetric pdf j and bounded open D, (1/|D|) int_D P_x(J_1 in D)dx = (1/|D|) int_D int_D j(x+u)du dx (the limit itself is C13).",
+     "attack": "Non-symmetric D=(0,1), narrow symmetric j: 19/20 vs 1/40. Holds when D=-D.",
+     "proof_steps": "No proof given; identity asserted. WRONG: j(x+u) should be j(u-x).",
+     "hypothesis_ledger": "Condition 4.1(1) (symmetric j) is the only relevant hypothesis; the identity would need D=-D, which is not assumed.",
+     "cross_statement": "Inconsistent with Thm 2.1 (l. 31), which uses j(y-x). The Lemma 4.5 limit contradicts the spectral theory of K (routes to C13, C15, C01)."
+    },
+    "prover_hint": "refute",
+    "prover_note": "d=1, D=(0,1), j uniform on (-1/10,1/10): both double integrals are polygon areas times 5, 19/20 != 1/40."
+   }
+  },
+  {
+   "claim_id": "C15",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "critical",
+   "category": "Misapplied result",
+   "exact_quote": "From Lemma 4.4 the distribution of \\( S_n \\), conditioned on \\( S_n \\in D \\), converges weakly to the uniform distribution on \\( E \\).",
+   "evidence": "The numerator at l. 246 is $\\mathbb E_x[g(S_n);\\bigcap_{k\\le n}\\{S_k\\in D\\}]$ with $g(z)=\\mathbb P(z+J\\in D)$, so the proof needs the law of $S_n$ conditioned on the whole-path event $\\bigcap_{k=1}^n\\{S_k\\in D\\}$. Lemma 4.4 only concerns conditioning on $\\{S_n\\in D\\}$. These differ: the path-conditioned law has density $\\propto K^n1_D$ (times the starting kernel) and converges to $\\psi_1/\\int\\psi_1$ (quasi-stationary), so the ratio tends to $\\langle K\\psi_1,1_D\\rangle/\\langle\\psi_1,1_D\\rangle=\\mu_1$, not $\\alpha$. The text asserts 'as it is conditioned on the event $S_n\\in D$ in the numerator' but the numerator conditions on the full path. The display '$\\lim_n\\mathbb P_{S_n}(J_{n+1}\\in D)=\\dots$' is also ill-formed (a random quantity). Numerics (C01 script): ratio -> 0.754040 vs alpha 0.734293.",
+   "reasoning": "Adversary: Lemma 4.4 conditions only on {S_n in D}, but the numerator of l. 246 conditions on the whole path {S_1..S_n in D}; under that conditioning S_n tends to the quasi-stationary law proportional to the top eigenfunction of K, not to the uniform law. This is the invalid step behind C13, C16, C01, C02.",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_eigenvalue_vs_alpha.py"
+   ],
+   "informal_review": {
+    "claim_id": "C15",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.92,
+    "severity": "critical",
+    "category": "Misapplied result",
+    "defect_location": "proof of Lemma 4.5, l. 249-253",
+    "exact_quote": "From Lemma 4.4 the distribution of \\( S_n \\), conditioned on \\( S_n \\in D \\), converges weakly to the uniform distribution on \\( E \\).",
+    "evidence": "The numerator at l. 246 is $\\mathbb E_x[g(S_n);\\bigcap_{k\\le n}\\{S_k\\in D\\}]$ with $g(z)=\\mathbb P(z+J\\in D)$, so the proof needs the law of $S_n$ conditioned on the whole-path event $\\bigcap_{k=1}^n\\{S_k\\in D\\}$. Lemma 4.4 only concerns conditioning on $\\{S_n\\in D\\}$. These differ: the path-conditioned law has density $\\propto K^n1_D$ (times the starting kernel) and converges to $\\psi_1/\\int\\psi_1$ (quasi-stationary), so the ratio tends to $\\langle K\\psi_1,1_D\\rangle/\\langle\\psi_1,1_D\\rangle=\\mu_1$, not $\\alpha$. The text asserts 'as it is conditioned on the event $S_n\\in D$ in the numerator' but the numerator conditions on the full path. The display '$\\lim_n\\mathbb P_{S_n}(J_{n+1}\\in D)=\\dots$' is also ill-formed (a random quantity). Numerics (C01 script): ratio -> 0.754040 vs alpha 0.734293.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": {
+     "d": 1,
+     "D": "(0,3)",
+     "j": "standard normal density",
+     "r": 1,
+     "alpha": 0.734293,
+     "mu_1": 0.75404,
+     "paper_value_r(1-alpha)": 0.265707,
+     "true_value_r(1-mu_1)": 0.24596
+    },
+    "checks": [
+     "checks/C01_eigenvalue_vs_alpha.py"
+    ],
+    "passes": {
+     "restate": "E_x[g(S_n) | S_1..S_n in D] -> (1/|D|) int_D g, deduced from Lemma 4.4.",
+     "attack": "Gaussian example contradicts it.",
+     "proof_steps": "use of Lemma 4.4 WRONG (wrong conditioning event)",
+     "hypothesis_ledger": "n/a",
+     "cross_statement": "Lemma 4.4's event {S_n in D} vs the path event: the inter-statement defect."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Path-conditioned law of S_n -> normalised psi_1; limit is mu_1.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C16",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.9,
+   "severity": "critical",
+   "category": "Counterexample",
+   "exact_quote": "\\alpha - \\varepsilon < \\mathbb{P}_x \\left( S_n \\in D \\mid \\bigcap_{k=1}^{n-1} \\{ S_k \\in D \\} \\right) < \\alpha + \\varepsilon \\tag{4.1}",
+   "evidence": "Since the conditional probability converges to $\\mu_1$ (C13), for any $\\varepsilon<\\mu_1-\\alpha$ the upper half of (4.1) fails for all large n. Gaussian j, D=(0,3): the conditional probability at x=1.5 equals 0.754040 for n>=20 while alpha+eps < 0.754 for eps < 0.0197 (e.g. eps=0.01: 0.7443). Also Lemma 4.5 asserts uniformity only on the undefined set E, whereas (4.1) is used uniformly in x in D (minor; fine if E=D).",
+   "reasoning": "(4.1)'s upper bracket alpha+eps fails for eps < mu_1 - alpha: with eps=0.01 the conditional probability tends to 0.75404 > alpha+eps=0.7443 (Python). Application of the false Lemma 4.5 (C13).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "python",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C01_eigenvalue_vs_alpha.py"
+   ],
+   "informal_review": {
+    "claim_id": "C16",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.92,
+    "severity": "critical",
+    "category": "Counterexample",
+    "defect_location": "proof of Theorem 2.1, (4.1) (l. 273-279)",
+    "exact_quote": "\\alpha - \\varepsilon < \\mathbb{P}_x \\left( S_n \\in D \\mid \\bigcap_{k=1}^{n-1} \\{ S_k \\in D \\} \\right) < \\alpha + \\varepsilon \\tag{4.1}",
+    "evidence": "Since the conditional probability converges to $\\mu_1$ (C13), for any $\\varepsilon<\\mu_1-\\alpha$ the upper half of (4.1) fails for all large n. Gaussian j, D=(0,3): the conditional probability at x=1.5 equals 0.754040 for n>=20 while alpha+eps < 0.754 for eps < 0.0197 (e.g. eps=0.01: 0.7443). Also Lemma 4.5 asserts uniformity only on the undefined set E, whereas (4.1) is used uniformly in x in D (minor; fine if E=D).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": {
+     "d": 1,
+     "D": "(0,3)",
+     "j": "standard normal density",
+     "r": 1,
+     "alpha": 0.734293,
+     "mu_1": 0.75404,
+     "paper_value_r(1-alpha)": 0.265707,
+     "true_value_r(1-mu_1)": 0.24596,
+     "eps": 0.01,
+     "x": 1.5
+    },
+    "checks": [
+     "checks/C01_eigenvalue_vs_alpha.py"
+    ],
+    "passes": {
+     "restate": "forall eps in (0,alpha) exists N, forall n>=N, x in D: alpha-eps < P_x(S_n in D | S_1..S_{n-1} in D) < alpha+eps.",
+     "attack": "Fails with eps=0.01 in the Gaussian example.",
+     "proof_steps": "inherits Lemma 4.5 (WRONG)",
+     "hypothesis_ledger": "uniformity on D vs E",
+     "cross_statement": "Relies on the false Lemma 4.5."
+    },
+    "alternate_readings": [
+     "With mu_1 in place of alpha the bracket is plausible (uniform convergence of K^{n+1}1/K^n1 on D needs a positivity argument near the boundary)"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness Gaussian j on (0,3), eps=0.01: conditional probability -> 0.75404 > alpha+eps=0.7443.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C17",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Chain rule: $A(x,n,D)=\\mathbb P_x(\\cap_{k<N})\\prod_{k=N}^n\\mathbb P_x(S_k\\in D\\mid\\cap_{j<k})$ is the telescoping identity (valid when the conditioning events have positive probability; if one has probability 0 then $A=0$ and the bound is trivial). Dropping the first factor ($\\le1$) and applying the upper half of (4.1) to the $n-N+1$ factors gives $(\\alpha+\\varepsilon)^{n-N+1}$. The inference is valid; its premise (4.1) is false (C16), so $A\\le(\\alpha+\\varepsilon)^{n-N+1}$ is false as an unconditional statement ($A$ behaves like $c\\,\\mu_1^n$).",
+   "reasoning": "Adversarial review completed its passes and found no defect. Valid chain-rule step given (4.1). Rests on C16/(4.1), which is refuted (Lemma 4.5's limit is false), so the step is valid only conditionally.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C17",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Chain rule: $A(x,n,D)=\\mathbb P_x(\\cap_{k<N})\\prod_{k=N}^n\\mathbb P_x(S_k\\in D\\mid\\cap_{j<k})$ is the telescoping identity (valid when the conditioning events have positive probability; if one has probability 0 then $A=0$ and the bound is trivial). Dropping the first factor ($\\le1$) and applying the upper half of (4.1) to the $n-N+1$ factors gives $(\\alpha+\\varepsilon)^{n-N+1}$. The inference is valid; its premise (4.1) is false (C16), so $A\\le(\\alpha+\\varepsilon)^{n-N+1}$ is false as an unconditional statement ($A$ behaves like $c\\,\\mu_1^n$).",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "Given (4.1) for k>=N, A(x,n,D) <= (alpha+eps)^{n-N+1}.",
+     "attack": "Exponent count n-N+1 correct; zero-probability conditioning harmless.",
+     "proof_steps": "chain rule OK | drop factor OK | bound OK",
+     "hypothesis_ledger": "uses only the upper half of (4.1)",
+     "cross_statement": "Premise C16 is false."
+    },
+    "alternate_readings": [
+     "Conditional on (4.1): true",
+     "Unconditional: false (inherits C16)"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "As an implication from (4.1): telescoping product of probabilities, each <=1 or <=alpha+eps.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C18",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$\\sum_{n\\ge N}e^{-rt}\\frac{(rt)^n}{n!}\\beta^{n-N+1}=e^{-rt}\\beta^{-N+1}\\sum_{n\\ge N}\\frac{(rt\\beta)^n}{n!}\\le\\beta^{-N+1}e^{rt(\\beta-1)}$ for $\\beta=\\alpha+\\varepsilon>0$. The first line uses $A\\le1$ for $n<N$ and C17's bound for $n\\ge N$, integrated over $D$ (factor $|D|$). mpmath (40 digits) on 4 parameter sets, including $\\beta>1$ and small $t$: the upper bound is always at least the tail (e.g. r=2,t=5,beta=0.7,N=4: tail 0.13328, bound 0.14515).",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Series tail upper bound. Rests on C16/(4.1), which is refuted (Lemma 4.5's limit is false), so the step is valid only conditionally.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C18_C20_series.py"
+   ],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C18_C20_series.py"
+    ],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C18",
+    "confidence": 0.92,
+    "evidence": "$\\sum_{n\\ge N}e^{-rt}\\frac{(rt)^n}{n!}\\beta^{n-N+1}=e^{-rt}\\beta^{-N+1}\\sum_{n\\ge N}\\frac{(rt\\beta)^n}{n!}\\le\\beta^{-N+1}e^{rt(\\beta-1)}$ for $\\beta=\\alpha+\\varepsilon>0$. The first line uses $A\\le1$ for $n<N$ and C17's bound for $n\\ge N$, integrated over $D$ (factor $|D|$). mpmath (40 digits) on 4 parameter sets, including $\\beta>1$ and small $t$: the upper bound is always at least the tail (e.g. r=2,t=5,beta=0.7,N=4: tail 0.13328, bound 0.14515).",
+    "passes": {
+     "restate": "Q <= |D|(sum_{n<N} e^{-rt}(rt)^n/n! + beta^{-N+1} e^{rt(beta-1)}), beta=alpha+eps.",
+     "attack": "beta>1, N=1, small t: holds.",
+     "proof_steps": "line 1 (A<=1, C17) OK; line 2 (extend the tail to the full exponential series) OK.",
+     "hypothesis_ledger": "beta>0 is needed for beta^{-N+1}; holds since eps>0 and alpha>0.",
+     "cross_statement": "Valid conditionally on (4.1)/C17, which rest on Lemma 4.5 (false in general, see C14). The defect is upstream, not in this step."
+    },
+    "prover_hint": "prove",
+    "prover_note": "Factor out beta^{-N+1}; bound the tail of the exponential series by the full series (nonnegative terms)."
+   }
+  },
+  {
+   "claim_id": "C19",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Since $\\beta-1>-1$, $e^{rt(\\beta-1)}$ dominates $\\mathrm{poly}(t)e^{-rt}$, so $\\frac1t\\log(\\text{bound})\\to r(\\beta-1)=-r(1-\\alpha)+r\\varepsilon$. Numerics (r=1, beta=0.3, N=5): t=10,100,1000 give -0.195, -0.652, -0.695, tending to -0.7. Letting eps tend to 0 within (0,alpha) gives limsup <= -r(1-alpha). Q>0 is needed for the log; it holds since $Q(t)\\ge|D|e^{-rt}>0$ (the n=0 term).",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. limsup step (rendered as eventually-bound for every delta>0). Rests on C16/(4.1), which is refuted (Lemma 4.5's limit is false), so the step is valid only conditionally.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "0 < Q t for t > 0 (declared; true for nonempty D because of the n = 0 term)",
+    "limsup <= L encoded as: for every delta > 0, eventually f <= L + delta. This is equivalent to the extended-real limsup bound and avoids Mathlib's junk real limsup."
+   ],
+   "checks": [
+    "checks/C18_C20_series.py"
+   ],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C18_C20_series.py"
+    ],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C19",
+    "confidence": 0.9,
+    "evidence": "Since $\\beta-1>-1$, $e^{rt(\\beta-1)}$ dominates $\\mathrm{poly}(t)e^{-rt}$, so $\\frac1t\\log(\\text{bound})\\to r(\\beta-1)=-r(1-\\alpha)+r\\varepsilon$. Numerics (r=1, beta=0.3, N=5): t=10,100,1000 give -0.195, -0.652, -0.695, tending to -0.7. Letting eps tend to 0 within (0,alpha) gives limsup <= -r(1-alpha). Q>0 is needed for the log; it holds since $Q(t)\\ge|D|e^{-rt}>0$ (the n=0 term).",
+    "passes": {
+     "restate": "limsup log Q/t <= -r(1-alpha)+r eps, hence <= -r(1-alpha).",
+     "attack": "beta>=1: the bound is >= |D| and log/t still tends to r(beta-1) >= 0. Correct.",
+     "proof_steps": "take log OK; asymptotic domination OK; eps arbitrary OK (restricted to (0,alpha), still tends to 0).",
+     "hypothesis_ledger": "alpha>0 is implicit (eps<alpha); this is a theorem-level assumption.",
+     "cross_statement": "Conditional on (4.1); upstream Lemma 4.5 is false in general."
+    },
+    "prover_hint": "prove",
+    "prover_note": "log(a+b) <= log 2 + max(log a, log b); poly(t) e^{-rt} <= e^{rt(beta-1)} eventually."
+   }
+  },
+  {
+   "claim_id": "C20",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "First line: drop the $n<N$ terms (nonnegative) and use $A(x,n,D)\\ge A(x,N-1,D)(\\alpha-\\varepsilon)^{n-N+1}$ (the product over $k=N..n$ has $n-N+1$ factors). The second line is in fact an equality: $\\sum_{n\\ge N}\\frac{(rt)^n}{n!}\\beta^{n-N+1}=\\beta^{-N+1}(e^{rt\\beta}-\\sum_{n<N}\\frac{(rt\\beta)^n}{n!})$. mpmath: lb - tail = 0 to 40 digits on all test sets.",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Series lower bound; in fact an equality. Rests on C16/(4.1), which is refuted (Lemma 4.5's limit is false), so the step is valid only conditionally.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C18_C20_series.py"
+   ],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C18_C20_series.py"
+    ],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C20",
+    "confidence": 0.9,
+    "evidence": "First line: drop the $n<N$ terms (nonnegative) and use $A(x,n,D)\\ge A(x,N-1,D)(\\alpha-\\varepsilon)^{n-N+1}$ (the product over $k=N..n$ has $n-N+1$ factors). The second line is in fact an equality: $\\sum_{n\\ge N}\\frac{(rt)^n}{n!}\\beta^{n-N+1}=\\beta^{-N+1}(e^{rt\\beta}-\\sum_{n<N}\\frac{(rt\\beta)^n}{n!})$. mpmath: lb - tail = 0 to 40 digits on all test sets.",
+    "passes": {
+     "restate": "sum_{n>=N} e^{-rt}(rt)^n/n! c0 beta^{n-N+1} >= (indeed =) e^{-rt} beta^{-N+1}(e^{rt beta} - sum_{n<N}(rt beta)^n/n!) c0.",
+     "attack": "Boundary N=1, small t, small beta: equality.",
+     "proof_steps": "drop terms OK; lower bound from (4.1) OK; series identity OK.",
+     "hypothesis_ledger": "beta=alpha-eps>0 is used for beta^{-N+1}; eps<alpha is stated.",
+     "cross_statement": "Conditional on (4.1) holding for all x in D and n>=N (C16); upstream Lemma 4.5 issue."
+    },
+    "prover_hint": "prove",
+    "prover_note": "Tail identity of the exponential series; nonnegativity of the omitted terms."
+   }
+  },
+  {
+   "claim_id": "C21",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.82,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "The text at l. 326-361 is scrambled (OCR order), but the logic reconstructs. From C20, for $0<c<\\beta^{-N+1}c_0$ ($c_0=\\int_D A(x,N-1,D)dx$) and large t, $e^{rt\\beta}-\\mathrm{poly}(t)\\ge (c/(\\beta^{-N+1}c_0))e^{rt\\beta}$, so $Q\\ge c e^{-rt(1-\\alpha+\\varepsilon)}$, hence liminf >= -r(1-alpha)-r eps; then let eps tend to 0. This requires c>0, i.e. c0>0. The conditional probabilities in (4.1) are defined only when A(x,N-1,D)>0, and (4.1) is asserted for every x in D, so c0>0 implicitly. This is a fillable GAP.",
+   "reasoning": "Adversarial review completed its passes and found no defect. Elementary given its premise. Rests on C16/(4.1), which is refuted (Lemma 4.5's limit is false), so the step is valid only conditionally.",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "alternate_readings": [],
+    "new_claim_suggested": null,
+    "claim_id": "C21",
+    "confidence": 0.82,
+    "evidence": "The text at l. 326-361 is scrambled (OCR order), but the logic reconstructs. From C20, for $0<c<\\beta^{-N+1}c_0$ ($c_0=\\int_D A(x,N-1,D)dx$) and large t, $e^{rt\\beta}-\\mathrm{poly}(t)\\ge (c/(\\beta^{-N+1}c_0))e^{rt\\beta}$, so $Q\\ge c e^{-rt(1-\\alpha+\\varepsilon)}$, hence liminf >= -r(1-alpha)-r eps; then let eps tend to 0. This requires c>0, i.e. c0>0. The conditional probabilities in (4.1) are defined only when A(x,N-1,D)>0, and (4.1) is asserted for every x in D, so c0>0 implicitly. This is a fillable GAP.",
+    "passes": {
+     "restate": "Q(t) >= c e^{-rt(1-alpha+eps)} eventually with c>0, so liminf log Q/t >= -r(1-alpha).",
+     "attack": "c0=0 would break it; it is excluded implicitly by the well-definedness of (4.1).",
+     "proof_steps": "choose c OK; eventual bound OK; log OK; eps->0 OK; c>0 GAP (implicit).",
+     "hypothesis_ledger": "alpha>eps, N fixed, c0>0 (implicit).",
+     "cross_statement": "Conditional on (4.1). Upstream Lemma 4.5 is false in general (see C14): the true limit is -r(1-rho) with rho>alpha."
+    },
+    "prover_hint": "prove",
+    "prover_note": "log Q/t >= log c / t - r(1-alpha+eps); assume c>0."
+   }
+  },
+  {
+   "claim_id": "C22",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$\\int_D A(x,n,D)dx=\\int\\prod_{l=0}^n1_D(x+\\sum_{k\\le l}x_k)\\prod_i j(x_i)$ over $(\\mathbb R^d)^{n+1}$ is correct ($P_x$ starts at $x$, $S_l=x+\\sum_{k\\le l}J_k$). This is (3.4) with $k=n+1$ variables and $m=2n+1$ nonnegative functions ($n+1$ copies of $1_D$, $n$ of $j$), so $k\\le m$, and all level sets have finite measure. Rearranging gives $1_{D^*}$ and $j^*$, and the result equals $\\int_{D^*}A^*(x,n,D^*)dx$ by the same unfolding with $J^*_i\\sim j^*$. '$\\mathbb R$', '$(\\mathbb R)^n$', '$\\mathbb R^{n+1}$' should be $\\mathbb R^d$, $(\\mathbb R^d)^n$, $(\\mathbb R^d)^{n+1}$: typo only.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C22",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.88,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$\\int_D A(x,n,D)dx=\\int\\prod_{l=0}^n1_D(x+\\sum_{k\\le l}x_k)\\prod_i j(x_i)$ over $(\\mathbb R^d)^{n+1}$ is correct ($P_x$ starts at $x$, $S_l=x+\\sum_{k\\le l}J_k$). This is (3.4) with $k=n+1$ variables and $m=2n+1$ nonnegative functions ($n+1$ copies of $1_D$, $n$ of $j$), so $k\\le m$, and all level sets have finite measure. Rearranging gives $1_{D^*}$ and $j^*$, and the result equals $\\int_{D^*}A^*(x,n,D^*)dx$ by the same unfolding with $J^*_i\\sim j^*$. '$\\mathbb R$', '$(\\mathbb R)^n$', '$\\mathbb R^{n+1}$' should be $\\mathbb R^d$, $(\\mathbb R^d)^n$, $(\\mathbb R^d)^{n+1}$: typo only.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "int_D A(x,n,D) <= int_{D*} A*(x,n,D*).",
+     "attack": "n=1: reduces to the Riesz form of C03; n=0: |D|=|D*|.",
+     "proof_steps": "unfold: OK; BLL: OK; refold: OK.",
+     "hypothesis_ledger": "j>=0 integrable; D of finite measure.",
+     "cross_statement": "Consistent with [1, Cor 5.5] as used in Prop 4.6."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Direct BLL application; the n=1 case is Riesz.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C23",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Under the intended reading $\\tilde J_i = TJ_i$ (density $\\tilde j=j\\circ T^{-1}$ since $|\\det T|=1$), $\\tilde S_k=TS_k$, so $x+S_k\\in D \\iff Tx+\\tilde S_k\\in T(D)$; hence $A(x,n,D)=\\tilde A(Tx,n,T(D))$ and $\\int_D A\\,dx=\\int_{T(D)}\\tilde A\\,dy$ by $y=Tx$ with Jacobian 1. Summing with the Poisson weights gives the claim. The printed `\\tilde{j} = T \\circ j` is ill-typed ($j$ is real-valued); this is notation only. Monte Carlo, 2D shear $T$, non-symmetric box $A$, 20M samples: n=1 orig 1.026 vs T-reading 1.027; n=2 0.519 vs 0.520. The reading $\\tilde J=T^{-1}J$ gives 0.83 / 0.352, so it fails, but that reading is uncharitable.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C23_linear.py"
+   ],
+   "informal_review": {
+    "claim_id": "C23",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Under the intended reading $\\tilde J_i = TJ_i$ (density $\\tilde j=j\\circ T^{-1}$ since $|\\det T|=1$), $\\tilde S_k=TS_k$, so $x+S_k\\in D \\iff Tx+\\tilde S_k\\in T(D)$; hence $A(x,n,D)=\\tilde A(Tx,n,T(D))$ and $\\int_D A\\,dx=\\int_{T(D)}\\tilde A\\,dy$ by $y=Tx$ with Jacobian 1. Summing with the Poisson weights gives the claim. The printed `\\tilde{j} = T \\circ j` is ill-typed ($j$ is real-valued); this is notation only. Monte Carlo, 2D shear $T$, non-symmetric box $A$, 20M samples: n=1 orig 1.026 vs T-reading 1.027; n=2 0.519 vs 0.520. The reading $\\tilde J=T^{-1}J$ gives 0.83 / 0.352, so it fails, but that reading is uncharitable.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C23_linear.py"
+    ],
+    "passes": {
+     "restate": "T linear, |det T|=1; J~j, tilde J = T J. Then Q_D^X(t)=Q_{T(D)}^{tilde X}(t) for all t>0.",
+     "attack": "MC with a shear and an asymmetric jump law agrees within noise; the T^{-1} reading fails.",
+     "proof_steps": "jump decomposition (C08) OK; change of variables y=Tx with Jacobian 1 OK (standard, not written out)",
+     "hypothesis_ledger": "|det T|=1 used for the Jacobian; openness of D and A not needed.",
+     "cross_statement": "Consistent with its use in C25 (T(D)=D*, T(A)=A*)."
+    },
+    "alternate_readings": [
+     "tilde j = T∘j read as the law of T J_1 (density j∘T^{-1}): true",
+     "read as j∘T (law of T^{-1}J_1): false, but this is uncharitable"
+    ],
+    "prover_hint": "prove",
+    "prover_note": "Couple tilde S_k = T S_k pathwise; then change variables x↦Tx with Jacobian 1 in each term of (3.3).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C24",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Restated with the hypothesis read as $|A|<2^d|D|$, as in Thm 2.3 (l. 54). The statement prints `|A| < 2^d |E|` with $E$ undefined there (and $E$ is also the ellipsoid in item 3), and proof l. 419 writes $Q_E$ for $Q_D$; both are typos. Chain: (i) [1, Cor 5.5] / C22 BLL gives each term $\\int_D A(x,n,D)\\le\\int_{D^*}A^*(x,n,D^*)$, with $j^*=1_{A^*}/|A|$. All terms are finite and the Poisson weights are positive, so equality of the sums at one $t$ forces equality for every $n$, in particular $n=1$. (ii) C26: the $n=1$ term is $\\mathcal J(-D,D,A)/|A|$, and the $D^*$ side is $\\mathcal J(D^*,D^*,A^*)/|A|$, using $(-D)^*=D^*$. (iii) C27: with $\\alpha=\\beta=\\rho_D$ the triangle condition holds exactly when $|A|<2^d|D|$. (iv) Burchard (Thm 3.1) with $(A,B,C)=(-D,D,A)$ gives $-D=a'+\\rho_D\\mathcal E$, $D=b'+\\rho_D\\mathcal E$, $A=(a'+b')+\\gamma\\mathcal E$. Because $\\mathcal E$ is centred, $-D=-b'+\\rho_D\\mathcal E$, so $a'=-b'$ and $A=\\gamma\\mathcal E$ is centred, as item 3 requires. The proof skips this centring step, but it is a fillable gap. Every set identity holds only up to null sets; the statement of (3) omits that qualifier, which Thm 2.3 and Thm 3.1 carry.",
+   "reasoning": "Adversarial review completed its passes and found no defect. Hypothesis |E| read as |D| (typo).",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C24",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Restated with the hypothesis read as $|A|<2^d|D|$, as in Thm 2.3 (l. 54). The statement prints `|A| < 2^d |E|` with $E$ undefined there (and $E$ is also the ellipsoid in item 3), and proof l. 419 writes $Q_E$ for $Q_D$; both are typos. Chain: (i) [1, Cor 5.5] / C22 BLL gives each term $\\int_D A(x,n,D)\\le\\int_{D^*}A^*(x,n,D^*)$, with $j^*=1_{A^*}/|A|$. All terms are finite and the Poisson weights are positive, so equality of the sums at one $t$ forces equality for every $n$, in particular $n=1$. (ii) C26: the $n=1$ term is $\\mathcal J(-D,D,A)/|A|$, and the $D^*$ side is $\\mathcal J(D^*,D^*,A^*)/|A|$, using $(-D)^*=D^*$. (iii) C27: with $\\alpha=\\beta=\\rho_D$ the triangle condition holds exactly when $|A|<2^d|D|$. (iv) Burchard (Thm 3.1) with $(A,B,C)=(-D,D,A)$ gives $-D=a'+\\rho_D\\mathcal E$, $D=b'+\\rho_D\\mathcal E$, $A=(a'+b')+\\gamma\\mathcal E$. Because $\\mathcal E$ is centred, $-D=-b'+\\rho_D\\mathcal E$, so $a'=-b'$ and $A=\\gamma\\mathcal E$ is centred, as item 3 requires. The proof skips this centring step, but it is a fillable gap. Every set identity holds only up to null sets; the statement of (3) omits that qualifier, which Thm 2.3 and Thm 3.1 carry.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "J uniform on bounded A, 0<|A|<2^d|D|; Q_D^X(t0)=Q_{D*}^{X*}(t0) for some t0>0 ⇒ D=a+bE, A=cE (a.e.), E a centred ellipsoid.",
+     "attack": "Boundary |A|=2^d|D| is excluded by the strict inequality. Non-centred A is excluded by the centring argument.",
+     "proof_steps": "termwise inequality + equality ⇒ n=1 equality OK; n=1 term = J/|A| OK (C26 drops the factor, harmless); radius equivalence OK; Burchard application OK; centring of A GAP (fillable)",
+     "hypothesis_ledger": "|A|<2^d|D| used only for the Burchard case split; |A|>0 and |D|>0 are implicit; bounded A gives finite measure.",
+     "cross_statement": "Hypothesis typo |E| vs |D| (Thm 2.3 l.54 uses |D|). The (-D)^* of l.447 equals D^* as used in l.476."
+    },
+    "alternate_readings": [
+     "|A|<2^d|E| with E the ellipsoid of item 3: circular, rejected",
+     "|A|<2^d|D|: the claim holds"
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Rests on Burchard's equality theorem (not in Mathlib); informally sound once -D=-b'+ρE forces c=a'+b'=0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C25",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Translate $a$ away; Q is translation invariant. Write $\\mathcal E=MB$ and set $T=|\\det M|^{1/d}M^{-1}$. Then $\\det T=1$ and $T\\mathcal E$ is a ball $B'$ with $|B'|=|\\mathcal E|$, so $T(b\\mathcal E)=|b|B'$, the centred ball of volume $|D|$, which is $D^*$; likewise $T(c\\mathcal E)=A^*$. The jumps $TJ$ are uniform on $A^*$, i.e. they have density $j^*=1_{A^*}/|A|$, so $\\tilde X\\overset{d}{=}X^*$ and C23 gives $Q_D^X=Q_{D^*}^{X^*}$ for all $t$. The proof does not say that $T$ can be taken with $|\\det T|=1$, which C23 requires; such a $T$ exists, so this is a fillable gap. Null-set differences between $D$ and $a+b\\mathcal E$ do not change $Q$, because $S_k$ has a density for $k\\ge1$. Degenerate $b=0$ or $c=0$ is excluded by $|D|,|A|>0$.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C25",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Translate $a$ away; Q is translation invariant. Write $\\mathcal E=MB$ and set $T=|\\det M|^{1/d}M^{-1}$. Then $\\det T=1$ and $T\\mathcal E$ is a ball $B'$ with $|B'|=|\\mathcal E|$, so $T(b\\mathcal E)=|b|B'$, the centred ball of volume $|D|$, which is $D^*$; likewise $T(c\\mathcal E)=A^*$. The jumps $TJ$ are uniform on $A^*$, i.e. they have density $j^*=1_{A^*}/|A|$, so $\\tilde X\\overset{d}{=}X^*$ and C23 gives $Q_D^X=Q_{D^*}^{X^*}$ for all $t$. The proof does not say that $T$ can be taken with $|\\det T|=1$, which C23 requires; such a $T$ exists, so this is a fillable gap. Null-set differences between $D$ and $a+b\\mathcal E$ do not change $Q$, because $S_k$ has a density for $k\\ge1$. Degenerate $b=0$ or $c=0$ is excluded by $|D|,|A|>0$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "D=a+bE, A=cE (E centred ellipsoid) ⇒ Q_D^X(t)=Q_{D*}^{X*}(t) for all t>0.",
+     "attack": "A non-centred A would break T(A)=A*, but (3) forces A to be centred. Negative b: bE=|b|E.",
+     "proof_steps": "translation reduction OK; existence of T with T(D)=D*, T(A)=A* OK (det-1 choice implicit, GAP); C23 application OK",
+     "hypothesis_ledger": "Does not use |A|<2^d|D|; this direction holds unconditionally.",
+     "cross_statement": "C23 needs |det T|=1; satisfied by the explicit choice above."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Pick T=|det M|^{1/d}M^{-1} for E=MB; then TJ has law j*, and apply C23 termwise.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C26",
+   "audit_status": "REVIEWED_ERROR",
+   "error_detected": true,
+   "confidence": 0.75,
+   "severity": "minor",
+   "category": "Algebraic manipulation",
+   "exact_quote": "= \\mathcal{J}(1_{-D}, 1_D, 1_A).",
+   "evidence": "The preceding line is $\\int \\frac{1_A(z)}{|A|}(1_{-D}*1_D)(z)\\,dz=\\frac1{|A|}\\mathcal J(1_{-D},1_D,1_A)$ by the definition at l. 139. The last line drops the factor $1/|A|$, so the displayed equality is false whenever $|A|\\neq1$. Check, d=1, $D=(0,1)\\cup(2,3.5)$, $A=(-0.5,2.5)$, $|A|=3$:\n```\nLHS int_D A(x,1,D)dx = 1.2082\nJ(1_-D,1_D,1_A)      = 3.6257\nJ/|A|                = 1.2086\n```\nThe same slip appears on the $D^*$ side (l. 447). Since $|A^*|=|A|$ the factor cancels, so the deduced equality $\\mathcal J(1_{-D},1_D,1_A)=\\mathcal J(1_{(-D)^*},1_{D^*},1_{A^*})$ and Props 4.6 and 4.7 are unaffected. All earlier steps (Fubini, $y=-x$) are correct.",
+   "reasoning": "The last display drops the factor 1/|A| (J/|A|, not J). The same factor is dropped on the D* side, so the equality comparison in Props 4.6/4.7 is unaffected (adversary, Python witness).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C26_n1_term.py"
+   ],
+   "informal_review": {
+    "claim_id": "C26",
+    "outcome": "PROOF_DEFECT",
+    "error_detected": true,
+    "confidence": 0.75,
+    "severity": "minor",
+    "category": "Algebraic manipulation",
+    "defect_location": "proof of Proposition 4.6, last display of the n=1 computation (l. 443-445)",
+    "exact_quote": "= \\mathcal{J}(1_{-D}, 1_D, 1_A).",
+    "evidence": "The preceding line is $\\int \\frac{1_A(z)}{|A|}(1_{-D}*1_D)(z)\\,dz=\\frac1{|A|}\\mathcal J(1_{-D},1_D,1_A)$ by the definition at l. 139. The last line drops the factor $1/|A|$, so the displayed equality is false whenever $|A|\\neq1$. Check, d=1, $D=(0,1)\\cup(2,3.5)$, $A=(-0.5,2.5)$, $|A|=3$:\n```\nLHS int_D A(x,1,D)dx = 1.2082\nJ(1_-D,1_D,1_A)      = 3.6257\nJ/|A|                = 1.2086\n```\nThe same slip appears on the $D^*$ side (l. 447). Since $|A^*|=|A|$ the factor cancels, so the deduced equality $\\mathcal J(1_{-D},1_D,1_A)=\\mathcal J(1_{(-D)^*},1_{D^*},1_{A^*})$ and Props 4.6 and 4.7 are unaffected. All earlier steps (Fubini, $y=-x$) are correct.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C26_n1_term.py"
+    ],
+    "passes": {
+     "restate": "int_D P_x(J_1∈D)dx = J(1_{-D},1_D,1_A) for J_1 ~ Unif(A).",
+     "attack": "Numeric check: holds only with the 1/|A| factor.",
+     "proof_steps": "y=-x OK; Fubini OK; convolution identification OK; final '= J(...)' WRONG by a factor 1/|A|",
+     "hypothesis_ledger": "nothing needed beyond finite measures",
+     "cross_statement": "The factor cancels against the identical D* computation (|A*|=|A|), so the downstream results survive."
+    },
+    "alternate_readings": [],
+    "prover_hint": "refute",
+    "prover_note": "Witness: d=1, D=(0,1)∪(2,3.5), A=(-0.5,2.5): LHS≈1.208, J≈3.626; the correct identity is LHS = J/|A|.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C27",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "With $\\alpha=\\beta=\\rho_D$ the condition is $0<\\gamma<2\\rho_D$, and $\\gamma>0$ holds because $|A|>0$. Since $\\rho\\mapsto\\omega_d\\rho^d$ is strictly increasing, this is $|A|<2^d|D|$. Exact sympy check on 3000 random cases (d=1..6, including the boundary $|A|=2^d|D|$): `cases 3000 mismatches: 0`. The remark that the radii are 'arranged in an increasing order' is harmless, because the triangle condition is symmetric in the three radii.",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Radius condition of Prop 4.6.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "1 ≤ d (implicit dimension convention).",
+    "ω_d abstracted as an arbitrary ω > 0.",
+    "Radii positive (sets of positive measure)."
+   ],
+   "checks": [
+    "checks/C27_C29_radius.py"
+   ],
+   "informal_review": {
+    "claim_id": "C27",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "With $\\alpha=\\beta=\\rho_D$ the condition is $0<\\gamma<2\\rho_D$, and $\\gamma>0$ holds because $|A|>0$. Since $\\rho\\mapsto\\omega_d\\rho^d$ is strictly increasing, this is $|A|<2^d|D|$. Exact sympy check on 3000 random cases (d=1..6, including the boundary $|A|=2^d|D|$): `cases 3000 mismatches: 0`. The remark that the radii are 'arranged in an increasing order' is harmless, because the triangle condition is symmetric in the three radii.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C27_C29_radius.py"
+    ],
+    "passes": {
+     "restate": "α=β=ρ_D, γ=ρ_A, |X|=ω_dρ^d: (|α-β|<γ<α+β) ⇔ |A|<2^d|D|.",
+     "attack": "boundary case and d=1..6, exact arithmetic",
+     "proof_steps": "monotonicity of ρ^d OK",
+     "hypothesis_ledger": "|A|>0 is needed for γ>|α-β|=0 (standing assumption).",
+     "cross_statement": "consistent with C29"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "0<γ<2ρ_D ⇔ ω_dγ^d<2^dω_dρ_D^d by strict monotonicity of x↦x^d on [0,∞); needs |A|>0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C28",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Equality at one $t$ forces equality of the $n=1$ terms (same argument as C24, which does not depend on $|A|$). $|A|\\ge2^d|D|$ means $\\gamma\\ge2\\rho_D=\\alpha+\\beta$ (C29), so the triangle condition fails and $A$ is the largest set. Burchard's 'otherwise' clause, applied to $(-D,D,A)$, gives $-D+D\\subset A$ a.e., i.e. $D-D\\subset A$ up to measure zero. Sanity check: Brunn–Minkowski gives $|D-D|\\ge2^d|D|$, which is compatible with the hypothesis. The proof text drops 'up to measure zero' in its last sentence, but the statement keeps it.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C28",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.85,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Equality at one $t$ forces equality of the $n=1$ terms (same argument as C24, which does not depend on $|A|$). $|A|\\ge2^d|D|$ means $\\gamma\\ge2\\rho_D=\\alpha+\\beta$ (C29), so the triangle condition fails and $A$ is the largest set. Burchard's 'otherwise' clause, applied to $(-D,D,A)$, gives $-D+D\\subset A$ a.e., i.e. $D-D\\subset A$ up to measure zero. Sanity check: Brunn–Minkowski gives $|D-D|\\ge2^d|D|$, which is compatible with the hypothesis. The proof text drops 'up to measure zero' in its last sentence, but the statement keeps it.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "J~Unif(A), |A|≥2^d|D|, Q_D^X(t0)=Q_{D*}^{X*}(t0) for some t0 ⇒ D-D⊂A a.e.",
+     "attack": "Boundary |A|=2^d|D| falls in Burchard's second case; consistent (D-D=A a.e. for a ball D).",
+     "proof_steps": "n=1 equality OK; radius condition OK; Burchard case 2 OK",
+     "hypothesis_ledger": "|A|≥2^d|D| used for the case selection",
+     "cross_statement": "Consistent with C24, C26, C29 and C36."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Burchard's case γ≥α+β applied to (-D,D,A); not formalisable without the equality theorem.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C29",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "$\\gamma\\ge2\\rho_D\\iff\\omega_d\\gamma^d\\ge2^d\\omega_d\\rho_D^d\\iff|A|\\ge2^d|D|$. Exact check including the boundary: `cases 3000 mismatches: 0`.",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Radius condition of Prop 4.7.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [
+    "1 <= d (implicit dimension convention)",
+    "radii positive (|D| > 0, |A| > 0 standing)"
+   ],
+   "checks": [
+    "checks/C27_C29_radius.py"
+   ],
+   "informal_review": {
+    "claim_id": "C29",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.95,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "$\\gamma\\ge2\\rho_D\\iff\\omega_d\\gamma^d\\ge2^d\\omega_d\\rho_D^d\\iff|A|\\ge2^d|D|$. Exact check including the boundary: `cases 3000 mismatches: 0`.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C27_C29_radius.py"
+    ],
+    "passes": {
+     "restate": "γ≥α+β (α=β=ρ_D, γ=ρ_A) ⇔ |A|≥2^d|D|",
+     "attack": "boundary equality included",
+     "proof_steps": "monotonicity OK",
+     "hypothesis_ledger": "nothing beyond d≥1",
+     "cross_statement": "complement of C27, given |A|>0"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "Monotonicity of x↦ω_d x^d on [0,∞).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C30",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Sound. For any start $x\\in D$ and any current position $y\\in D$, $|(D-y)\\cap A| \\ge |D-y|-|(D-D)\\setminus A| = |D|$, so each one-step survival probability is exactly $|D|/|A|$. The 'up to measure zero' form of (3) is enough. WLOG $x=0$ is legitimate because translating $D$ by $-x$ leaves $D-D$ unchanged. Each conditioning event has probability $(|D|/|A|)^{k-1}>0$. $(S_1,\\dots,S_{k-1})$ has a joint density because it is an invertible linear image of $(J_1,\\dots,J_{k-1})$. Monte Carlo with d=1, D=(0,1) and a non-symmetric A=(-1.5,1.2) (D-D=(-1,1) is contained in A): at x=0.99, n=4, MC=0.01886 vs q^n=0.01882; at x=0.01, n=2, MC=0.13716 vs 0.13717. Control: A=(-0.8,1.9), with D-D not contained in A, gives 0.13486 vs 0.13717. Brunn-Minkowski ($|D-D|\\ge 2^d|D|$) shows that (3) already forces $|A|\\ge 2^d|D|$, which is consistent with the proposition's hypothesis. The only blemish is a typo, $A(x,n,E)$ for $A(x,n,D)$, in the last display.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_montecarlo.py",
+    "checks/C32_series.py"
+   ],
+   "informal_review": {
+    "claim_id": "C30",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.9,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Sound. For any start $x\\in D$ and any current position $y\\in D$, $|(D-y)\\cap A| \\ge |D-y|-|(D-D)\\setminus A| = |D|$, so each one-step survival probability is exactly $|D|/|A|$. The 'up to measure zero' form of (3) is enough. WLOG $x=0$ is legitimate because translating $D$ by $-x$ leaves $D-D$ unchanged. Each conditioning event has probability $(|D|/|A|)^{k-1}>0$. $(S_1,\\dots,S_{k-1})$ has a joint density because it is an invertible linear image of $(J_1,\\dots,J_{k-1})$. Monte Carlo with d=1, D=(0,1) and a non-symmetric A=(-1.5,1.2) (D-D=(-1,1) is contained in A): at x=0.99, n=4, MC=0.01886 vs q^n=0.01882; at x=0.01, n=2, MC=0.13716 vs 0.13717. Control: A=(-0.8,1.9), with D-D not contained in A, gives 0.13486 vs 0.13717. Brunn-Minkowski ($|D-D|\\ge 2^d|D|$) shows that (3) already forces $|A|\\ge 2^d|D|$, which is consistent with the proposition's hypothesis. The only blemish is a typo, $A(x,n,E)$ for $A(x,n,D)$, in the last display.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C30_montecarlo.py",
+     "checks/C32_series.py"
+    ],
+    "passes": {
+     "restate": "Jumps uniform on A, D bounded open, |(D-D)\\A|=0 => A(x,n,D)=(|D|/|A|)^n for all x in D and n>=0, and Q_D^X(t)=|D|exp(-rt(1-|D|/|A|)).",
+     "attack": "Tested start points near the edge of D, a non-symmetric A, and n=1,2,4 by Monte Carlo: all match. The a.e. version of the inclusion is handled.",
+     "proof_steps": "WLOG x=0 OK; A(0,1,D) OK; chain rule OK; conditional-probability display OK (uses D-y_{k-1} in D-D in A); exponential sum OK (C32).",
+     "hypothesis_ledger": "(3) is used in each conditional step. |A|>=2^d|D| is not used here (it is implied by (3)). The uniform density is used.",
+     "cross_statement": "Consistent with (3.3) and with the Theorem 2.1 formula r/|D| int_D int_{D^c} j = r(1-|D|/|A|)."
+    },
+    "alternate_readings": [
+     "'D-D subset A up to measure zero' read as |(D-D)\\A|=0: the claim holds. The pointwise reading holds a fortiori."
+    ],
+    "prover_hint": "prove",
+    "prover_note": "For x in D, D - x - S_{k-1} lies in D-D, which lies in A a.e., so each conditional step has probability |D|/|A|; then sum the exponential series.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C31",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "For $y\\in D$: $D-y\\subset D-D\\subset A$ (a.e.), so $|(D-y)\\cap A|=|D-y|=|D|$ by translation invariance. If the inclusion holds only a.e., then $|(D-y)\\setminus A|\\le|(D-D)\\setminus A|=0$, so the conclusion still holds. In the chain, $y_{k-1}\\in D$ is guaranteed by $1_{D^{k-1}}$, and the remaining integral is $\\mathbb P(\\cap_{j<k}\\{S_j\\in D\\})$, which cancels. $(S_1,\\dots,S_{k-1})$ has a joint density, being a unimodular linear image of $(J_1,\\dots,J_{k-1})$. Check, d=1, $D=(0,1)\\cup(1.5,2)$, $A=(-2.2,2.5)\\supset D-D$: $|(D-y)\\cap A|=1.5=|D|$ for every tested $y$; MC $A(x,n,D)$ for x=0.3, n=1..4: 0.3192/0.1018/0.0325/0.0104 vs $(|D|/|A|)^n$ = 0.3191/0.1019/0.0325/0.0104.",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. |(D-y) cap A| = |D| when D-D subset A, y in D.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C31_inclusion.py"
+   ],
+   "informal_review": {
+    "claim_id": "C31",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.92,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "For $y\\in D$: $D-y\\subset D-D\\subset A$ (a.e.), so $|(D-y)\\cap A|=|D-y|=|D|$ by translation invariance. If the inclusion holds only a.e., then $|(D-y)\\setminus A|\\le|(D-D)\\setminus A|=0$, so the conclusion still holds. In the chain, $y_{k-1}\\in D$ is guaranteed by $1_{D^{k-1}}$, and the remaining integral is $\\mathbb P(\\cap_{j<k}\\{S_j\\in D\\})$, which cancels. $(S_1,\\dots,S_{k-1})$ has a joint density, being a unimodular linear image of $(J_1,\\dots,J_{k-1})$. Check, d=1, $D=(0,1)\\cup(1.5,2)$, $A=(-2.2,2.5)\\supset D-D$: $|(D-y)\\cap A|=1.5=|D|$ for every tested $y$; MC $A(x,n,D)$ for x=0.3, n=1..4: 0.3192/0.1018/0.0325/0.0104 vs $(|D|/|A|)^n$ = 0.3191/0.1019/0.0325/0.0104.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C31_inclusion.py"
+    ],
+    "passes": {
+     "restate": "D-D⊂A (a.e.), y∈D ⇒ |(D-y)∩A|=|D|.",
+     "attack": "non-convex, disconnected D; a.e. inclusion",
+     "proof_steps": "inclusion OK; translation invariance OK; cancellation in the chain OK",
+     "hypothesis_ledger": "y∈D used; D-D⊂A used",
+     "cross_statement": "feeds C30/C32; consistent"
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "measure_mono on (D-y)⊆A plus translation invariance of Lebesgue (Haar) measure.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C32",
+   "audit_status": "PROVED",
+   "error_detected": false,
+   "confidence": 0.95,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "sympy output: `sum = D*exp(r*t*(-A + D)/A)`, `diff = 0`. The n=0 term uses A(x,0,D)=1, which gives |D|. The written $A(x,n,E)$ is a typo for $A(x,n,D)$.",
+   "reasoning": "Lean PASSED (standard axioms only) on a statement the independent auditor found faithful; adversary found no defect. Exponential series of Prop 4.7.",
+   "channels": [
+    "lean",
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C32_series.py"
+   ],
+   "informal_review": {
+    "claim_id": "C32",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.97,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "sympy output: `sum = D*exp(r*t*(-A + D)/A)`, `diff = 0`. The n=0 term uses A(x,0,D)=1, which gives |D|. The written $A(x,n,E)$ is a typo for $A(x,n,D)$.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C32_series.py"
+    ],
+    "passes": {
+     "restate": "For |D|,|A|>0 and r,t>0: sum_{n>=0} |D|(|D|/|A|)^n e^{-rt}(rt)^n/n! = |D| exp(-rt(1-|D|/|A|)).",
+     "attack": "Exact symbolic summation. No boundary issue: the series is entire.",
+     "proof_steps": "Exponential series: OK.",
+     "hypothesis_ledger": "Needs nothing beyond |A|>0.",
+     "cross_statement": "Matches (3.3) with A(x,n,D)=q^n."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "sum_n |D| q^n e^{-rt}(rt)^n/n! = |D| e^{-rt} e^{rtq}, via the Real.exp series / tsum lemma.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C33",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.85,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Sound. $j^*=1_{A^*}/|A|$, so $X^*$ has jumps uniform on the ball $A^*$ of radius $R$ with $\\omega_d R^d=|A|\\ge 2^d|D|=\\omega_d(2\\rho)^d$. Hence $R\\ge 2\\rho$ and $D^*-D^*=B(0,2\\rho)\\subset A^*$. By the (3)=>(4) argument, $Q^{X^*}_{D^*}(t)=|D|\\exp(-rt(1-|D|/|A|))$, which equals $Q_D^X(t)$ by (4). Numerical check with d=1, D*=(-1/2,1/2), A*=(-1.35,1.35): n=3 gives MC 0.05069 vs 0.05081. In fact (4)=>(1) holds for any D once |A|>=2^d|D|. This is the only step where the hypothesis |A|>=2^d|D| is genuinely used.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C30_montecarlo.py"
+   ],
+   "informal_review": {
+    "claim_id": "C33",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.9,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Sound. $j^*=1_{A^*}/|A|$, so $X^*$ has jumps uniform on the ball $A^*$ of radius $R$ with $\\omega_d R^d=|A|\\ge 2^d|D|=\\omega_d(2\\rho)^d$. Hence $R\\ge 2\\rho$ and $D^*-D^*=B(0,2\\rho)\\subset A^*$. By the (3)=>(4) argument, $Q^{X^*}_{D^*}(t)=|D|\\exp(-rt(1-|D|/|A|))$, which equals $Q_D^X(t)$ by (4). Numerical check with d=1, D*=(-1/2,1/2), A*=(-1.35,1.35): n=3 gives MC 0.05069 vs 0.05081. In fact (4)=>(1) holds for any D once |A|>=2^d|D|. This is the only step where the hypothesis |A|>=2^d|D| is genuinely used.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C30_montecarlo.py"
+    ],
+    "passes": {
+     "restate": "Under |A|>=2^d|D|: if Q_D^X(t)=|D|exp(-rt(1-|D|/|A|)) for all t, then Q_D^X=Q_{D*}^{X*} for all t.",
+     "attack": "Boundary case |A|=2^d|D| (R=2rho): D*-D* is the open ball B(0,2rho), which is contained in A* whether A* is open or closed. OK.",
+     "proof_steps": "'repeating the same argument': OK. It needs D*-D* in A*, which follows from the radius comparison; the paper leaves this implicit but it is trivially filled.",
+     "hypothesis_ledger": "|A|>=2^d|D| is used to get D*-D* in A*.",
+     "cross_statement": "Consistent with C30 and with the definition of symmetrization (l. 318)."
+    },
+    "alternate_readings": [],
+    "prover_hint": "prove",
+    "prover_note": "If |A|>=2^d|D| then radius(A*)>=2 radius(D*), so D*-D* lies in A*; apply (3)=>(4) to (X*,D*) with |A*|=|A| and |D*|=|D|.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C34",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Sound under the stated assumption (3.1) and its standard consequence (3.2), which needs $\\int_D\\varphi_1\\neq0$. When $D-D\\subset A$ the killed jump operator is $Kf=\\frac{1}{|A|}\\int_D f$, which has rank one. So $\\lambda_1^X(D)=r(1-|D|/|A|)$, which agrees with (3.2) applied to C30 and with the formula of Theorem 2.1. 'Minimized' is read as $\\lambda_1^X(D)=\\lambda_1^{X^*}(D^*)$, the lower bound that follows from $Q_{D'}^X\\le Q_{D'^*}^{X^*}$ [1, Cor 5.5] and (3.2). Discretised killed generator (d=1, r=1, A=(-1.5,1.5), |D|=1): an interval gives 0.66667; two pieces with diameter 1.4 give 0.66667; theory gives 2/3. A set whose D-D is not contained in A gives 0.74085, which is larger. Non-uniqueness: when A is a large ball, both D* and any non-ball D with D-D in A are minimisers. Two gaps, both fillable and not findings: (i) (3.2) must also hold for the comparison pairs (X*,D'^*). It does, because X* is symmetric with a Hilbert-Schmidt killed operator and Perron-Frobenius gives a positive phi_1. (ii) Section 3 states (3.1) only for symmetric processes, while A may be non-symmetric here; but the theorem assumes (3.1) explicitly.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C34_C38_eigen.py"
+   ],
+   "informal_review": {
+    "claim_id": "C34",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Sound under the stated assumption (3.1) and its standard consequence (3.2), which needs $\\int_D\\varphi_1\\neq0$. When $D-D\\subset A$ the killed jump operator is $Kf=\\frac{1}{|A|}\\int_D f$, which has rank one. So $\\lambda_1^X(D)=r(1-|D|/|A|)$, which agrees with (3.2) applied to C30 and with the formula of Theorem 2.1. 'Minimized' is read as $\\lambda_1^X(D)=\\lambda_1^{X^*}(D^*)$, the lower bound that follows from $Q_{D'}^X\\le Q_{D'^*}^{X^*}$ [1, Cor 5.5] and (3.2). Discretised killed generator (d=1, r=1, A=(-1.5,1.5), |D|=1): an interval gives 0.66667; two pieces with diameter 1.4 give 0.66667; theory gives 2/3. A set whose D-D is not contained in A gives 0.74085, which is larger. Non-uniqueness: when A is a large ball, both D* and any non-ball D with D-D in A are minimisers. Two gaps, both fillable and not findings: (i) (3.2) must also hold for the comparison pairs (X*,D'^*). It does, because X* is symmetric with a Hilbert-Schmidt killed operator and Perron-Frobenius gives a positive phi_1. (ii) Section 3 states (3.1) only for symmetric processes, while A may be non-symmetric here; but the theorem assumes (3.1) explicitly.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C34_C38_eigen.py"
+    ],
+    "passes": {
+     "restate": "Assume (3.1),(3.2) for X on D. If |A|>=2^d|D| and D-D lies in A (a.e.), then lambda_1^X(D)=lambda_1^{X*}(D*)=r(1-|D|/|A|), the minimal value among sets of equal volume; hence balls are not the unique minimisers.",
+     "attack": "d=1 numerics confirm the same eigenvalue for an interval and for a disconnected D with D-D in A, and a larger eigenvalue when D-D is not in A.",
+     "proof_steps": "Equality of the SHCs from Prop 4.7: OK. (3.2) transfers this to the eigenvalue: OK. Lower bound via [1, Cor 5.5]: GAP (needs (3.2) for the comparison pairs; standard).",
+     "hypothesis_ledger": "(3.1) is used to invoke (3.2); |A|>=2^d|D| is used through Prop 4.7.",
+     "cross_statement": "Consistent with the Thm 2.1 formula and with Corollary 2.2 (a uniform density is not strictly decreasing)."
+    },
+    "alternate_readings": [
+     "'minimized' = attains lambda_1^{X*}(D*), the lower bound: holds.",
+     "'minimized' = minimum over D' with |D'|=|D| for fixed X: also holds, given (3.1)/(3.2) for those D'."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Not formalisable as stated. Informally: D-D in A => Q_D^X = Q_{D*}^{X*}; (3.2) then gives lambda_1^X(D)=r(1-|D|/|A|)=lambda_1^{X*}(D*), with the lower bound from [1, Cor 5.5] plus (3.2).",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C35",
+   "audit_status": "ASSUMPTION_GAP",
+   "error_detected": false,
+   "confidence": null,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "At l. 54-56 the manuscript says 'the followings are equivalent:' twice, with no list after either. The text is missing from the manuscript, most likely lost in conversion or typesetting. Under the only sensible reading, the lists of Propositions 4.6 and 4.7 (which is what the proof at l. 514 cites), the equivalences hold. Prop 4.7 is checked in C30 and C33: (1)=>(2) is trivial, and (2)=>(3) follows from the n=1 term and Theorem 3.1 with gamma>=alpha+beta. For Prop 4.6, (3)=>(1) holds via a linear isomorphism T with |det T|=1 that maps E to a ball. (2)=>(3) follows from the strict-triangle case of Theorem 3.1 applied to -D, D, A, which also forces A to be centred. Minor typos in Prop 4.6: '|A| < 2^d|E|' should be |D|, and 'Q_E^X' should be Q_D^X. This is a presentation defect, not a mathematical error.",
+   "reasoning": "Theorem 2.3's two lists of equivalent conditions (ll. 54-56) are absent from the manuscript, so the statement cannot be stated as written. Read as the lists of Props 4.6/4.7 (as its proof says), the adversary found the equivalences sound (C24, C25, C28, C30, C33).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C34_C38_eigen.py"
+   ],
+   "informal_review": {
+    "claim_id": "C35",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.6,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "At l. 54-56 the manuscript says 'the followings are equivalent:' twice, with no list after either. The text is missing from the manuscript, most likely lost in conversion or typesetting. Under the only sensible reading, the lists of Propositions 4.6 and 4.7 (which is what the proof at l. 514 cites), the equivalences hold. Prop 4.7 is checked in C30 and C33: (1)=>(2) is trivial, and (2)=>(3) follows from the n=1 term and Theorem 3.1 with gamma>=alpha+beta. For Prop 4.6, (3)=>(1) holds via a linear isomorphism T with |det T|=1 that maps E to a ball. (2)=>(3) follows from the strict-triangle case of Theorem 3.1 applied to -D, D, A, which also forces A to be centred. Minor typos in Prop 4.6: '|A| < 2^d|E|' should be |D|, and 'Q_E^X' should be Q_D^X. This is a presentation defect, not a mathematical error.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C34_C38_eigen.py"
+    ],
+    "passes": {
+     "restate": "Thm 2.3 (first part): for |A|<2^d|D| the conditions of Prop 4.6 are equivalent; for |A|>=2^d|D| those of Prop 4.7 are.",
+     "attack": "Prop 4.7 checked numerically (C30). Prop 4.6 in d=1: an interval D with a centred A attains the minimal eigenvalue 0.2846, while a shifted A gives 0.5999.",
+     "proof_steps": "'follows from Propositions 4.6 and 4.7': OK, given those propositions.",
+     "hypothesis_ledger": "The split on |A| vs 2^d|D| matches the two cases of Theorem 3.1.",
+     "cross_statement": "The statement is empty in the manuscript; the proof refers to the propositions."
+    },
+    "alternate_readings": [
+     "Literal reading: the lists are empty, so the statement is vacuous or ill-formed.",
+     "Charitable reading: the lists of Props 4.6/4.7: holds."
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "The statement body is missing; read it as the equivalence lists of Props 4.6 and 4.7 and prove those.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C36",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.75,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Matches Burchard (Ann. Math. 1996) Thm 1: for $|\\alpha-\\beta|<\\gamma<\\alpha+\\beta$, equality iff a.e. $A=a+\\alpha\\mathcal E$, $B=b+\\beta\\mathcal E$, $C=c+\\gamma\\mathcal E$ with $c=a+b$ (Burchard writes $a-\\alpha E$ etc., which is the same since $E$ is centered and symmetric). Degenerate case $\\gamma\\ge\\alpha+\\beta$: equality iff $A+B\\subset C$ a.e. (both sides equal $|A||B|$). One imprecision: 'permute the three sets'. $\\mathcal J$ is invariant only under permutations combined with reflections (e.g. $\\mathcal J(A,B,C)=\\mathcal J(C,-B,A)$), so when $A$ is the largest set the condition reads $C-B\\subset A$. This does not matter for its use in Props 4.6/4.7, where the third set is the largest. The normalisation of $\\mathcal E$ ($|\\mathcal E|=\\omega_d$) is implicit.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [],
+   "informal_review": {
+    "claim_id": "C36",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.75,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Matches Burchard (Ann. Math. 1996) Thm 1: for $|\\alpha-\\beta|<\\gamma<\\alpha+\\beta$, equality iff a.e. $A=a+\\alpha\\mathcal E$, $B=b+\\beta\\mathcal E$, $C=c+\\gamma\\mathcal E$ with $c=a+b$ (Burchard writes $a-\\alpha E$ etc., which is the same since $E$ is centered and symmetric). Degenerate case $\\gamma\\ge\\alpha+\\beta$: equality iff $A+B\\subset C$ a.e. (both sides equal $|A||B|$). One imprecision: 'permute the three sets'. $\\mathcal J$ is invariant only under permutations combined with reflections (e.g. $\\mathcal J(A,B,C)=\\mathcal J(C,-B,A)$), so when $A$ is the largest set the condition reads $C-B\\subset A$. This does not matter for its use in Props 4.6/4.7, where the third set is the largest. The normalisation of $\\mathcal E$ ($|\\mathcal E|=\\omega_d$) is implicit.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [],
+    "passes": {
+     "restate": "Burchard's equality characterisation for J(1_A,1_B,1_C).",
+     "attack": "balls themselves: equality; c=a+b consistent with J(a+A*,b+B*,a+b+C*)=J(A*,B*,C*).",
+     "proof_steps": "citation",
+     "hypothesis_ledger": "finite positive measure sets.",
+     "cross_statement": "Prop 4.6 says alpha,beta,gamma are 'in increasing order', which Thm 3.1 does not say; harmless."
+    },
+    "alternate_readings": [
+     "permutation without reflection: slightly wrong in the degenerate case when A or B is largest; with reflection: correct"
+    ],
+    "prover_hint": "unclear",
+    "prover_note": "Citation of Burchard; not formalisable in Mathlib.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C37",
+   "audit_status": "REFUTED",
+   "error_detected": true,
+   "confidence": 0.85,
+   "severity": "minor",
+   "category": "Counterexample",
+   "exact_quote": "is the probability density function for \\( X_t \\).",
+   "evidence": "$P(X_t=0)\\ge P(N_t=0)=e^{-rt}>0$, while $\\int_{\\{0\\}}p\\,dx=0$ for any function $p$, so $X_t$ has no Lebesgue density. The $n=0$ term $j^{\\otimes 0}$ only makes sense as $\\delta_0$. Monte Carlo ($r=t=1$, Gaussian jumps): empirical $P(X_t=0)=0.36727$ vs $e^{-1}=0.36788$. Correct statement: the law of $X_t$ is $e^{-rt}\\delta_0+\\sum_{n\\ge1}e^{-rt}(rt)^n/n!\\,j^{*n}(x)dx$. The display at l.166-167 with $n=0$ also gives $1_A(0)$, not $\\int_A j^{\\otimes0}$. Minor because the main proofs use $A(x,n,D)$, not $p(t,x)$; the assumption at l.87 that 'Y admits a transition density' fails for compound Poisson processes for the same reason.",
+   "reasoning": "X_t has an atom at 0: P(X_t = 0) >= P(N_t = 0) = e^{-rt} > 0 (Monte Carlo 0.36727 vs e^{-1}), so p(t,x) is not a probability density of X_t; the n=0 term is the Dirac mass. Same reason makes the l. 87 transition-density assumption fail for compound Poisson processes (the identity (3.1) survives via the spectral theorem, C06).",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": "python",
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C37_atom.py"
+   ],
+   "informal_review": {
+    "claim_id": "C37",
+    "outcome": "COUNTEREXAMPLE",
+    "error_detected": true,
+    "confidence": 0.88,
+    "severity": "minor",
+    "category": "Counterexample",
+    "defect_location": "Section 4.1, l. 163",
+    "exact_quote": "is the probability density function for \\( X_t \\).",
+    "evidence": "$P(X_t=0)\\ge P(N_t=0)=e^{-rt}>0$, while $\\int_{\\{0\\}}p\\,dx=0$ for any function $p$, so $X_t$ has no Lebesgue density. The $n=0$ term $j^{\\otimes 0}$ only makes sense as $\\delta_0$. Monte Carlo ($r=t=1$, Gaussian jumps): empirical $P(X_t=0)=0.36727$ vs $e^{-1}=0.36788$. Correct statement: the law of $X_t$ is $e^{-rt}\\delta_0+\\sum_{n\\ge1}e^{-rt}(rt)^n/n!\\,j^{*n}(x)dx$. The display at l.166-167 with $n=0$ also gives $1_A(0)$, not $\\int_A j^{\\otimes0}$. Minor because the main proofs use $A(x,n,D)$, not $p(t,x)$; the assumption at l.87 that 'Y admits a transition density' fails for compound Poisson processes for the same reason.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": "Any r,t>0: P(X_t = 0) >= e^{-rt} > 0 = Lebesgue measure of {0}",
+    "checks": [
+     "checks/C37_atom.py"
+    ],
+    "passes": {
+     "restate": "p(t,.) = sum_{n>=0} e^{-rt}(rt)^n/n! j^{*n} is a Lebesgue density of X_t.",
+     "attack": "atom at 0 from N_t=0.",
+     "proof_steps": "Conditioning on N_t: OK for n>=1; n=0 term: WRONG (Dirac mass).",
+     "hypothesis_ledger": "Condition 4.1 gives a density of J_1 only.",
+     "cross_statement": "Conflicts with the l.87 assumption of a transition density; Remark 4.2 has the same issue."
+    },
+    "alternate_readings": [
+     "j^{otimes 0} := delta_0 and 'density' w.r.t. Lebesgue+delta_0: then true, but not a pdf as stated"
+    ],
+    "prover_hint": "refute",
+    "prover_note": "Witness: the event {X_t=0} has probability >= e^{-rt} but Lebesgue measure 0.",
+    "new_claim_suggested": null
+   }
+  },
+  {
+   "claim_id": "C38",
+   "audit_status": "REVIEWED_OK",
+   "error_detected": false,
+   "confidence": 0.8,
+   "severity": null,
+   "category": null,
+   "exact_quote": null,
+   "evidence": "Sound under (3.1). Suppose $D=a+\\alpha\\mathcal E$ and $A=\\gamma\\mathcal E$ with $\\mathcal E$ centred. A linear $T$ with $|\\det T|=1$ maps $\\mathcal E$ to a ball, so it sends $D-a$ to $D^*$ and $A$ to $A^*$. The SHC is invariant under such maps, so $Q_D^X\\equiv Q_{D^*}^{X^*}$. By (3.2) the eigenvalues then coincide and attain the lower bound from [1, Cor 5.5]. Discretised check (d=1, A=(-0.6,0.6), |D|=1): an interval gives 0.28464 and two pieces give 0.42730. A non-centred A=(-0.2,1.0) on the interval gives 0.59993, so centring A matters, and the hypothesis requires it. The regime hypothesis |A|<2^d|D| is not needed for this sufficiency direction. The same fillable gap as in C34 applies: (3.2) for (X*,D*), which holds because X* is symmetric.",
+   "reasoning": "Adversarial review completed its passes and found no defect. ",
+   "channels": [
+    "adversary",
+    "python"
+   ],
+   "refutation_basis": null,
+   "missing_hypothesis": null,
+   "deviations": [],
+   "checks": [
+    "checks/C34_C38_eigen.py"
+   ],
+   "informal_review": {
+    "claim_id": "C38",
+    "outcome": "NO_DEFECT_FOUND",
+    "error_detected": false,
+    "confidence": 0.8,
+    "severity": null,
+    "category": null,
+    "defect_location": null,
+    "exact_quote": null,
+    "evidence": "Sound under (3.1). Suppose $D=a+\\alpha\\mathcal E$ and $A=\\gamma\\mathcal E$ with $\\mathcal E$ centred. A linear $T$ with $|\\det T|=1$ maps $\\mathcal E$ to a ball, so it sends $D-a$ to $D^*$ and $A$ to $A^*$. The SHC is invariant under such maps, so $Q_D^X\\equiv Q_{D^*}^{X^*}$. By (3.2) the eigenvalues then coincide and attain the lower bound from [1, Cor 5.5]. Discretised check (d=1, A=(-0.6,0.6), |D|=1): an interval gives 0.28464 and two pieces give 0.42730. A non-centred A=(-0.2,1.0) on the interval gives 0.59993, so centring A matters, and the hypothesis requires it. The regime hypothesis |A|<2^d|D| is not needed for this sufficiency direction. The same fillable gap as in C34 applies: (3.2) for (X*,D*), which holds because X* is symmetric.",
+    "missing_hypothesis": null,
+    "stated_elsewhere": null,
+    "counterexample": null,
+    "checks": [
+     "checks/C34_C38_eigen.py"
+    ],
+    "passes": {
+     "restate": "Assume (3.1) for X on D. If |A|<2^d|D|, D=a+alpha E and A=gamma E (E a centred ellipsoid), then lambda_1^X(D)=lambda_1^{X*}(D*), which is minimal.",
+     "attack": "d=1 discretisation; a non-centred A raises the eigenvalue, consistent with the hypothesis A=gamma E.",
+     "proof_steps": "Prop 4.6 (3)=>(1): OK. (3.2): OK. Lower bound: GAP, as in C34.",
+     "hypothesis_ledger": "|A|<2^d|D| is unused (redundant for sufficiency). (3.1) is used.",
+     "cross_statement": "Consistent with the strict case of Theorem 3.1 and with Prop 4.6."
+    },
+    "alternate_readings": [],
+    "prover_hint": "unclear",
+    "prover_note": "Prop 4.6 (3)=>(1) gives Q_D^X=Q_{D*}^{X*}; (3.2) transfers this to lambda_1^X(D)=lambda_1^{X*}(D*), the lower bound.",
+    "new_claim_suggested": null
+   }
+  }
+ ],
+ "verdict": "CRITICAL_ERRORS",
+ "verdict_confidence": 0.9,
+ "summary": "38 claims. The main result, Theorem 2.1 (lambda_1 = r(1-alpha)), is false in general: the decay rate of the spectral heat content is r(1-mu_1), mu_1 the top eigenvalue of K f = int_D j(y-.) f, and alpha is only its Rayleigh quotient at 1_D (Python counterexample, independently re-run). The flaw is in the proof of Lemma 4.5 (conditioning on S_n in D confused with conditioning on survival of the whole path), so Lemma 4.5, (4.1) and the middle of (2.1) fail too, and Corollary 2.2's equality proof rests on them. Lean refuted the j(x+u) identity in Lemma 4.5 (C14) and proved the 8 elementary steps it was given (series bounds, limsup step, radius conditions, translation step, exponential series). Section 4.3 (Props 4.6/4.7, Theorem 2.3) survives the adversarial review apart from a dropped 1/|A| factor and typos; Theorem 2.3's equivalence lists are missing from the manuscript. Minor: X_t has an atom so p(t,x) is not its density. No disagreement between Lean and the adversary."
+}

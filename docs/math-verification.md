@@ -125,6 +125,61 @@ constantly — a missing lemma, a hard analysis step, a spent cycle budget. Only
 compiling proof of the *negation* (`REFUTED`) is formal evidence that a paper's
 claim is wrong.
 
+## orchestrate-math-v5 (claim-level Lean audit)
+
+**v5 is the current definitive math verifier** (adopted 2026-12-03; recommended
+configuration `--profile balanced --skip-cleanup`). Full description, file map
+and measured results: [`math_verifier_v5_doc.md`](math_verifier_v5_doc.md).
+Several papers: `scripts/batch_math_v5.py` (one at a time, resumes after
+usage-limit stops).
+
+v5 keeps v1's report schema and replaces extraction, the Lean stage and the
+informal review. Skill: `.claude/skills/orchestrate-math-v5/SKILL.md`. Role
+agents: `.claude/agents/math-v5-*.md`. It borrows statement freezing and the
+statement audit from Scott Armstrong's LeanAutoformalizationSkills, copied to
+`.claude/skills/lean-*` (see `LEAN_AUTOFORMALIZATION_SKILLS_NOTICE.md` there).
+
+```bash
+# one paper, model per role from configs/math-v5-profiles.json, token accounting per role
+PYTHONUTF8=1 python scripts/run_math_v5.py <paper.md> --tag bal --profile balanced
+PYTHONUTF8=1 python scripts/run_math_v5.py <paper.md> --tag bal --max-lean 1      # first experiment: one Lean claim
+PYTHONUTF8=1 python scripts/run_math_v5.py <paper.md> --tag eco --profile economy --role-model prover=haiku
+
+# a batch, like every other math skill (role agents then use their default models)
+./scripts/batch-verify-math.sh --dataset spot --skill orchestrate-math-v5 --tag bal --keep-lean
+
+# cost / outcome table over every v5 run of a paper
+PYTHONUTF8=1 python scripts/math_v5_cost_report.py data/spot-workspace/<paper_id>
+
+# re-run one stage under another model on identical inputs
+PYTHONUTF8=1 python scripts/math_v5_audit.py fork --audit-dir <paper_dir>/math-audit-v5-bal     --tag orchestrate-math-v5-prove-haiku --stage statements
+PYTHONUTF8=1 python scripts/run_math_v5.py <paper.md> --tag prove-haiku --role-model prover=haiku
+```
+
+`run_math_v5.py` defaults to `--permission-mode auto`. A run is resumable:
+re-running the same tag with `--force` continues from the first missing
+artefact in `math-audit-<tag>/audit/`.
+
+Lean files for v5 are standalone (one claim per file) under
+`MATH_VERIFICATION/Paper/Paper/Audit/<run key>/` and are archived to
+`<paper_dir>/math-audit-<tag>/lean/`. v5 never deletes the Lean project.
+
+**Compile time on Windows.** `import Mathlib` takes about 2.5 minutes per
+compile on this machine (about 8 s for a file with no imports, 30 s for
+`Mathlib.Data.Real.Basic` + `Mathlib.Tactic.Ring`, 75 s for `Mathlib.Tactic`):
+the cost is loading thousands of `.olean` files, so it scales with the import
+closure. `math_v5_audit.py` calls `lean` with a cached `LEAN_PATH` to skip
+lake's own 17 s start-up. Proof agents should iterate through the `lean-lsp`
+tools, which load the imports once per file.
+
+**Memory.** One `import Mathlib` compile commits about 8 GB (3 GB resident)
+here, so a dozen at once exhausts a 32 GB machine. `math_v5_audit.py` therefore
+admits at most `MATH_V5_LEAN_JOBS` compiles at a time (default 2) across every
+run on the machine; further calls wait for a slot. `freeze --claim C01 C03 …`
+elaborates all the listed statements in one Lean process (12 statements in
+160 s instead of 12 × 155 s). Run one v5 paper at a time unless the machine has
+memory to spare: each headless session also starts its own Lean language server.
+
 ## Where reports land
 
 | Producer | Artefact |
@@ -133,6 +188,8 @@ claim is wrong.
 | `/math-routing` | `<paper_dir>/math-routing-<tag>.json` |
 | `/orchestrate-math*` | `<paper_dir>/<paper_name>_verified_math[-<tag>].json` |
 | `scripts/evaluate_math_systems.py` | `task_specific_output/math-comparison*/` |
+| `/orchestrate-math-v5` | the report above, plus `<paper_dir>/math-audit-<tag>/` (`audit/claims.md`, `audit/claims.json`, `audit/manifest.json`, `lean/`, `checks/`, `reports/verification_report.md`, `logs/usage-*.json`) |
+| `scripts/math_v5_cost_report.py` | `task_specific_output/math-v5-cost/` |
 | `scripts/evaluate_math_oracle.py` | `task_specific_output/math-oracle-spot/` |
 
 Batch driver: `scripts/batch-verify-math.sh --skill <skill> [--paper-list FILE]`.

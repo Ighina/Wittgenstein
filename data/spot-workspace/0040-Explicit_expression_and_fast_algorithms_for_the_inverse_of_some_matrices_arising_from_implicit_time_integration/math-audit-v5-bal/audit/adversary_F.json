@@ -1,0 +1,123 @@
+{
+ "reviews": [
+  {
+   "claim_id": "C36",
+   "outcome": "PROOF_DEFECT",
+   "error_detected": true,
+   "confidence": 0.78,
+   "severity": "minor",
+   "category": "Sign/Arithmetic error",
+   "defect_location": "Section 3, total count for Algorithm 3.2 (l. 501), summing the stage counts stated at ll. 449, 483, 492, 495",
+   "exact_quote": "we observe that it requires \\(7n^2 + 15n\\) operations to compute \\(W\\)",
+   "evidence": "The paper's own stage counts for Algorithm 3.2 are: $G$: $(n+1)^2$ (l. 449); $\\widetilde W_{0j}$ via (3.6): $2n^2+4n$; $\\widetilde W$ via (3.8): $n^2+n$; $W$ via (3.5): $3n^2+7n$. Their sum is $7n^2+14n+1$, which equals $7n^2+15n$ only at $n=1$. Counting $G$ by its off-diagonal subtractions only ($n^2+n$, the convention that makes Algorithm 3.3's total $7n^2+9n$ come out exactly) gives $7n^2+13n$. Cross-check: the two algorithms differ only in step 2 ($2n^2+4n+n^2+n$ vs $2n^2+n^2+n$), so their totals must differ by $4n$; the paper's totals $7n^2+15n$ and $7n^2+9n$ differ by $6n$. No single counting convention reproduces both totals. Script `checks/C36_C39_flopsum.py`:\n```\nAlg3.2 sum, G=(n+1)^2: 7*n**2 + 14*n + 1  G=n^2+n: 7*n**2 + 13*n  paper: 7n^2+15n\nAlg3.3 sum, G=(n+1)^2: 7*n**2 + 10*n + 1  G=n^2+n: 7*n**2 + 9*n  paper: 7n^2+9n\npaper diff 3.2-3.3: 6*n   stage diff: 4*n\n```\nLikely intended value: $7n^2+13n$. Leading term $7n^2$ and the $O(n^2)$ claim are unaffected.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": "n=2: stage counts give 9+16+6+26=57 (or 6+16+6+26=54 with G=n^2+n); the paper's formula gives 58.",
+   "checks": [
+    "checks/C36_C39_flopsum.py"
+   ],
+   "passes": {
+    "restate": "Total cost of Alg. 3.2 = cost(G)+cost(W~_0j)+cost(W~)+cost(W) = 7n^2+15n.",
+    "attack": "Symbolic sum of the paper's stated stage counts: 7n^2+14n+1 (literal) or 7n^2+13n (G off-diagonal only); neither is 7n^2+15n for n>=2.",
+    "proof_steps": "stage counts G (n+1)^2, 2n^2+4n, n^2+n, 3n^2+7n taken as given; their sum -> WRONG",
+    "hypothesis_ledger": "No hypotheses; counting convention unstated but the paper itself fixes the stage counts.",
+    "cross_statement": "Inconsistent with C39: step-2 difference is 4n, total difference 6n."
+   },
+   "alternate_readings": [
+    "G counted as (n+1)^2: total 7n^2+14n+1 (fails)",
+    "G counted as n^2+n: total 7n^2+13n (fails)",
+    "Recounting every stage from scratch with an unspecified convention: undeterminable, but no convention also keeps C39 consistent"
+   ],
+   "prover_hint": "refute",
+   "prover_note": "Model cost as the sum of the paper's four stage polynomials; show sum != 7n^2+15n at n=2 (57 or 54 vs 58).",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C37",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.93,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Cancelling the pair $(c_{i+1}-c_i)/(c_i-c_{i+1})=-1$ gives the minus sign; the remaining factors are $\\prod_{k\\ne i,i+1}(c_{i+1}-c_k)/(c_i-c_k)$, and $G_{(i+1)k}=c_{i+1}-c_k$, $G_{ik}=c_i-c_k$ for $k\\ne i,i+1$ by (3.2). Exact rational check over 300 random distinct node sets (n=1..7, sorted and unsorted): `mismatches (3.10)-(3.12): 0` (`checks/C37_C38_identity.py`). Boundary i=0, i=n-1 and n=1 (empty product, $\\tilde g_0=-1=(c_1-c_0)/(c_0-c_1)$) all fine.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": "distinct nodes c_0<...<c_n assumed throughout (Algorithm headers)",
+   "counterexample": null,
+   "checks": [
+    "checks/C37_C38_identity.py"
+   ],
+   "passes": {
+    "restate": "For distinct c_0..c_n and 0<=i<=n-1, psi(c_{i+1})/psi(c_i) = -prod_{k!=i,i+1}(c_{i+1}-c_k)/(c_i-c_k) = -prod G_{(i+1)k}/G_{ik}.",
+    "attack": "n=1, endpoints i=0,n-1, unsorted nodes: no failure.",
+    "proof_steps": "expand psi OK; cancel paired factor (-1) OK; rewrite via G OK",
+    "hypothesis_ledger": "Distinctness needed for nonzero denominators; standing assumption.",
+    "cross_statement": "Consistent with (3.2)-(3.4)."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Split Finset.prod over erase i and erase (i+1); (c_{i+1}-c_i)/(c_i-c_{i+1})=-1 by field_simp; nodes distinct.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C38",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.93,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "(3.11) is the telescoping $\\psi(c_j)/\\psi(c_i)=(\\psi(c_{j-1})/\\psi(c_i))(\\psi(c_j)/\\psi(c_{j-1}))$ with $\\tilde g_{j-1}=\\psi(c_j)/\\psi(c_{j-1})$ and base $\\widetilde W_{ii}=1$. (3.12): $\\widetilde W_{ij}=\\psi(c_j)/\\psi(c_i)=1/\\widetilde W_{ji}$, nonzero since nodes are distinct. Row $i=n$ in (3.11) is an empty range, harmless. Exact check rebuilding the full $\\widetilde W$ from the recursion vs definition (3.4): 0 mismatches (`checks/C37_C38_identity.py`). The stated cost n^2+n (n(n+1)/2 multiplications + n(n+1)/2 reciprocals) is consistent.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": "distinct nodes",
+   "counterexample": null,
+   "checks": [
+    "checks/C37_C38_identity.py"
+   ],
+   "passes": {
+    "restate": "With W~_ii=1, W~_ij=W~_{i,j-1} g~_{j-1} (j>i) and W~_ij=1/W~_ji (j<i) reproduce W~_ij=psi(c_j)/psi(c_i).",
+    "attack": "n=1, row i=n, random exact instances: no failure.",
+    "proof_steps": "telescoping OK; reciprocal OK",
+    "hypothesis_ledger": "psi(c_i)!=0 needs distinct nodes (standing).",
+    "cross_statement": "Uses C37's g~ consistently."
+   },
+   "alternate_readings": [],
+   "prover_hint": "prove",
+   "prover_note": "Induction on j-i for the upper part using the g~ definition; lower part by inverting the ratio, psi(c_i)!=0.",
+   "new_claim_suggested": null
+  },
+  {
+   "claim_id": "C39",
+   "outcome": "NO_DEFECT_FOUND",
+   "error_detected": false,
+   "confidence": 0.6,
+   "severity": null,
+   "category": null,
+   "defect_location": null,
+   "exact_quote": null,
+   "evidence": "Stage counts for Algorithm 3.3: $G$ + $\\tilde g$ ($2n^2$) + $\\widetilde W$ ($n^2+n$) + $W$ ($3n^2+7n$). With $G$ counted as its $n^2+n$ off-diagonal subtractions the total is exactly $7n^2+9n$; with the paper's literal $(n+1)^2$ (l. 449) it is $7n^2+10n+1$. Since the diagonal of $G$ is the constant 1 (no flop), the $n^2+n$ reading is natural and reproduces the claim. The $\\widetilde W$ cost $n^2+n$ checks out exactly; $\\tilde g$ via (3.10) costs about $n(2n-2)$ basic ops, so $2n^2$ is a fair upper count. Script `checks/C36_C39_flopsum.py`: `Alg3.3 sum, G=(n+1)^2: 7*n**2 + 10*n + 1  G=n^2+n: 7*n**2 + 9*n  paper: 7n^2+9n`. The inconsistency with Algorithm 3.2's total is attributed to C36, whose total no convention reproduces.",
+   "missing_hypothesis": null,
+   "stated_elsewhere": null,
+   "counterexample": null,
+   "checks": [
+    "checks/C36_C39_flopsum.py"
+   ],
+   "passes": {
+    "restate": "cost(g~)=2n^2, cost(W~)=n^2+n, total Alg 3.3 = 7n^2+9n.",
+    "attack": "Literal sum with G=(n+1)^2 gives 7n^2+10n+1 (off by n+1); with G=n^2+n exact match.",
+    "proof_steps": "W~ n^2+n OK; g~ 2n^2 OK (upper count); total OK under off-diagonal G convention, GAP under literal (n+1)^2",
+    "hypothesis_ledger": "Counting convention unstated.",
+    "cross_statement": "Totals 3.2 vs 3.3 should differ by 4n; the paper has 6n -> defect placed on C36."
+   },
+   "alternate_readings": [
+    "G=(n+1)^2: 7n^2+10n+1 (mismatch by n+1)",
+    "G=n^2+n: 7n^2+9n (matches)"
+   ],
+   "prover_hint": "unclear",
+   "prover_note": "A polynomial identity only under the convention cost(G)=n^2+n; refutable under the literal (n+1)^2.",
+   "new_claim_suggested": null
+  }
+ ]
+}

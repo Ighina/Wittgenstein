@@ -1,0 +1,95 @@
+{"audits": [
+{
+  "claim_id": "C18",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all real r, t, beta and natural N with r > 0, t > 0, beta > 0: the sequence term(n) = [N <= n] * e^{-rt} (rt)^n / n! * beta^(n-N+1) (natural exponent, exact since N <= n) is summable, and its sum over n in N is <= beta^(-N+1) (integer power) * exp(rt(beta-1)).",
+  "binders": [
+    {"binder": "r : R, 0 < r", "bin": "STANDING", "citation": "l. 29 (jump rate r > 0)"},
+    {"binder": "t : R, 0 < t", "bin": "SOURCE", "citation": "l. 289-297, Q_D^X(t) for t > 0"},
+    {"binder": "beta : R, 0 < beta (beta = alpha + eps)", "bin": "SOURCE", "citation": "l. 273 eps > 0; alpha >= 0 as a probability average (l. 265)"},
+    {"binder": "N : Nat", "bin": "SOURCE", "citation": "l. 273 N = N(eps); Lean allows every N, a generalisation"},
+    {"binder": "conclusion conjunct Summable", "bin": "TYPING", "citation": "makes the tsum non-junk; strengthens the conclusion"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+  "convention_risks": ["n - N + 1 in Nat: exact because the summand is zero unless N <= n", "beta^(-N+1) is zpow with beta > 0, so it is well defined", "tsum junk value ruled out by the Summable conjunct"],
+  "nonvacuity_witness": "r = t = beta = 1, N = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "This is the tail estimate behind the second inequality of the display (l. 295), as the claim record restates it. The |D|(finite sum + ...) wrapper follows by monotonicity, and the first inequality belongs to C17. The binders match the paper or generalise it.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C19",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every function Q : R -> R, reals r, beta, V and natural N with r > 0, beta > 0, V > 0: if Q(t) > 0 for all t > 0, and Q(t) <= V * (sum_{n<N} e^{-rt}(rt)^n/n! + beta^(-N+1) exp(rt(beta-1))) for all t > 0, then for every delta > 0, eventually as t -> infinity, log(Q t)/t <= -r(1-beta) + delta.",
+  "binders": [
+    {"binder": "Q : R -> R", "bin": "TYPING", "citation": "Q_D^X(t), l. 259"},
+    {"binder": "r, 0 < r", "bin": "STANDING", "citation": "l. 29"},
+    {"binder": "beta, 0 < beta (= alpha + eps)", "bin": "SOURCE", "citation": "l. 273"},
+    {"binder": "V, 0 < V (= |D|)", "bin": "STANDING", "citation": "assumptions.md: D bounded open, nonempty"},
+    {"binder": "N : Nat", "bin": "SOURCE", "citation": "l. 273"},
+    {"binder": "forall t > 0, 0 < Q t", "bin": "DECLARED", "citation": "docstring: implicit in taking log; Q_D^X(t) >= e^{-rt}|D| > 0"},
+    {"binder": "forall t > 0, Q t <= V(...)", "bin": "SOURCE", "citation": "l. 295, the bound just derived"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 2, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [],
+  "deviations": ["0 < Q t for t > 0 (declared; true for nonempty D because of the n = 0 term)", "limsup <= L encoded as: for every delta > 0, eventually f <= L + delta. This is equivalent to the extended-real limsup bound and avoids Mathlib's junk real limsup."],
+  "convention_risks": ["Real.log of a nonpositive value is excluded by the positivity hypothesis", "division by t: atTop gives t > 0 eventually", "-r(1-alpha)+r eps = -r(1-beta) with beta = alpha + eps: algebraically identical", "the closing step 'eps arbitrary, so limsup <= -r(1-alpha)' (l. 305-308) is not stated separately. It follows by applying the claim for every beta = alpha + eps."],
+  "nonvacuity_witness": "N = 1, Q t = V exp(rt(beta-1)), r = beta = V = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement is the step from the l. 295 bound to the l. 301 limsup bound, with positivity of Q made explicit. The final eps -> 0 line is a trivial consequence of the universally quantified statement.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C20",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all real r, t, beta, c0 and natural N with r > 0, t > 0, beta > 0, c0 >= 0: the sequence term(n) = [N <= n] e^{-rt}(rt)^n/n! * (c0 beta^(n-N+1)) is summable, and e^{-rt} beta^(-N+1) (exp(rt beta) - sum_{n<N} (rt)^n/n! beta^n) c0 <= sum_n term(n).",
+  "binders": [
+    {"binder": "r, 0 < r", "bin": "STANDING", "citation": "l. 29"},
+    {"binder": "t, 0 < t", "bin": "SOURCE", "citation": "Q_D^X(t), t > 0"},
+    {"binder": "beta, 0 < beta (= alpha - eps)", "bin": "SOURCE", "citation": "l. 273, eps < alpha"},
+    {"binder": "c0, 0 <= c0 (= int_D P_x(cap S_k in D) dx)", "bin": "TYPING", "citation": "integral of a probability, l. 363-372"},
+    {"binder": "N : Nat", "bin": "SOURCE", "citation": "l. 273; all N allowed, a generalisation"},
+    {"binder": "Summable conjunct", "bin": "TYPING", "citation": "strengthens the conclusion and rules out the tsum junk value"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+  "convention_risks": ["the x-integral of P_x(...) beta^(n-N+1) is c0 beta^(n-N+1) because beta does not depend on x", "Nat exponent n-N+1 is exact on the support", "zpow beta^(-N+1) with beta > 0"],
+  "nonvacuity_witness": "r = t = beta = c0 = 1, N = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "This is the second inequality of the l. 369-371 display with the integral factored out as c0. The direction, exponents and finite-sum bounds all match.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C29",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For all natural d and reals omega, rhoD, rhoA with d >= 1, omega > 0, rhoD > 0, rhoA > 0: 2^d (omega rhoD^d) <= omega rhoA^d if and only if rhoD + rhoD <= rhoA.",
+  "binders": [
+    {"binder": "d : Nat, 1 <= d", "bin": "DECLARED", "citation": "docstring; dimension of R^d, implicit"},
+    {"binder": "omega, 0 < omega (= omega_d)", "bin": "SOURCE", "citation": "l. 118, unit-ball volume"},
+    {"binder": "rhoD, 0 < rhoD (radius of D*; alpha = beta = rhoD)", "bin": "DECLARED", "citation": "l. 118, 447; |D| > 0 standing"},
+    {"binder": "rhoA, 0 < rhoA (radius of A*; gamma = rhoA)", "bin": "DECLARED", "citation": "l. 447; |A| > 0 standing (assumptions.md, Sec 4.3)"},
+    {"binder": "|D| = omega rhoD^d, |A| = omega rhoA^d (substituted)", "bin": "SOURCE", "citation": "l. 118 definition of D*"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 0, "DECLARED": 3, "EXCESS": 0},
+  "added_hypotheses": [], "dropped_hypotheses": [],
+  "deviations": ["1 <= d (implicit dimension convention)", "radii positive (|D| > 0, |A| > 0 standing)"],
+  "convention_risks": ["2^d is a real power of a Nat exponent: fine", "alpha + beta rendered as rhoD + rhoD since alpha = beta = rho(D*) (l. 447)"],
+  "nonvacuity_witness": "d = 1, omega = 2, rhoD = 1, rhoA = 2",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "With |D| = omega rhoD^d and |A| = omega rhoA^d from l. 118, the paper's equivalence |A| >= 2^d|D| iff gamma >= alpha + beta is exactly the Lean iff. The positivity hypotheses are benign standing facts.",
+  "reviewer": "subagent"
+}
+]}

@@ -1,0 +1,59 @@
+{"audits": [
+{
+  "claim_id": "C90",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every natural number p that is prime (Fact instance) with p != 2, and all a, b, c in ZMod p: if not (a = 0 and b = 0 and c = 0), and a^2 + b*c = 0, b^2 - a*c = 0, c^2 + a*b = 0, then (a != 0 and b != 0 and c != 0) and (a + b + c != 0 and a + b - c != 0). No supporting definitions.",
+  "binders": [
+    {"binder": "p : ℕ", "bin": "TYPING", "citation": "l. 12, 58 (p a prime number)"},
+    {"binder": "[Fact p.Prime]", "bin": "STANDING", "citation": "l. 58 'let p be an odd prime number'"},
+    {"binder": "p ≠ 2", "bin": "STANDING", "citation": "l. 58 (odd); assumptions.md A1"},
+    {"binder": "a b c : ZMod p", "bin": "TYPING", "citation": "l. 1185-1187: statements are 'in modulo p'; a,b,c in Z_p (l. 656) reduced mod p"},
+    {"binder": "¬ (a = 0 ∧ b = 0 ∧ c = 0)", "bin": "SOURCE", "citation": "l. 1181 'one of a, b, c is not congruent to 0'"},
+    {"binder": "a^2 + b*c = 0", "bin": "SOURCE", "citation": "l. 1183"},
+    {"binder": "b^2 - a*c = 0", "bin": "SOURCE", "citation": "l. 1183"},
+    {"binder": "c^2 + a*b = 0", "bin": "SOURCE", "citation": "l. 1183"}
+  ],
+  "bin_counts": {"SOURCE": 4, "STANDING": 2, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": [
+    "ZMod p with p prime is a field, so 2 is invertible for p != 2; subtraction in ZMod p is genuine ring subtraction (no truncation).",
+    "Other standing hypotheses on a,b,c (e.g. A7: (a^2+bc)+(c^2+ab) != 0 in Z_p) are Z_p-level non-vanishing conditions that impose no constraint on residues mod p, so omitting them loses nothing; the Lean statement over all residues is at least as strong as the paper's."
+  ],
+  "nonvacuity_witness": "p = 5, (a,b,c) = (1,4,1): 1+4=5≡0, 16-1=15≡0, 1+4=5≡0; similarly p=7, (1,3,2).",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Hypotheses are exactly the paper's (l. 1181-1183) plus the standing odd-prime assumption; conclusion reads (i) as 'none of a,b,c is ≡ 0' (matching the proof) and (ii) verbatim. Hypotheses are satisfiable.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C92",
+  "verdict": "UNFAITHFUL",
+  "scope": "SUB_STEP",
+  "back_translation": "For every prime p != 2 and all a, b, c in Z_p with ||a+b+c|| = 1 (i.e. a+b+c a unit), the vector w = (2, a-b-c, a+b-c, a+b+c) in Z_p^4 lies in the Z_p-span of g1 = (a+b+c, a(a+b+c), c(a+b-c), c(a+b+c)) and g2 = (0, (a+b+c)^2, -(a+b-c)^2, -(a+b-c)(a+b+c)). No supporting definitions; no complex conjugation J, no action, no quotient appear.",
+  "binders": [
+    {"binder": "p : ℕ, [Fact p.Prime], p ≠ 2", "bin": "STANDING", "citation": "l. 58"},
+    {"binder": "a b c : ℤ_[p]", "bin": "TYPING", "citation": "l. 656 (a,b,c in Z_p)"},
+    {"binder": "‖a + b + c‖ = 1", "bin": "SOURCE", "citation": "Lemma 4.4.2(ii), l. 1189 (a+b+c not ≡ 0), used at l. 1264"},
+    {"binder": "Z encoded as span{g1, g2}", "bin": "DECLARED", "citation": "docstring: Z := Z' of Lemma 4.4.3(i) (l. 1215); Z' ⊂ Z is shown at l. 1236-1250, so membership in Z' implies membership in Z"},
+    {"binder": "J(γ)γ encoded as the fixed vector (2, a-b-c, a+b-c, a+b+c)", "bin": "EXCESS", "citation": "l. 1264 formula J(γ) = γ x^{a-b-c} y^{a+b-c} z^{a+b+c} is a proof-internal input, not part of the statement at l. 1217"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 1},
+  "added_hypotheses": ["J(γ) = γ x^{a-b-c} y^{a+b-c} z^{a+b+c} is hard-coded rather than derived from J = (σ|_k)^3"],
+  "dropped_hypotheses": [
+    "a^2+bc ≡ b^2-ac ≡ c^2+ab ≡ 0 and a,b,c not all ≡ 0 (l. 1181-1183) — dropping these only strengthens the Lean statement",
+    "the action of J on Gal(k~/k): J(x)=x^{-1}, J(y)=y^{-1}, J(z)=z^{-1}, J(γ) as above (l. 667 ff.)"
+  ],
+  "deviations": ["Z replaced by Z' = span of the two generators of Lemma 4.4.3(i) (declared; benign in this direction since Z' ⊂ Z)"],
+  "convention_risks": ["‖a+b+c‖ = 1 correctly encodes 'a+b+c ∈ Z_p^×' in ℤ_[p]."],
+  "nonvacuity_witness": "p = 5, a = 1, b = 4, c = 1 (a+b+c = 6, a unit in Z_5).",
+  "underspecified_source": false,
+  "first_mismatch": "The claim record's statement_lines (l. 1217) are Lemma 4.4.3(ii): 'J acts on ⟨γ,x,y,z⟩/Z as −1'. The Lean statement contains no J, no quotient and no action; it is only the proof step 'J(γ)γ ∈ Z' (l. 1264-1297) with J(γ) hard-coded. The reduction 'it suffices to show J(γ)γ ∈ Z' (which also needs J(x)=−x, J(y)=−y, J(z)=−z and J(Z) ⊂ Z) and the formula for J(γ) are left unchecked.",
+  "suggested_fix": "Either (a) re-scope the claim record to the step (type PROOF_STEP, statement_lines 1264-1297, 'J(γ)γ ∈ Z' given J(γ) = γ x^{a-b-c} y^{a+b-c} z^{a+b+c}), under which the current Lean is faithful; or (b) state the lemma: let J : (Fin 4 → ℤ_[p]) →ₗ[ℤ_[p]] (Fin 4 → ℤ_[p]) with J e_γ = ![1, a-b-c, a+b-c, a+b+c], J e_x = -e_x, J e_y = -e_y, J e_z = -e_z, Z := span{g1, g2} (or the intersection ⟨D_1,D_1̄⟩ ⊓ ⟨D_2,D_2̄⟩), and conclude ∀ v, J v + v ∈ Z.",
+  "rationale": "The Lean statement is a true-to-the-proof sub-step (w = (a+b+c)^{-1}(2 g1 − g2)), but the claim record is the lemma's statement (ii) about the J-action on the quotient; scope SUB_STEP is not admissible for this record.",
+  "reviewer": "subagent"
+}
+]}

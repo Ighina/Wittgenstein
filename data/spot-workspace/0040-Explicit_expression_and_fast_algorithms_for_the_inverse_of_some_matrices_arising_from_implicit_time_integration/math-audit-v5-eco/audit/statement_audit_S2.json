@@ -1,0 +1,137 @@
+{"audits": [
+{
+"claim_id": "C08",
+"verdict": "FAITHFUL",
+"scope": "FULL_CLAIM",
+"back_translation": "For all n : N and i,j in Fin(n+1): (V^{-1} H V)_{ij} where V_{kj} = j^k (nodes c_j = j as reals, rows = powers) and H_{ik} = i if k+1=i else 0, equals: if i=j then sum_{p=1..i} 1/p - sum_{p=1..n-i} 1/p, else (-1)^(j-i) * C(n,i) / (j-i) * C(n,j)^{-1}. Matrix inverse is Mathlib's (nonsingular inverse; V is a Vandermonde on distinct nodes so invertible).",
+"binders": [
+{"binder": "n : N", "bin": "TYPING", "citation": "l. 9, 276 (n is the size parameter)"},
+{"binder": "i j : Fin (n+1)", "bin": "TYPING", "citation": "l. 282 i,j = 0..n"},
+{"binder": "c_i = i (built into V)", "bin": "SOURCE", "citation": "l. 276"}
+],
+"bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": [],
+"deviations": ["n=0 included (strictly more general; statement holds trivially there)"],
+"convention_risks": ["Matrix.inv of V: V invertible since nodes 0..n distinct", "n-i natural subtraction: i<=n by Fin", "zpow (-1)^(j-i) with integer exponent", "division by j-i nonzero off-diagonal"],
+"nonvacuity_witness": "n=1: V=[[1,1],[0,1]], H=[[0,0],[1,0]]; claim is an equation with no hypotheses",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "V, H match (1.1) (l. 17-24) with row=power convention, c_i=i, binomials and harmonic sums match l. 281-282 entrywise.",
+"reviewer": "subagent"
+},
+{
+"claim_id": "C09",
+"verdict": "FAITHFUL",
+"scope": "FULL_CLAIM",
+"back_translation": "For all naturals n, i with i<=n: sum over k in {0..n}\\{i} of 1/(i-k) (real) equals sum_{p=1..i} 1/p - sum_{p=1..n-i} 1/p.",
+"binders": [
+{"binder": "n i : N", "bin": "TYPING", "citation": "l. 286-290"},
+{"binder": "i <= n", "bin": "TYPING", "citation": "l. 289 index range 0<=i<=n (k from 0 to n, i an index)"}
+],
+"bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": [],
+"deviations": [],
+"convention_risks": ["n-i truncating subtraction safe since i<=n", "1/(i-k) never divides by 0 as k erased i", "Finset.Icc 1 0 empty sum = 0 matches empty sum in paper"],
+"nonvacuity_witness": "n=2,i=1",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "Direct transcription of Remark 1 display; i<=n is implicit in the sum index set.",
+"reviewer": "subagent"
+},
+{
+"claim_id": "C10",
+"verdict": "FAITHFUL_WITH_DEVIATIONS",
+"scope": "FULL_CLAIM",
+"back_translation": "For all n and distinct real nodes c : Fin n -> R and every real n x n matrix A satisfying, for all i,k in Fin n, sum_j A_ij c_j^k = c_i^{k+1}/(k+1), we have A = diag(c) * V * diag(k+1)^{-1} * V^{-1} where V_{ik} = c_i^k (Mathlib matrix inverses).",
+"binders": [
+{"binder": "n : N, c : Fin n -> R", "bin": "TYPING", "citation": "l. 302, 321-340 (nodes c_1..c_n, 0-based index shift)"},
+{"binder": "Function.Injective c", "bin": "SOURCE", "citation": "l. 9 distinct nodes; l. 345 distinct"},
+{"binder": "A : Matrix (Fin n) (Fin n) R", "bin": "TYPING", "citation": "l. 299"},
+{"binder": "hA: (2.15) in 0-based form", "bin": "SOURCE", "citation": "l. 311, 314 'From (2.15), we have'"}
+],
+"bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": ["nodes being zeros of the Legendre/Radau polynomials and nonzero (not needed for (2.16); Lean is strictly more general)"],
+"deviations": ["index shift 1..n -> Fin n (declared)", "nodes arbitrary distinct reals rather than polynomial zeros (generalisation)", "A given by (2.15) rather than (2.14) integral; paper itself derives (2.16) 'From (2.15)'"],
+"convention_risks": ["Matrix inverses junk if singular: V invertible (distinct nodes), D invertible", "n=0 trivial"],
+"nonvacuity_witness": "n=1, c=(1): A=[[1]] satisfies (2.15) (a*1=1/1)",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "Equation system (2.15) in matrix form is A V_n = C_n V_n D_n^{-1}; Lean states the same conclusion with V_n rows=nodes, cols=powers matching l. 335-340.",
+"reviewer": "subagent"
+},
+{
+"claim_id": "C11",
+"verdict": "FAITHFUL_WITH_DEVIATIONS",
+"scope": "FULL_CLAIM",
+"back_translation": "For n>=1, c : N -> R with c 0 = 0 and c injective on 0..n: V^T F (V_{kj}=c_j^k, F ones on superdiagonal) equals the (n+1)x(n+1) matrix M with row 0 = e_1^T (1 at column 1, else 0); for i>=1 column 0 = c_0^i; for i,j>=1 entry c_i^{j-1}.",
+"binders": [
+{"binder": "n, 1<=n", "bin": "DECLARED", "citation": "docstring; block form needs e_1 in R^n, n>=1 (l. 343)"},
+{"binder": "c : N -> R", "bin": "TYPING", "citation": "l. 9"},
+{"binder": "c 0 = 0", "bin": "SOURCE", "citation": "l. 345 (Thm 2.4 premise), proof l. 359"},
+{"binder": "distinctness of c_0..c_n", "bin": "STANDING", "citation": "l. 9, 345"}
+],
+"bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": ["c_i != 0 for i>=1 (not needed; Lean is more general)"],
+"deviations": ["n>=1 (benign: needed for block shape)", "block (c_0, V_n) written entrywise with c_0 = (c_0,...,c_0^n) literal, matching l. 343"],
+"convention_risks": ["natural subtraction j-1 only used when j>=1", "0^0 not hit: first-column uses c 0 ^ i with i>=1"],
+"nonvacuity_witness": "n=2, c=(0,1,2)",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "Entrywise block encoding matches (2.18) first identity under c_0=0; checked (V^T F)_{ij}=V^T_{i,j-1}.",
+"reviewer": "subagent"
+},
+{
+"claim_id": "C12",
+"verdict": "FAITHFUL_WITH_DEVIATIONS",
+"scope": "FULL_CLAIM",
+"back_translation": "For n>=1, c with c 0 = 0, c injective on 0..n, c_i != 0 for 1<=i<=n: H^T = F * M where M_{0j} = c_0^j, M_{i0} = c_0^i (i>=1), M_{ii} = c_i for i>=1, other entries 0 (i.e. [[.,c_0^T],[c_0,C_n]] with C_n = diag(c_1..c_n)). Note this asserts (H^T)_{i,i+1} = i+1 equals c_{i+1}, i.e. it uses C_n literally as in the paper l. 379 (the proof's next line uses D_n instead), so the Lean claim is the paper's literal (likely erroneous) statement, not a repaired one.",
+"binders": [
+{"binder": "n, 1<=n", "bin": "DECLARED", "citation": "docstring; block shape"},
+{"binder": "c : N -> R", "bin": "TYPING", "citation": "l. 9"},
+{"binder": "c 0 = 0", "bin": "SOURCE", "citation": "l. 345"},
+{"binder": "distinctness", "bin": "STANDING", "citation": "l. 9, 345"},
+{"binder": "c_i != 0, 1<=i<=n", "bin": "SOURCE", "citation": "l. 345"}
+],
+"bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": [],
+"deviations": ["n>=1", "entry (0,0) of the block matrix is c_0^0 = 1 in Lean versus 0 in the paper; harmless because F annihilates row 0 of its right factor ((F M)_{aj}=M_{a+1,j}), so the equation is logically identical for every c", "top row c_0^j entirely irrelevant for the same reason"],
+"convention_risks": ["0^0 = 1 at (0,0), neutralised by F", "claim likely false for general c (needs D_n not C_n); faithful regardless"],
+"nonvacuity_witness": "n=2, c=(0,1,2) (hypotheses satisfied; equation true here since c_i=i)",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "Equation H^T = F*M is identical to the paper's for the paper's block matrix because the only difference (row 0 of M) is killed by F; Lean encodes C_n as written.",
+"reviewer": "subagent"
+},
+{
+"claim_id": "C16",
+"verdict": "FAITHFUL",
+"scope": "FULL_CLAIM",
+"back_translation": "For all n and c : N -> R injective on 0..n, for every i<n: prod_{k in 0..n, k!=i+1}(c_{i+1}-c_k) / prod_{k in 0..n, k!=i}(c_i-c_k) = - prod_{k in 0..n, k!=i, k!=i+1} (c_{i+1}-c_k)/(c_i-c_k).",
+"binders": [
+{"binder": "n : N, c : N -> R", "bin": "TYPING", "citation": "l. 9, 438"},
+{"binder": "distinct c_0..c_n", "bin": "STANDING", "citation": "l. 9 (nodes distinct; also Algorithms assume c(0)<...<c(n), l. 471)"},
+{"binder": "i < n", "bin": "SOURCE", "citation": "l. 515 0<=i<=n-1"}
+],
+"bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+"added_hypotheses": [],
+"dropped_hypotheses": [],
+"deviations": ["psi(c_i) unfolded as prod_{k!=i}(c_i-c_k) per (3.3), l. 454"],
+"convention_risks": ["division by c_i-c_k nonzero by distinctness", "x/0=0 never triggered"],
+"nonvacuity_witness": "n=2, c=(0,1,3), i=0",
+"underspecified_source": false,
+"first_mismatch": null,
+"suggested_fix": null,
+"rationale": "LHS is psi(c_{i+1})/psi(c_i) via (3.3), RHS is (3.10) with the product over k!=i,i+1 and leading minus sign.",
+"reviewer": "subagent"
+}
+]}

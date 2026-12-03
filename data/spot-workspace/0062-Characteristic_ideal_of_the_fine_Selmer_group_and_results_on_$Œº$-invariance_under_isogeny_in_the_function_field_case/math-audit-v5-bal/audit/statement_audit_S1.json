@@ -1,0 +1,139 @@
+{"audits": [
+{
+  "claim_id": "C01",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every natural number p that is prime and every natural n with 1 <= n, in the polynomial ring Z[X]: (X+1)^(p^n) - 1 = (cyclotomic(p^n, Z) composed with X+1) * ((X+1)^(p^(n-1)) - 1). No supporting definitions; cyclotomic is Mathlib's Polynomial.cyclotomic.",
+  "binders": [
+    {"binder": "p : N", "bin": "TYPING", "citation": "p is the fixed prime, l. 83"},
+    {"binder": "p.Prime", "bin": "STANDING", "citation": "l. 83 (paper: odd prime; Lean drops oddness - a generalisation, declared in docstring)"},
+    {"binder": "n : N", "bin": "TYPING", "citation": "l. 19"},
+    {"binder": "1 <= n", "bin": "SOURCE", "citation": "l. 19 'For each n >= 1'"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Carrier Z[X] instead of Lambda = Z_p[[T]]: identity transports along the ring map Z[X] -> Lambda, X -> T; since Lambda is a domain and omega_{n-1} != 0, the product identity is equivalent to the quotient definition of Phi_n (declared).",
+    "Oddness of p dropped (statement holds for all primes; generalisation, makes the Lean claim stronger, declared)."
+  ],
+  "convention_risks": ["n - 1 is natural subtraction; n >= 1 excludes truncation"],
+  "nonvacuity_witness": "p = 3, n = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean identity is exactly 'omega_n / omega_{n-1} = Phi_{p^n}(1+T)' in division-free form, over Z (hence over Lambda), for all n >= 1 and all primes p.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C04",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime natural p and every n >= 1, the reverse (X^natDegree * f(1/X)) of the p^n-th cyclotomic polynomial over Z equals that cyclotomic polynomial, i.e. Phi_{p^n} is self-reciprocal.",
+  "binders": [
+    {"binder": "p : N", "bin": "TYPING", "citation": "l. 83"},
+    {"binder": "p.Prime", "bin": "STANDING", "citation": "l. 83 (oddness dropped: generalisation)"},
+    {"binder": "n : N", "bin": "TYPING", "citation": "l. 19"},
+    {"binder": "1 <= n", "bin": "DECLARED", "citation": "Phi_n defined by the cyclotomic description only for n >= 1 at l. 19 (the definition the claim record cites); Phi_0 = T case declared as handled separately"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "n >= 1 only: the Phi_0 = T factor (which can occur in Theorem 1.1's product, n >= 0) is not covered; iota(T) = -T(1+T)^{-1} is a unit multiple of T, noted in docstring. Benign because the claim record concerns Phi_n of l. 19.",
+    "Stated at polynomial level in Z[X] (reverse = self) rather than 'iota(Phi_n) is a unit multiple of Phi_n in Lambda'. The transport is immediate: iota is a ring automorphism with iota(1+T) = (1+T)^{-1}, so iota(Phi(1+T)) = (1+T)^{-phi(p^n)} reverse(Phi)(1+T), and natDegree(cyclotomic(p^n)) = phi(p^n). The Lean conclusion (exact palindromicity) is sufficient, slightly stronger than 'up to a unit'."
+  ],
+  "convention_risks": ["Polynomial.reverse uses natDegree; cyclotomic is monic with nonzero constant term so no degree drop"],
+  "nonvacuity_witness": "p = 3, n = 1 (Phi_3 = X^2 + X + 1)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The paper never states the step; the claim record's restatement is self-reciprocity of Phi_{p^n} for n >= 1, which the Lean states exactly. Transport to Lambda is a one-line consequence; the n = 0 case is outside the l. 19 definition and declared.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C11",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "For every natural p with p prime (instance), every n : N, every element x of the quotient ring Z_p[X]/((X+1)^(p^n) - 1), and every k : N: if p^k . x = 0 (nsmul) then x = 0. I.e. each Z_p[X]/(omega_n) has no nonzero p-power torsion.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 83"},
+    {"binder": "n : N", "bin": "TYPING", "citation": "l. 190, n >= 0"},
+    {"binder": "x : Z_p[X] / (omega_n)", "bin": "DECLARED", "citation": "Lambda/omega_n Lambda identified with Z_p[X]/(omega_n) by Weierstrass (omega_n distinguished); declared"},
+    {"binder": "k : N, p^k . x = 0", "bin": "TYPING", "citation": "definition of [p^infty], l. 194"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 1, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Lambda replaced by Z_p[X] in the quotient (isomorphic, declared)",
+    "Termwise vanishing of (Lambda/omega_n)[p^infty] stated instead of vanishing of the inverse limit (stronger, sufficient)"
+  ],
+  "convention_risks": ["Lean conclusion is stronger than G(Lambda) = 0 (termwise vs limit); a Lean refutation would not refute the paper"],
+  "nonvacuity_witness": "p = 3, n = 0, x = 0, k = 0",
+  "underspecified_source": false,
+  "first_mismatch": "statement_lines 198-200 include the second sentence 'Hence, G(X) is a torsion Lambda-module' (for every finitely generated X); the Lean formalises only G(Lambda) = 0 (declared as not formalised), so a true Lean statement leaves the paper's consequence unchecked.",
+  "suggested_fix": "Either re-scope the claim record to '(1) G(Lambda) = 0' only (then this Lean statement would be FAITHFUL_WITH_DEVIATIONS), or add a separate claim for 'G(X) is Lambda-torsion for finitely generated X'.",
+  "rationale": "The formalised part is faithful (sufficient condition for G(Lambda) = 0 via a valid Weierstrass identification), but the claim as recorded also asserts the torsion consequence, which is dropped.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C14",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "Let G_d = Multiplicative (Fin d -> Z_p) with the product p-adic topology. Z1 G B = functions f : G -> B that are continuous and satisfy f(gh) = f(g) + g.f(h); Cohom f f' iff there is b with f(g) - f'(g) = g.b - b for all g; H1 G B = Quot of Z1 by Cohom. Claim: for every prime p, every d >= 1, every type B with an additive commutative group structure, finite, discrete topology, a distributive multiplicative action of G_d, such that every orbit map g -> g.b is continuous and every b is killed by some p^k: #H1(G_d, B) <= #B^d and #H1(G_d, B) <= #B^(d(d-1)/2) (natural-number exponent with floor division), cardinalities as Cardinals.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 83 (oddness dropped; lemma is for any p)"},
+    {"binder": "d : N, 1 <= d", "bin": "SOURCE", "citation": "l. 233 'd >= 1'"},
+    {"binder": "G := Multiplicative (Fin d -> Z_p)", "bin": "TYPING", "citation": "l. 233 'G = Z_p^d' (cohomology invariant under topological isomorphism)"},
+    {"binder": "B : Type, [AddCommGroup B]", "bin": "TYPING", "citation": "l. 233 'G-module'"},
+    {"binder": "[Finite B]", "bin": "SOURCE", "citation": "l. 233 'finite'"},
+    {"binder": "[TopologicalSpace B] [DiscreteTopology B]", "bin": "TYPING", "citation": "implicit convention: discrete coefficients (assumptions.md, notation.md H^i)"},
+    {"binder": "[DistribMulAction G B]", "bin": "TYPING", "citation": "l. 233 'G-module'"},
+    {"binder": "orbit maps continuous", "bin": "TYPING", "citation": "discrete G-module convention; for discrete B equivalent to joint continuity of G x B -> B"},
+    {"binder": "forall b, exists k, p^k . b = 0", "bin": "SOURCE", "citation": "l. 233 'p-primary'"}
+  ],
+  "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 5, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": [
+    "d*(d-1)/2 is Nat division; d(d-1) is even so exact; d - 1 with d >= 1 does not truncate",
+    "Cardinal power with N exponent = |B|^d",
+    "Cohom is an equivalence relation, so Quot gives the usual H^1 as a set"
+  ],
+  "nonvacuity_witness": "p = 3, d = 1, B = ZMod 3 with trivial action",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Continuous 1-cocycles modulo coboundaries on Z_p^d with finite discrete p-primary coefficients, both printed bounds, exactly as in l. 233-237 (including the printed second bound on H^1, which is likely a typo for H^2 but is what the paper states).",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C27",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every prime p (instance) and naturals c, n with n < c, the quotient ring Z_p[X] / (cyclotomic(p^c, Z_p) composed with X+1, (X+1)^(p^n) - 1) is a finite type.",
+  "binders": [
+    {"binder": "p : N, [Fact p.Prime]", "bin": "STANDING", "citation": "l. 83"},
+    {"binder": "c : N", "bin": "TYPING", "citation": "c_i >= 0, l. 380, 441"},
+    {"binder": "n : N", "bin": "TYPING", "citation": "layer index n >= 0, l. 313"},
+    {"binder": "n < c", "bin": "SOURCE", "citation": "l. 502 'for all c_i > n'"},
+    {"binder": "Phi_c := cyclotomic(p^c).comp(X+1) in Z_p[X]", "bin": "DECLARED", "citation": "l. 19 (c >= 1; forced by n < c); polynomial carrier via Weierstrass, declared"},
+    {"binder": "(.)_{Gamma_n} := quotient by omega_n", "bin": "TYPING", "citation": "Gamma_n = Gal(K_inf/K_n) generated by gamma^{p^n}, l. 313; coinvariants of a Lambda-module = M/omega_n M"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Lambda replaced by Z_p[X]: Lambda/(Phi_c, omega_n) = (Lambda/omega_n)/(Phi_c) = (Z_p[X]/omega_n)/(Phi_c) since omega_n is distinguished (declared)"
+  ],
+  "convention_risks": ["Finite of the quotient type = finite cardinality; c = 0 excluded by n < c"],
+  "nonvacuity_witness": "p = 3, n = 0, c = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "(Lambda/Phi_c)_{Gamma_n} = Lambda/(Phi_c, omega_n), correctly transported to the polynomial ring, for all c > n >= 0, with finiteness as the conclusion.",
+  "reviewer": "subagent"
+}
+]}

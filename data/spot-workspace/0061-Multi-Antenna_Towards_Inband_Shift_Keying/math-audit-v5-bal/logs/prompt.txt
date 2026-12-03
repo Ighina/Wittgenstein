@@ -1,0 +1,44 @@
+You are the orchestrator for a Lean-based mathematical audit of a paper.
+
+Run the orchestrate-math-v5 skill (Skill tool, skill="orchestrate-math-v5") with:
+
+  orchestrate-math-v5 "C:\Users\Iacopo\Documents\Github\Wittgenstein\data\spot-workspace\0061-Multi-Antenna_Towards_Inband_Shift_Keying\paper.md" --tag=orchestrate-math-v5-bal --skip-cleanup
+
+Goal: verify the mathematical claims in that paper, not formalize the entire paper.
+
+1. Extract every mathematical claim into the claim inventory (claims.json -> claims.md):
+   theorem / lemma / proposition / equation / inequality / derivation / complexity claim /
+   load-bearing proof step; exact location by line range, assumptions, definitions,
+   dependencies; classified FORMALIZABLE (YES), PARTIALLY, or NOT (NO); implicit assumptions,
+   ambiguity, notation conflicts and possible vacuity noted.
+2. For each formalizable claim, one separate Lean file with one frozen statement.
+   Do not merge unrelated claims.
+3. Prefer Mathlib definitions; define and document anything non-standard.
+4. For each claim produce exactly one of PROVED (Lean compiles AND the statement is
+   faithful), REFUTED (Lean or a verified counterexample), ASSUMPTION-GAP (name the
+   missing or ambiguous hypothesis), NOT FORMALIZABLE (concrete reason) - or the
+   informal-review statuses the skill defines.
+5. Use the subagents the skill names for proof search, adversarial review and cleanup,
+   and require the independent statement auditor to pass every statement before any
+   proof search on it. That audit replaces human approval of the translations: this
+   run is unattended, do not stop to ask for approval.
+
+The role agents are configured for this run as:
+  - math-v5-statement-auditor: model opus
+  - math-v5-adversary: model opus
+  - math-v5-prover: model sonnet
+  - math-v5-cleanup: model haiku
+Spawn them by subagent_type and do not override their model.
+
+Follow the skill exactly, including its reading rules: read the manuscript and the audit
+directory you create, and no other file in the paper's directory.
+
+THE RUN IS NOT COMPLETE UNTIL THIS FILE EXISTS:
+
+  C:\Users\Iacopo\Documents\Github\Wittgenstein\data\spot-workspace\0061-Multi-Antenna_Towards_Inband_Shift_Keying\paper_verified_math-orchestrate-math-v5-bal.json
+
+It is written by `python scripts/math_v5_audit.py report`, never by hand. A claim that
+could not be settled is a normal, reportable outcome and never a reason to stop. If a
+subagent gives up, that is its verdict for those claims: record it and continue. End
+with a five-line summary: claims by status, findings, verdict, anything that went
+wrong in the pipeline itself.

@@ -1,0 +1,100 @@
+{"audits": [
+{
+  "claim_id": "C05",
+  "verdict": "UNFAITHFUL",
+  "scope": "DIFFERENT_CLAIM",
+  "back_translation": "lmStep p d S = {x | (x in S or x = y + p for some y in S) and x <= d}. lmS p d 0 = {0}; lmS p d (j+1) = lmStep (p (j+1)) (d (j+1)) (lmS p d j). claim: for every n : N and every p d : N -> N (no condition on d), lmS p d n equals the set of t : N such that there is a finite J subset of {1..n} with, for every j in J, sum_{i in J, i <= j} p i <= d j, and t = sum_{j in J} p j.",
+  "binders": [
+    {"binder": "n : ℕ", "bin": "TYPING", "citation": "l. 3, 19 (n jobs, [n])"},
+    {"binder": "p d : ℕ → ℕ", "bin": "TYPING", "citation": "l. 3, 7; assumptions.md (non-negative integers)"},
+    {"binder": "lmS (S_0 = {0}, S_j = (S_{j-1}+{0,p_j}) ∩ [0..d_j])", "bin": "DECLARED", "citation": "l. 21, 29 (Eq. 3 not printed; reconstruction from 'trim S_j + {0,p_j} by processing times greater than d_j'); declared in docstring"},
+    {"binder": "J ⊆ Finset.Icc 1 n, ∀ j ∈ J, ∑_{i∈J, i≤j} p i ≤ d j", "bin": "SOURCE", "citation": "l. 19 (feasibility of J*; 'for all j ∈ J' read as J*, declared)"},
+    {"binder": "(missing) d_1 ≤ … ≤ d_n (EDF index order)", "bin": "STANDING", "citation": "l. 19; assumptions.md 'Jobs are sorted by deadline' — DROPPED from the Lean statement"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": ["jobs indexed in EDF order: d_1 ≤ … ≤ d_n (l. 19, standing assumption; the Lawler–Moore DP processes jobs in deadline order)"],
+  "deviations": ["Eq. (3a)-(3c) reconstructed as S_0={0}, S_j=(S_{j-1}+{0,p_j}) ∩ [0..d_j] (benign, matches l. 29)", "'for all j ∈ J' read as J* (benign typo fix)", "conclusion is set equality, which implies 'optimal value = max S_n' (stronger, fine)"],
+  "convention_risks": ["Finset.filter (· ≤ j) gives prefix sums in index order — correct only because the paper indexes jobs in EDF order, which the statement does not impose", "values of p, d outside 1..n are irrelevant (n-step recursion uses only indices 1..n)"],
+  "nonvacuity_witness": "n = 0: lmS = {0} and J = ∅ gives {0}. But with unsorted deadlines the statement is false: n = 2, p 1 = 5, d 1 = 10, p 2 = 1, d 2 = 3; J = {1} is feasible (5 ≤ 10) so 5 is in the RHS, while lmS 2 = ({0,5}+{0,1}) ∩ [0..3] = {0,1}.",
+  "underspecified_source": false,
+  "first_mismatch": "The standing EDF-order premise d_1 ≤ … ≤ d_n is dropped. The DP trims every element of S_{j-1}+{0,p_j} at d_j (also those not using job j), which matches index-order feasibility only when deadlines are non-decreasing; without it the Lean statement is false for encoding reasons (counterexample in nonvacuity_witness) and a refutation would be misattributed to the paper.",
+  "suggested_fix": "def claim : Prop := ∀ (n : ℕ) (p d : ℕ → ℕ), (∀ i k, 1 ≤ i → i ≤ k → k ≤ n → d i ≤ d k) → lmS p d n = {t | ∃ J : Finset ℕ, J ⊆ Finset.Icc 1 n ∧ (∀ j ∈ J, ∑ i ∈ J.filter (· ≤ j), p i ≤ d j) ∧ t = ∑ j ∈ J, p j}",
+  "rationale": "Definitions and conclusion match the paper's (reconstructed) DP and the reduced problem of l. 19, but the sortedness premise that the reduction and the DP rely on is missing, making the Lean statement strictly stronger than, and different from, the paper's claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C06",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "lmStep and lmS as in C05 (S_0 = {0}, S_{j+1} = {x | (x ∈ S_j ∨ ∃ y ∈ S_j, x = y + p(j+1)) ∧ x ≤ d(j+1)}). claim: for all p d : N -> N and all j : N with 1 <= j, every x in lmS p d j satisfies x <= d j.",
+  "binders": [
+    {"binder": "p d : ℕ → ℕ", "bin": "TYPING", "citation": "l. 3, 7"},
+    {"binder": "j : ℕ", "bin": "TYPING", "citation": "l. 31 (index j-1 of S_{j-1}); Lean ranges over all j, a harmless generalisation of j ∈ [n]"},
+    {"binder": "1 ≤ j", "bin": "DECLARED", "citation": "docstring: d_0 undefined; S_0 = {0}. Benign: index shift j-1 -> j with j-1 >= 1; the j = 0 case would hold anyway"},
+    {"binder": "lmS (reconstructed Eq. 3)", "bin": "DECLARED", "citation": "l. 21, 29; declared reconstruction"}
+  ],
+  "bin_counts": {"SOURCE": 0, "STANDING": 0, "TYPING": 2, "DECLARED": 2, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["index shift: S_{j-1} ⊆ [0..d_{j-1}] stated as S_j ⊆ [0..d_j] for j ≥ 1", "Eq. (3) reconstructed (S_0 = {0}, trim at d_j)", "invariant read for the Lawler–Moore sets (the 'by construction' trimming of Eq. 3c discussed on l. 29); the new algorithm's sets coincide with these under sorted deadlines (C08)"],
+  "convention_risks": ["[0..d] rendered as x ≤ d on ℕ (lower bound 0 automatic)", "no bound j ≤ n: p, d beyond n arbitrary, statement still the paper's invariant"],
+  "nonvacuity_witness": "p = d = fun _ => 0, j = 1: lmS = {0} ⊆ {x | x ≤ 0}",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The step 'S_{j-1} ⊆ [0..d_{j-1}] by construction' is exactly the Lean statement after a declared index shift; no premise is added and none dropped (the invariant for LM sets needs no sortedness).",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C07",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "lmS as in C05. claim: for all n, p, d with d i <= d k whenever 1 <= i <= k <= n, and every j with 1 <= j <= n: lmS p d (j-1) equals the union of L = {x ∈ lmS(j-1) | x + p j <= d j} and R = {x ∈ lmS(j-1) | d j < x + p j and x <= d j}, and L and R are disjoint.",
+  "binders": [
+    {"binder": "n : ℕ", "bin": "TYPING", "citation": "l. 3"},
+    {"binder": "p d : ℕ → ℕ", "bin": "TYPING", "citation": "l. 3, 7"},
+    {"binder": "∀ i k, 1 ≤ i → i ≤ k → k ≤ n → d i ≤ d k", "bin": "STANDING", "citation": "l. 19 EDF order; assumptions.md"},
+    {"binder": "j, 1 ≤ j, j ≤ n", "bin": "TYPING", "citation": "l. 31 (j ∈ [n], S_{j-1} with j-1 ≥ 0)"},
+    {"binder": "L_{j-1} as x + p j ≤ d j", "bin": "SOURCE", "citation": "l. 31, S_{j-1} ∩ [0..d_j − p_j] with integer subtraction"},
+    {"binder": "R_{j-1} as d j < x + p j ∧ x ≤ d j", "bin": "SOURCE", "citation": "l. 31, S_{j-1} ∩ (d_j − p_j..d_j]"},
+    {"binder": "'split S_j' read as S_{j-1}", "bin": "DECLARED", "citation": "l. 31; definitions on the same line split S_{j-1}"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["'split S_j' read as S_{j-1} (typo fix, benign)", "EDF sortedness made explicit (standing assumption, l. 19)", "Eq. (3) reconstructed"],
+  "convention_risks": ["integer intervals encoded additively, avoiding truncated ℕ subtraction; when p_j > d_j, L is empty and R = S_{j-1} ∩ [0..d_j], matching integer semantics", "j - 1 with j ≥ 1: no truncation"],
+  "nonvacuity_witness": "n = 1, p = d = fun _ => 0, j = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "The Lean statement asserts that L_{j-1}, R_{j-1} as defined on l. 31 partition S_{j-1}, under the paper's standing EDF order; intervals are encoded correctly on ℕ.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C08",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "lmS as in C05. tildeOf p d S = {y + p | y ∈ S, y + p <= d}. newS 0 = {0}; newS (j+1) = tildeOf (p(j+1)) (d(j+1)) (newS j) ∪ newS j. (tildeS, dmax defined but unused in claim.) claim: for all n, p, d with d nondecreasing on 1..n, and every j <= n, newS p d j = lmS p d j.",
+  "binders": [
+    {"binder": "n : ℕ", "bin": "TYPING", "citation": "l. 3"},
+    {"binder": "p d : ℕ → ℕ", "bin": "TYPING", "citation": "l. 3, 7"},
+    {"binder": "∀ i k, 1 ≤ i → i ≤ k → k ≤ n → d i ≤ d k", "bin": "STANDING", "citation": "l. 19 EDF order; assumptions.md"},
+    {"binder": "j ≤ n", "bin": "TYPING", "citation": "l. 21 (S_0..S_n)"},
+    {"binder": "newS: S̃_j = (S_{j-1} ∩ [0..d_j − p_j]) + p_j, S_j = S̃_j ∪ S_{j-1}", "bin": "SOURCE", "citation": "l. 31"},
+    {"binder": "lmS (reconstructed Eq. 3)", "bin": "DECLARED", "citation": "l. 21, 29; declared reconstruction"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 1, "TYPING": 3, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["EDF sortedness made explicit (standing assumption)", "step identity S_j = S̃_j ∪ S_{j-1} stated as equality of the whole iterated sequences (equivalent by induction; matches l. 70 'the sets themselves are after each iteration the same')", "Eq. (3) reconstructed"],
+  "convention_risks": ["L_{j-1} rendered as y + p ≤ d (no truncated subtraction)", "unused auxiliary defs tildeS, dmax do not affect the claim"],
+  "nonvacuity_witness": "n = 0 (j = 0 trivial); substantive: n = 1, p 1 = 1, d 1 = 1, j = 1 gives {0,1} on both sides",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "newS is exactly the paper's new update on l. 31 and the conclusion is that it reproduces the Lawler–Moore sets, under the standing EDF order which the paper's invariant needs.",
+  "reviewer": "subagent"
+}
+]}

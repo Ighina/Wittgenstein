@@ -1,0 +1,33 @@
+{"audits": [{
+  "claim_id": "C11",
+  "verdict": "FAITHFUL",
+  "scope": "FULL_CLAIM",
+  "back_translation": "For every natural n and every function c : N -> C such that c is injective on {0,...,n} (for a,b <= n, c a = c b implies a = b), and for all naturals i, j <= n with i != j: (1/(c_j - c_i)) * (prod_{k in {0..n}, k != j} (c_j - c_k)) / (prod_{k in {0..n}, k != i} (c_i - c_k)) equals (-1)^(j-i) [integer power in C] * g(i) / (c_j - c_i) * g(j)^{-1}, where g(m) = 1 if m = n; else if m = 0 then (-1)^n * prod_{k<n} (c_n - c_k) / prod_{k<n} (c_{n-k} - c_0); else prod_{k<n} (c_n - c_k) / ((-1)^(n-m) * prod_{k in {0..n}, k != m} (c_m - c_k)).",
+  "binders": [
+    {"binder": "n : Nat", "bin": "TYPING", "citation": "l. 239-244 (nodes c_0..c_n), l. 1.1 V in R^{(n+1)x(n+1)}"},
+    {"binder": "c : Nat -> Complex (only c 0..c n used)", "bin": "TYPING", "citation": "l. 239 'distinct real or complex numbers'; C contains R so the complex statement covers both readings"},
+    {"binder": "hc : forall a b <= n, c a = c b -> a = b", "bin": "SOURCE", "citation": "l. 239 'Let c_i (0<=i<=n) be distinct'"},
+    {"binder": "i j : Nat, i <= n, j <= n", "bin": "TYPING", "citation": "indices of W (n+1)x(n+1), 0-based like c_0..c_n, l. 239-244"},
+    {"binder": "i != j", "bin": "SOURCE", "citation": "l. 241-243 case 'i != j'"},
+    {"binder": "def gbinom (2.8)/(2.9)", "bin": "SOURCE", "citation": "l. 198-219: (2.8) for 0<i<n, (2.9) binom(c_n,c_n)=1 and binom(c_n,c_0)"},
+    {"binder": "def prodForm / binomForm", "bin": "SOURCE", "citation": "l. 241-243, both i != j branches"}
+  ],
+  "bin_counts": {"SOURCE": 4, "STANDING": 0, "TYPING": 3, "DECLARED": 0, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [],
+  "convention_risks": [
+    "(-1)^(n-i) uses Nat subtraction; only reached when 0<i<n and i != n, so no truncation",
+    "c (n-k) with k in range n: n-k >= 1, no truncation; matches c_{n-k} of (2.9)",
+    "(-1)^{j-i} encoded as zpow with integer exponent, so negative j-i is handled correctly",
+    "division/inverse: all denominators (c_j-c_i, node-difference products, gbinom values) are nonzero under hc, so x/0=0 is never triggered",
+    "n = 0: i=0=n gives gbinom=1 consistent with (2.9); the i != j case is empty, matching the paper",
+    "gbinom checks i = n before i = 0, matching (2.9) where binom(c_n,c_n)=1; for n>0 the cases are disjoint"
+  ],
+  "nonvacuity_witness": "n = 1, c k = k, i = 0, j = 1",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Lean states exactly the second equality of Theorem 2.2 for i != j, with the generalized binomial coefficient defined literally by (2.8) for 0<i<n and (2.9) for i in {0,n}; distinctness is the only premise and it is the paper's. The claim record restricts itself to this equality (the first equality is C10), so the scope is the full record.",
+  "reviewer": "subagent"
+}]}

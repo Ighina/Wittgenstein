@@ -1,0 +1,156 @@
+{"audits": [
+{
+  "claim_id": "C01",
+  "verdict": "UNFAITHFUL",
+  "scope": "WEAKENED_CONCLUSION",
+  "back_translation": "chi(x,a) := ||x-a|| / (sqrt(1+||x||^2) * sqrt(1+||a||^2)) for x,a in C (real-valued). claim: for every complex a there is a real C such that for every complex x with x != a, max(1, 1/||x-a||) <= 1/chi(x,a) and 1/chi(x,a) <= C * max(1, 1/||x-a||).",
+  "binders": [
+    {"binder": "a : C (outer forall)", "bin": "TYPING", "citation": "l. 13: archimedean |x|_v = |sigma(x)|, sigma : kappa -> C; l. 44 'Fix a'"},
+    {"binder": "C : R (exists, after a, before x)", "bin": "SOURCE", "citation": "l. 44 'constant C depending only on |a|_v'"},
+    {"binder": "x : C", "bin": "TYPING", "citation": "l. 44 'x in kappa', image under sigma"},
+    {"binder": "x != a", "bin": "DECLARED", "citation": "implicit: 1/|x-a|_v and 1/chi undefined at x = a; declared in docstring"}
+  ],
+  "bin_counts": {"SOURCE": 1, "STANDING": 0, "TYPING": 2, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Only the archimedean case of chi (l. 27-33) is formalised; the paper's claim (l. 44-47) is for every place v, including the non-archimedean chi of l. 15-21.",
+    "x ranges over all of C rather than sigma(kappa) (harmless generalisation).",
+    "'C depending only on |a|_v' is rendered as forall a exists C, which lets C depend on a itself, not only on |a| (slightly weaker than the source's dependence statement)."
+  ],
+  "convention_risks": [
+    "1/||x-a|| and 1/chi: x = a excluded by hypothesis, and chi > 0 for x != a, so no division-by-zero junk",
+    "Real.sqrt arguments 1+||.||^2 are positive"
+  ],
+  "nonvacuity_witness": "a = 0, x = 1",
+  "underspecified_source": true,
+  "first_mismatch": "The non-archimedean case is dropped: the paper asserts the two-sided bound for every place v, but Lean only covers chi of l. 30. The non-archimedean chi (l. 18) uses the binary symbol '|x|_v ∨ |a|_v', which the paper defines only as the unary r^∨ = max{1,r} (l. 24). So that case cannot be stated without choosing a reading: max{1,|x|_v,|a|_v} makes the claim true, max{|x|_v,|a|_v} makes the lower bound fail when |x|_v,|a|_v < 1.",
+  "suggested_fix": "Add a conjunct for a non-archimedean place, e.g. over Q_p (or a field with a nonarchimedean absolute value): forall a, exists C, forall x != a, max 1 (1/|x-a|) <= 1/chiNA x a <= C * max 1 (1/|x-a|), where chiNA x a = |x-a| / max 1 (max |x| |a|). Declare the reading of '∨' in the docstring. To match 'depending only on |a|_v', state it as exists f : R -> R, forall a x, ... <= f |a| * ...",
+  "rationale": "The archimedean part is rendered correctly, but it covers only part of a claim made for all places. The rest depends on an undefined binary ∨ in the paper's non-archimedean chi.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C06",
+  "verdict": "UNFAITHFUL",
+  "scope": "STRENGTHENED_HYPOTHESES",
+  "back_translation": "N S x a := sum over primes p dividing |x-a| (as a natural number) with p not in S of (multiplicity of p in |x-a|) * log p; for x = a this is the empty sum 0. h x := log(sqrt(1 + x^2)). claim: for every finite set S of naturals all of which are prime, every q : N and every injective a : Fin q -> Z, there is a real C such that for all but finitely many integers x, (q - 1) * h x <= sum_{j < q} N S x (a j) + C (q - 1 computed in R).",
+  "binders": [
+    {"binder": "S : Finset N", "bin": "STANDING", "citation": "l. 13, l. 84: S finite subset of M_kappa containing all archimedean places; for kappa = Q encoded as {inf} ∪ S"},
+    {"binder": "forall p in S, p.Prime", "bin": "TYPING", "citation": "elements of S are places, i.e. primes of Q (l. 7, 13)"},
+    {"binder": "q : N", "bin": "SOURCE", "citation": "l. 145 'a_1, ..., a_q'"},
+    {"binder": "a : Fin q -> Z", "bin": "EXCESS", "citation": "l. 145: a_j in kappa-bar, kappa arbitrary number field. Lean fixes kappa = Q and a_j in Z (declared specialisation; it makes the statement an instance)"},
+    {"binder": "Function.Injective a", "bin": "SOURCE", "citation": "l. 145 'distinct'"},
+    {"binder": "exists C before the cofinite x", "bin": "SOURCE", "citation": "l. 148 '+ O(1)', uniform in x (assumptions.md)"},
+    {"binder": "x : Z, forall^f cofinite", "bin": "SOURCE", "citation": "l. 145 'all but finitely many algebraic integers x in kappa'; for kappa = Q the algebraic integers are Z"}
+  ],
+  "bin_counts": {"SOURCE": 4, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 1},
+  "added_hypotheses": ["kappa = Q", "a_j in Z (instead of a_j in kappa-bar)"],
+  "dropped_hypotheses": [],
+  "deviations": ["Specialisation to kappa = Q and integral a_j. It is declared in the docstring, but it is not benign: proving the Lean claim would not prove Theorem 1.4."],
+  "convention_risks": [
+    "x = a_j gives N = 0 via natAbs 0 and primeFactors 0 = empty; only finitely many such x, absorbed by the cofinite filter",
+    "q = 0 makes the inequality (-1) h x <= C, which is trivial and harmless",
+    "N uses eq. (5) / l. 41 with the max{1,...} reading of '∨'; under the max(|x|_p,|a|_p) reading N would be no larger, so the Lean N is the weaker (larger-RHS) choice and a refutation stays valid",
+    "h: H_Q(x) = sqrt(1+x^2) for integer x, since every |x|_p <= 1 (l. 64-71); correct"
+  ],
+  "nonvacuity_witness": "S = empty, q = 2, a = ![0, 1]",
+  "underspecified_source": false,
+  "first_mismatch": "The Lean claim is the instance kappa = Q, a_j in Z of a theorem stated for every number field kappa and all distinct a_j in kappa-bar. The extra hypotheses make it an instance, so proving it would not establish Theorem 1.4.",
+  "suggested_fix": "A full statement needs heights over number fields, which Mathlib lacks. Use this file for refutation only: a proof of ¬claim refutes Theorem 1.4, because the instance (S, N, h, cofinite quantifier, O(1) scope) is rendered correctly. A proof of claim must not be reported as verifying the theorem.",
+  "rationale": "The instance is faithful (N, h, the order exists C then cofinite x, distinctness). Its scope is a specialisation, so it is a sound refutation target but not the full claim.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C07",
+  "verdict": "UNFAITHFUL",
+  "scope": "STRENGTHENED_HYPOTHESES",
+  "back_translation": "N, h as in C06 (N S x a = sum over primes p not in S of ord_p(x-a) log p, 0 when x = a; h x = log sqrt(1+x^2)). claim: for every finite set S of primes and all integers a1 != a2, there is a real C such that for all but finitely many integers x, h x <= N S x a1 + N S x a2 + C.",
+  "binders": [
+    {"binder": "S : Finset N", "bin": "STANDING", "citation": "l. 13, 84"},
+    {"binder": "forall p in S, p.Prime", "bin": "TYPING", "citation": "places of Q (l. 7, 13)"},
+    {"binder": "a1 a2 : Z", "bin": "EXCESS", "citation": "l. 152: a_1, a_2 in kappa-bar, kappa arbitrary. Lean fixes kappa = Q, a_j in Z (declared specialisation)"},
+    {"binder": "a1 != a2", "bin": "SOURCE", "citation": "l. 152 'distinct'"},
+    {"binder": "exists C before x", "bin": "SOURCE", "citation": "l. 155 '+ O(1)'"},
+    {"binder": "x : Z, forall^f cofinite", "bin": "EXCESS", "citation": "l. 152 'all but finitely many simple numbers x in kappa'. Restricting x to integers (which are simple, l. 159) is a further specialisation; the paper's claim implies it, but it is weaker than the paper's claim"},
+    {"binder": "N(x,inf) omitted (= 0)", "bin": "DECLARED", "citation": "eq. (6), l. 101-108: S^c(1/x) is empty for x in Z, so N(x,inf) = O(1)"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 1, "TYPING": 1, "DECLARED": 1, "EXCESS": 2},
+  "added_hypotheses": ["kappa = Q", "a_j in Z", "x restricted to Z (a subset of the simple numbers)"],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Specialisation to kappa = Q, integral a_j, integral x (declared, not benign for proof direction).",
+    "N(x,inf) = 0 substituted, which is correct by eq. (6). The literal l. 19 formula chi_v(x,inf) = 1/|x|_v (no max) would give N(x,inf) = -sum ord_p(x) log p <= 0, making the paper's RHS smaller. So the Lean claim is weaker than that reading and a refutation remains valid under both."
+  ],
+  "convention_risks": [
+    "x = a_i gives N = 0 via natAbs 0; finitely many x, absorbed by cofinite",
+    "the '∨' reading in l. 18 only lowers N under the alternative reading, so the Lean N gives the weakest (refutation-safe) RHS",
+    "docstring's 'chi_p(x,inf) = 1/max(1,|x|_p)' is not literally l. 19; the substitution is nevertheless justified by eq. (6)"
+  ],
+  "nonvacuity_witness": "S = empty, a1 = 0, a2 = 1",
+  "underspecified_source": false,
+  "first_mismatch": "The Lean claim is the instance kappa = Q, a_1, a_2 in Z, x ranging over Z, of a theorem stated for every number field, all distinct a_j in kappa-bar and all simple x. The specialisation makes it an instance: the paper implies it, but it does not imply the paper.",
+  "suggested_fix": "Use it as a refutation target only: ¬claim refutes Theorem 1.5. A full statement needs number-field heights and ideal factorisations of simple numbers, which are not in Mathlib. A proof of claim must not be reported as verifying Theorem 1.5.",
+  "rationale": "The instance is rendered correctly and the paper's Theorem 1.5 implies it, so it is a sound refutation target. Its scope is a specialisation.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C08",
+  "verdict": "FAITHFUL_WITH_DEVIATIONS",
+  "scope": "FULL_CLAIM",
+  "back_translation": "rad n := product of the distinct prime factors of the natural number n (rad 0 = rad 1 = 1, empty product). claim: there is a real C such that for all integers a, b, c with a, b, c nonzero, IsCoprime a b, IsCoprime b c, IsCoprime a c, a + b = c, and (a squarefree or b squarefree or c squarefree), max(|a|,|b|,|c|) (cast to R) <= C * rad(|a*b*c|).",
+  "binders": [
+    {"binder": "C : R (outermost exists)", "bin": "SOURCE", "citation": "l. 168 'C is an absolute constant'"},
+    {"binder": "a b c : Z", "bin": "SOURCE", "citation": "l. 161 'integers a, b, c'"},
+    {"binder": "a != 0, b != 0, c != 0", "bin": "SOURCE", "citation": "l. 161 'nonzero'"},
+    {"binder": "IsCoprime a b", "bin": "SOURCE", "citation": "l. 161 'relatively prime'"},
+    {"binder": "IsCoprime b c, IsCoprime a c", "bin": "DECLARED", "citation": "l. 161 'relatively prime': pairwise rendering. Declared in docstring; equivalent to gcd(a,b,c) = 1 under a + b = c (assumptions.md), so it does not make the claim easier"},
+    {"binder": "a + b = c", "bin": "SOURCE", "citation": "l. 161"},
+    {"binder": "Squarefree a ∨ Squarefree b ∨ Squarefree c", "bin": "SOURCE", "citation": "l. 161 'one of a, b, c only has prime factors of power 1'"}
+  ],
+  "bin_counts": {"SOURCE": 6, "STANDING": 0, "TYPING": 0, "DECLARED": 1, "EXCESS": 0},
+  "added_hypotheses": [],
+  "dropped_hypotheses": [],
+  "deviations": ["'relatively prime' rendered as pairwise IsCoprime. It is equivalent to collective coprimality given a + b = c, since a common prime of two of a, b, c divides the third."],
+  "convention_risks": [
+    "rad uses Nat.primeFactors of |abc|; |abc| >= 1 since a, b, c are nonzero, so rad is never the junk value of 0",
+    "Squarefree on Z: ±1 is squarefree, which matches 'only prime factors of power 1' read vacuously",
+    "max of |.| over Z cast to R: exact"
+  ],
+  "nonvacuity_witness": "a = 1, b = 1, c = 2 (all squarefree, pairwise coprime)",
+  "underspecified_source": false,
+  "first_mismatch": null,
+  "suggested_fix": null,
+  "rationale": "Every premise and the conclusion match l. 161-168, with an absolute constant quantified outermost. The only deviation is the declared, equivalent pairwise-coprimality rendering.",
+  "reviewer": "subagent"
+},
+{
+  "claim_id": "C28",
+  "verdict": "UNFAITHFUL",
+  "scope": "STRENGTHENED_HYPOTHESES",
+  "back_translation": "claim: there is a real c such that for all integers a, b not both zero, |a + b sqrt2| <= c |a - b sqrt2| and |a - b sqrt2| <= c |a + b sqrt2|.",
+  "binders": [
+    {"binder": "c : R (outermost exists)", "bin": "SOURCE", "citation": "l. 478 'a constant c(kappa)': depends only on kappa"},
+    {"binder": "kappa = Q(sqrt 2) (fixed by the encoding)", "bin": "EXCESS", "citation": "l. 478 is asserted for the arbitrary number field kappa of Theorem 1.4 (l. 1, 145). Declared specialisation"},
+    {"binder": "a b : Z (y = a + b sqrt2 in O_kappa = Z[sqrt2])", "bin": "TYPING", "citation": "l. 473 'y ... is an algebraic integer', under the record's reading that y ranges over all algebraic integers of kappa"},
+    {"binder": "a != 0 ∨ b != 0", "bin": "DECLARED", "citation": "y = 1/(x'Q(x)) is nonzero (l. 473); for y = 0 the bound is trivial anyway"},
+    {"binder": "the two inequalities (v, w = the two real embeddings, both orders)", "bin": "SOURCE", "citation": "l. 478 'for any Archimedean v, w'; l. 13 |y|_v = |sigma(y)| at real places"}
+  ],
+  "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 1, "DECLARED": 1, "EXCESS": 1},
+  "added_hypotheses": ["kappa = Q(sqrt 2)"],
+  "dropped_hypotheses": [],
+  "deviations": [
+    "Specialisation to kappa = Q(sqrt 2) (declared; instance only).",
+    "Reading: the paper states the bound for the specific y = 1/(x'Q(x)) of l. 473, which lies in K, not necessarily kappa. Lean asserts it for every nonzero algebraic integer of kappa. This follows the claim record and the uniformity 'c(kappa)' (dependence on kappa only), but it is an interpretive generalisation. A refutation through units (1+sqrt2)^n refutes the general sentence 'c(kappa) for algebraic integers y', and refutes the paper's proof step only to the extent that its y can be such elements."
+  ],
+  "convention_risks": [
+    "Real.sqrt 2 is the genuine sqrt; the embeddings a ± b sqrt2 are the two real places of Q(sqrt2), correctly using |.|_v = |sigma(.)|",
+    "y = 0 excluded; neither side is ever 0 for (a,b) != (0,0) because sqrt2 is irrational"
+  ],
+  "nonvacuity_witness": "a = 1, b = 0",
+  "underspecified_source": false,
+  "first_mismatch": "The Lean claim is the instance kappa = Q(sqrt 2) of a statement made for an arbitrary number field. It also quantifies over every nonzero algebraic integer y of kappa, whereas the source sentence concerns the particular y = 1/(x'Q(x)) of l. 473, which is in K.",
+  "suggested_fix": "Use it as a refutation target only. Its negation refutes the general sentence 'exists c(kappa) with |y|_v <= c(kappa)|y|_w for all algebraic integers y'. Record that this is the claim record's reading of l. 478. A proof of claim would not establish the step for general kappa.",
+  "rationale": "The embeddings and the uniform constant are encoded correctly for Q(sqrt 2). Its scope is a single-field instance, under a defensible but interpretive reading in which y ranges over all algebraic integers.",
+  "reviewer": "subagent"
+}
+]}

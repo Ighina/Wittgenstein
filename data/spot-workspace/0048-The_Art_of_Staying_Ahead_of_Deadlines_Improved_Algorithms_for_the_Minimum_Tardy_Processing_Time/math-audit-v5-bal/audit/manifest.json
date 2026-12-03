@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "claims": {
+    "C05": {
+      "claim_id": "C05",
+      "version": 2,
+      "state": "PROVED",
+      "statement_file": "Claims/C05.lean",
+      "statement_sha256": "cb6f290977dce1937dcc49a767ca582619c981ea637eb39478eae4547b0f42a5",
+      "export": "PaperAudit.C05.claim",
+      "supporting_definitions": [
+        "lmStep",
+        "lmS"
+      ],
+      "statement_audit": {
+        "claim_id": "C05",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "lmStep p d S := {x | (x in S or exists y in S, x = y + p) and x <= d}, i.e. (S + {0,p}) intersected with [0..d] over the naturals. lmS p d 0 = {0}; lmS p d (j+1) = lmStep (p (j+1)) (d (j+1)) (lmS p d j), so job j+1 (1-based) is processed at step j+1. claim: for every n : N and p d : N -> N, if d is monotone on indices 1..n (1 <= i <= k <= n implies d i <= d k), then lmS p d n equals the set of t : N such that there is a finite set J of naturals with J subset of [1..n], for every j in J the sum of p i over i in J with i <= j is at most d j, and t = sum of p j over J.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 13, l. 19 (n jobs, [n] = {1..n} l. 17)"
+          },
+          {
+            "binder": "p d : N -> N (values outside 1..n irrelevant)",
+            "bin": "TYPING",
+            "citation": "l. 13 (integer processing times and deadlines); S_j subset of [0..P] l. 21 presumes integers. Allowing p_j = 0 is a harmless generalisation."
+          },
+          {
+            "binder": "forall i k, 1 <= i -> i <= k -> k <= n -> d i <= d k",
+            "bin": "STANDING",
+            "citation": "l. 19 (EDF: jobs w.l.o.g. in sorted order of deadlines; the indexing i <= j in the feasibility constraint presupposes this order)"
+          },
+          {
+            "binder": "lmS 0 = {0}",
+            "bin": "DECLARED",
+            "citation": "docstring; standard Lawler-Moore initialisation, eq. (3a) not printed in the manuscript"
+          },
+          {
+            "binder": "lmStep: S_j = (S_{j-1} + {0,p_j}) cap [0..d_j]",
+            "bin": "DECLARED",
+            "citation": "docstring; reconstructed from l. 21-23 (two-step construction (3b)-(3c)), l. 29 ('trim the current set S_j + {0,p_j} by its processing times greater than d_j'), l. 31-33 (S_j = S~_j cup S_{j-1}, invariant S_{j-1} subset [0..d_{j-1}])"
+          },
+          {
+            "binder": "RHS feasibility: forall j in J, sum_{i in J, i<=j} p_i <= d_j",
+            "bin": "SOURCE",
+            "citation": "l. 19 ('for all j in J' read as J*, an evident typo; declared)"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 1,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "DP equations (3a)-(3c) are referenced but not printed in the manuscript; reconstructed as S_0 = {0}, S_j = (S_{j-1} + {0,p_j}) cap [0..d_j], consistent with l. 29 and l. 31-33",
+          "'for all j in J' (l. 19) read as 'for all j in J*'",
+          "EDF ordering d_1 <= ... <= d_n made an explicit hypothesis (standing assumption l. 19)"
+        ],
+        "convention_risks": [
+          "Nat-valued p allows p_j = 0; claim remains meaningful (zero job adds nothing), generalisation only",
+          "Lean trims old elements of S_{j-1} by d_j too; harmless under the EDF hypothesis since S_{j-1} subset [0..d_{j-1}] subset [0..d_j]",
+          "Empty J gives t = 0, matching S_0 = {0} and 0 <= d_n in Nat",
+          "Set equality is stronger than 'optimum = max S_n' and implies it (both sides finite, nonempty)"
+        ],
+        "nonvacuity_witness": "n = 1, p 1 = 1, d 1 = 1: hypothesis holds; both sides equal {0, 1}. n = 2, p = (2,2), d = (2,3): both sides {0, 2}.",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The Lean statement asserts S_n is exactly the set of totals of EDF-feasible subsets, which yields 'optimal value = max S_n' with the paper's own feasibility constraint (l. 19). The only deviations are the reconstruction of the unprinted DP equations, which the text at l. 29-33 pins down, and making the standing EDF order explicit; neither makes the claim easier.",
+        "reviewer": "subagent",
+        "statement_sha256": "cb6f290977dce1937dcc49a767ca582619c981ea637eb39478eae4547b0f42a5"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 241.8,
+        "compiler_feedback": "C05.lean:68:43: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC05.lean:79:28: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC05.lean:81:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\n'PaperAudit.C05.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "937d90bb538cf18211920e3ed218a0adee267aacb7467cf34e62b3002d1764af"
+    },
+    "C06": {
+      "claim_id": "C06",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C06.lean",
+      "statement_sha256": "ca220c35ea5c5b0a0bd6c5e3c1e2e7c08b25491903231a831b90844280e06b9b",
+      "export": "PaperAudit.C06.claim",
+      "supporting_definitions": [
+        "lmStep",
+        "lmS"
+      ],
+      "statement_audit": {
+        "claim_id": "C06",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "lmStep and lmS as in C05 (S_0 = {0}, S_{j+1} = {x | (x ∈ S_j ∨ ∃ y ∈ S_j, x = y + p(j+1)) ∧ x ≤ d(j+1)}). claim: for all p d : N -> N and all j : N with 1 <= j, every x in lmS p d j satisfies x <= d j.",
+        "binders": [
+          {
+            "binder": "p d : ℕ → ℕ",
+            "bin": "TYPING",
+            "citation": "l. 3, 7"
+          },
+          {
+            "binder": "j : ℕ",
+            "bin": "TYPING",
+            "citation": "l. 31 (index j-1 of S_{j-1}); Lean ranges over all j, a harmless generalisation of j ∈ [n]"
+          },
+          {
+            "binder": "1 ≤ j",
+            "bin": "DECLARED",
+            "citation": "docstring: d_0 undefined; S_0 = {0}. Benign: index shift j-1 -> j with j-1 >= 1; the j = 0 case would hold anyway"
+          },
+          {
+            "binder": "lmS (reconstructed Eq. 3)",
+            "bin": "DECLARED",
+            "citation": "l. 21, 29; declared reconstruction"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 0,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "index shift: S_{j-1} ⊆ [0..d_{j-1}] stated as S_j ⊆ [0..d_j] for j ≥ 1",
+          "Eq. (3) reconstructed (S_0 = {0}, trim at d_j)",
+          "invariant read for the Lawler–Moore sets (the 'by construction' trimming of Eq. 3c discussed on l. 29); the new algorithm's sets coincide with these under sorted deadlines (C08)"
+        ],
+        "convention_risks": [
+          "[0..d] rendered as x ≤ d on ℕ (lower bound 0 automatic)",
+          "no bound j ≤ n: p, d beyond n arbitrary, statement still the paper's invariant"
+        ],
+        "nonvacuity_witness": "p = d = fun _ => 0, j = 1: lmS = {0} ⊆ {x | x ≤ 0}",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The step 'S_{j-1} ⊆ [0..d_{j-1}] by construction' is exactly the Lean statement after a declared index shift; no premise is added and none dropped (the invariant for LM sets needs no sortedness).",
+        "reviewer": "subagent",
+        "statement_sha256": "ca220c35ea5c5b0a0bd6c5e3c1e2e7c08b25491903231a831b90844280e06b9b"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 146.0,
+        "compiler_feedback": "'PaperAudit.C06.proved' depends on axioms: [propext, Quot.sound]"
+      },
+      "proof_sha256": "7018f74609dcffe0f7c495856c1f0b7359f1c24836ca5a814dfd5c8d19fd0ea2"
+    },
+    "C07": {
+      "claim_id": "C07",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C07.lean",
+      "statement_sha256": "19b1996d56d0d4eb04678beaca12449becd8c8307843611d82f5cecad3de54b4",
+      "export": "PaperAudit.C07.claim",
+      "supporting_definitions": [
+        "lmStep",
+        "lmS"
+      ],
+      "statement_audit": {
+        "claim_id": "C07",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "lmS as in C05. claim: for all n, p, d with d i <= d k whenever 1 <= i <= k <= n, and every j with 1 <= j <= n: lmS p d (j-1) equals the union of L = {x ∈ lmS(j-1) | x + p j <= d j} and R = {x ∈ lmS(j-1) | d j < x + p j and x <= d j}, and L and R are disjoint.",
+        "binders": [
+          {
+            "binder": "n : ℕ",
+            "bin": "TYPING",
+            "citation": "l. 3"
+          },
+          {
+            "binder": "p d : ℕ → ℕ",
+            "bin": "TYPING",
+            "citation": "l. 3, 7"
+          },
+          {
+            "binder": "∀ i k, 1 ≤ i → i ≤ k → k ≤ n → d i ≤ d k",
+            "bin": "STANDING",
+            "citation": "l. 19 EDF order; assumptions.md"
+          },
+          {
+            "binder": "j, 1 ≤ j, j ≤ n",
+            "bin": "TYPING",
+            "citation": "l. 31 (j ∈ [n], S_{j-1} with j-1 ≥ 0)"
+          },
+          {
+            "binder": "L_{j-1} as x + p j ≤ d j",
+            "bin": "SOURCE",
+            "citation": "l. 31, S_{j-1} ∩ [0..d_j − p_j] with integer subtraction"
+          },
+          {
+            "binder": "R_{j-1} as d j < x + p j ∧ x ≤ d j",
+            "bin": "SOURCE",
+            "citation": "l. 31, S_{j-1} ∩ (d_j − p_j..d_j]"
+          },
+          {
+            "binder": "'split S_j' read as S_{j-1}",
+            "bin": "DECLARED",
+            "citation": "l. 31; definitions on the same line split S_{j-1}"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 1,
+          "TYPING": 3,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "'split S_j' read as S_{j-1} (typo fix, benign)",
+          "EDF sortedness made explicit (standing assumption, l. 19)",
+          "Eq. (3) reconstructed"
+        ],
+        "convention_risks": [
+          "integer intervals encoded additively, avoiding truncated ℕ subtraction; when p_j > d_j, L is empty and R = S_{j-1} ∩ [0..d_j], matching integer semantics",
+          "j - 1 with j ≥ 1: no truncation"
+        ],
+        "nonvacuity_witness": "n = 1, p = d = fun _ => 0, j = 1",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "The Lean statement asserts that L_{j-1}, R_{j-1} as defined on l. 31 partition S_{j-1}, under the paper's standing EDF order; intervals are encoded correctly on ℕ.",
+        "reviewer": "subagent",
+        "statement_sha256": "19b1996d56d0d4eb04678beaca12449becd8c8307843611d82f5cecad3de54b4"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 160.5,
+        "compiler_feedback": "C07.lean:60:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\n'PaperAudit.C07.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "9d71e16b7594293268c7ee283c247d960d02b48c7c78366ce3b40e81a3c77631"
+    },
+    "C08": {
+      "claim_id": "C08",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C08.lean",
+      "statement_sha256": "cf4af6a3157f944c1fbaae591e47532800596f42c3d6cdd0e62b44897ba77ccc",
+      "export": "PaperAudit.C08.claim",
+      "supporting_definitions": [
+        "lmStep",
+        "lmS",
+        "tildeOf",
+        "newS",
+        "tildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C08",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "lmS as in C05. tildeOf p d S = {y + p | y ∈ S, y + p <= d}. newS 0 = {0}; newS (j+1) = tildeOf (p(j+1)) (d(j+1)) (newS j) ∪ newS j. (tildeS, dmax defined but unused in claim.) claim: for all n, p, d with d nondecreasing on 1..n, and every j <= n, newS p d j = lmS p d j.",
+        "binders": [
+          {
+            "binder": "n : ℕ",
+            "bin": "TYPING",
+            "citation": "l. 3"
+          },
+          {
+            "binder": "p d : ℕ → ℕ",
+            "bin": "TYPING",
+            "citation": "l. 3, 7"
+          },
+          {
+            "binder": "∀ i k, 1 ≤ i → i ≤ k → k ≤ n → d i ≤ d k",
+            "bin": "STANDING",
+            "citation": "l. 19 EDF order; assumptions.md"
+          },
+          {
+            "binder": "j ≤ n",
+            "bin": "TYPING",
+            "citation": "l. 21 (S_0..S_n)"
+          },
+          {
+            "binder": "newS: S̃_j = (S_{j-1} ∩ [0..d_j − p_j]) + p_j, S_j = S̃_j ∪ S_{j-1}",
+            "bin": "SOURCE",
+            "citation": "l. 31"
+          },
+          {
+            "binder": "lmS (reconstructed Eq. 3)",
+            "bin": "DECLARED",
+            "citation": "l. 21, 29; declared reconstruction"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 1,
+          "TYPING": 3,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [],
+        "deviations": [
+          "EDF sortedness made explicit (standing assumption)",
+          "step identity S_j = S̃_j ∪ S_{j-1} stated as equality of the whole iterated sequences (equivalent by induction; matches l. 70 'the sets themselves are after each iteration the same')",
+          "Eq. (3) reconstructed"
+        ],
+        "convention_risks": [
+          "L_{j-1} rendered as y + p ≤ d (no truncated subtraction)",
+          "unused auxiliary defs tildeS, dmax do not affect the claim"
+        ],
+        "nonvacuity_witness": "n = 0 (j = 0 trivial); substantive: n = 1, p 1 = 1, d 1 = 1, j = 1 gives {0,1} on both sides",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "newS is exactly the paper's new update on l. 31 and the conclusion is that it reproduces the Lawler–Moore sets, under the standing EDF order which the paper's invariant needs.",
+        "reviewer": "subagent",
+        "statement_sha256": "cf4af6a3157f944c1fbaae591e47532800596f42c3d6cdd0e62b44897ba77ccc"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 147.1,
+        "compiler_feedback": "C08.lean:70:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC08.lean:83:62: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\n'PaperAudit.C08.proved' depends on axioms: [propext, Quot.sound]"
+      },
+      "proof_sha256": "35256017755fe6917ba63478280ab7b13a2cc06741b177b8938243a06ccd8a3d"
+    },
+    "C12": {
+      "claim_id": "C12",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C12.lean",
+      "statement_sha256": "c440b6b09e9f40fe36aaf870e9e3138e386b66073fbf319435e2e3199a921844",
+      "export": "PaperAudit.C12.claim",
+      "supporting_definitions": [
+        "tildeOf",
+        "newS",
+        "tildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C12",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "SUB_STEP",
+        "back_translation": "For all natural numbers n, all functions p, d : N -> N and every natural x with x <= dmax n d (dmax n d = max of d j over j in {1..n}, 0 if n = 0), the set of natural j with 1 <= j <= n, x in tildeS p d j and x not in newS p d (j-1) has ncard at most 1. Definitions: tildeOf p d S = {y + p | y in S, y + p <= d}; newS 0 = {0}, newS (j+1) = tildeOf (p (j+1)) (d (j+1)) (newS j) union newS j; tildeS j = tildeOf (p j) (d j) (newS (j-1)).",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7 (n jobs), l. 17 ([n] = {1..n})"
+          },
+          {
+            "binder": "p d : N -> N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7; integer processing times/deadlines (indicator strings l. 27, 48); only values on 1..n are used"
+          },
+          {
+            "binder": "x : N, x <= dmax n d",
+            "bin": "SOURCE",
+            "citation": "l. 58 'for any x in [0..d_max]'"
+          },
+          {
+            "binder": "def tildeOf / tildeS (S~_j = (S_{j-1} cap [0..d_j - p_j]) + p_j, y in [0..d-p] rendered y + p <= d)",
+            "bin": "SOURCE",
+            "citation": "l. 31"
+          },
+          {
+            "binder": "def newS (S_0 = {0}, S_j = S~_j cup S_{j-1})",
+            "bin": "SOURCE",
+            "citation": "l. 31; S_0 = {0} standing (assumptions.md)"
+          },
+          {
+            "binder": "def dmax = sup over Finset.Icc 1 n of d",
+            "bin": "SOURCE",
+            "citation": "l. 13 d_max = max d_j"
+          },
+          {
+            "binder": "set-builder index read as j (paper prints i)",
+            "bin": "DECLARED",
+            "citation": "l. 60; docstring 'i/j reading'"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 4,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [
+          "standing EDF ordering d_1 <= ... <= d_n (l. 19) is not assumed; this generalises the statement (Lean true => paper true), but a Lean refutation would have to be re-checked under sorted deadlines"
+        ],
+        "deviations": [
+          "bound index i in l. 60 read as j (printing slip)",
+          "no sortedness of deadlines assumed (generalisation, undeclared in this file)"
+        ],
+        "convention_risks": [
+          "ncard of an infinite set is 0: the index set is bounded by n, so finite",
+          "j - 1 natural subtraction: j >= 1 is enforced in the set",
+          "p_j = 0 allowed (generalisation; S~_j subset of S_{j-1} then)",
+          "p_j > d_j: tildeOf is empty, matching the empty integer interval [0..d_j - p_j]"
+        ],
+        "nonvacuity_witness": "n = 1, p = d = fun _ => 1, x = 1: index set = {1}, ncard 1",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": "optional: add (hd : MonotoneOn d (Set.Icc 1 n)) to match the standing EDF assumption exactly",
+        "rationale": "Claim record is a PROOF_STEP whose statement lines are exactly this step; Lean states it with the paper's l. 31 sets and the paper's range for x. Only deviations are the i/j slip and a harmless generalisation dropping deadline sortedness.",
+        "reviewer": "subagent",
+        "statement_sha256": "c440b6b09e9f40fe36aaf870e9e3138e386b66073fbf319435e2e3199a921844"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 164.9,
+        "compiler_feedback": "'PaperAudit.C12.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "929026f5df2348c8f3263a8ae993a9eee1be4d2b09812bff5f39d638c7e24467"
+    },
+    "C13": {
+      "claim_id": "C13",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C13.lean",
+      "statement_sha256": "9ac2aa15ee971f49c6232e1fe9ebc232850bd0e67819ef4e8a06be85b4d63862",
+      "export": "PaperAudit.C13.claim",
+      "supporting_definitions": [
+        "tildeOf",
+        "newS",
+        "tildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C13",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "SUB_STEP",
+        "back_translation": "For all n : N and p, d : N -> N: sum over j in {1..n} of ncard(tildeS p d j \\ newS p d (j-1)) equals sum over x in {0..dmax n d} (Finset.range (dmax+1)) of ncard {j | 1 <= j <= n and x in tildeS p d j \\ newS p d (j-1)}. Definitions tildeOf, newS, tildeS, dmax as in C12.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7, 17"
+          },
+          {
+            "binder": "p d : N -> N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7; integer data"
+          },
+          {
+            "binder": "def tildeOf / tildeS / newS",
+            "bin": "SOURCE",
+            "citation": "l. 31"
+          },
+          {
+            "binder": "def dmax",
+            "bin": "SOURCE",
+            "citation": "l. 13"
+          },
+          {
+            "binder": "summation index i read as j",
+            "bin": "DECLARED",
+            "citation": "l. 64; docstring"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [
+          "standing EDF ordering of deadlines (l. 19) not assumed (generalisation)"
+        ],
+        "deviations": [
+          "i read as j (printing slip)",
+          "no sortedness of deadlines assumed (generalisation, undeclared)",
+          "only the equality of l. 64 is stated; the trailing '<= d_max + 1' is C14"
+        ],
+        "convention_risks": [
+          "ncard junk value 0 on infinite sets: newS j and tildeS j are finite by induction, so ncard is the true cardinality",
+          "Finset.range (dmax+1) = {0..dmax} matches [0..d_max]",
+          "the equality silently requires S~_j subset of [0..d_max]; this is a consequence of the definitions (elements <= d_j <= dmax for j in 1..n), not a hypothesis, so nothing is assumed"
+        ],
+        "nonvacuity_witness": "n = 1, p = d = fun _ => 1: both sides equal 1",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": "optional: add MonotoneOn d (Set.Icc 1 n) to match the standing EDF assumption",
+        "rationale": "DERIVATION record; Lean states exactly the double-counting equality of l. 64 over the paper's sets with the paper's x-range. Deviations are the i/j slip and an order-free generalisation.",
+        "reviewer": "subagent",
+        "statement_sha256": "9ac2aa15ee971f49c6232e1fe9ebc232850bd0e67819ef4e8a06be85b4d63862"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 152.8,
+        "compiler_feedback": "C13.lean:73:41: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC13.lean:101:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC13.lean:101:57: warning: This simp argument is unused:\n  and_true\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [Set.mem_setOf_eq, hj.1, hj.2, true_and]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PaperAudit.C13.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "e7af024e9856050fb50727b90f34d4d2878ebdbdaa5c425ecbdacb7b177b99e1"
+    },
+    "C14": {
+      "claim_id": "C14",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C14.lean",
+      "statement_sha256": "280f2c55f5165250ad47058d2148ed52f7fb4d9546c25ea3c7690b0810d05836",
+      "export": "PaperAudit.C14.claim",
+      "supporting_definitions": [
+        "tildeOf",
+        "newS",
+        "tildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C14",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For all n : N and p, d : N -> N: sum over j in {1..n} of ncard(tildeS p d j \\ newS p d (j-1)) <= dmax n d + 1. Definitions as in C12.",
+        "binders": [
+          {
+            "binder": "n : N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7, 17"
+          },
+          {
+            "binder": "p d : N -> N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7"
+          },
+          {
+            "binder": "def tildeOf / tildeS / newS",
+            "bin": "SOURCE",
+            "citation": "l. 31"
+          },
+          {
+            "binder": "def dmax",
+            "bin": "SOURCE",
+            "citation": "l. 13"
+          },
+          {
+            "binder": "summation index i read as j",
+            "bin": "DECLARED",
+            "citation": "l. 56; docstring"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [
+          "standing EDF ordering of deadlines (l. 19) not assumed; declared in docstring ('no sortedness assumed'); generalisation, Lean true => paper true"
+        ],
+        "deviations": [
+          "i read as j (printing slip)",
+          "no sortedness of deadlines assumed (declared generalisation)"
+        ],
+        "convention_risks": [
+          "ncard of infinite sets is 0: all sets are finite by induction",
+          "n = 0: empty sum 0 <= 1, dmax = 0, consistent",
+          "inequality direction <= and constant d_max + 1 match l. 56"
+        ],
+        "nonvacuity_witness": "n = 1, p = d = fun _ => 1: LHS = 1 <= 2",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": "optional: add MonotoneOn d (Set.Icc 1 n) if a refutation is ever produced",
+        "rationale": "Lean states Lemma 3.2 verbatim over the paper's l. 31 sets with no extra premises; the only deviations are the i/j slip and a declared order-free generalisation.",
+        "reviewer": "subagent",
+        "statement_sha256": "280f2c55f5165250ad47058d2148ed52f7fb4d9546c25ea3c7690b0810d05836"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 155.8,
+        "compiler_feedback": "C14.lean:71:41: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC14.lean:99:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC14.lean:99:57: warning: This simp argument is unused:\n  and_true\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [Set.mem_setOf_eq, hj.1, hj.2, true_and]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PaperAudit.C14.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "bbd3bfe73ed6c4530ac255f58b5bef7d75d465a27c1b803026d458229fecf70c"
+    },
+    "C18": {
+      "claim_id": "C18",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C18.lean",
+      "statement_sha256": "26e3dd1e2482fe4371543595f7fad7c16aeb19b093e37d4f4e2c0ccb3e3cca8d",
+      "export": "PaperAudit.C18.claim",
+      "supporting_definitions": [
+        "mTildeOf",
+        "mS",
+        "mTildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C18",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "SUB_STEP",
+        "back_translation": "For all m, n : N, p, d : N -> N and x : Fin m -> N with x k <= dmax n d for every k: the set of natural j with 1 <= j <= n, x in mTildeS m p d j and x not in mS m p d (j-1) has ncard at most 1. Definitions: mTildeOf m p d S = {update y k (y k + p) | k : Fin m, y in S, y k + p <= d}; mS 0 = {0}, mS (j+1) = mTildeOf (p (j+1)) (d (j+1)) (mS j) union mS j; mTildeS j = mTildeOf (p j) (d j) (mS (j-1)); dmax as in C12.",
+        "binders": [
+          {
+            "binder": "m : N",
+            "bin": "TYPING",
+            "citation": "l. 9 (m machines, constant)"
+          },
+          {
+            "binder": "n : N, p d : N -> N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7, 9"
+          },
+          {
+            "binder": "x : Fin m -> N, forall k, x k <= dmax n d",
+            "bin": "SOURCE",
+            "citation": "l. 80 'for any x in [0..d_max]^m'"
+          },
+          {
+            "binder": "def mTildeOf / mTildeS (S~_j = union_k ((S_{j-1} cap {y_k + p_j <= d_j}) + p_j e_k))",
+            "bin": "DECLARED",
+            "citation": "reconstruction from l. 72-74 (DP display not printed); declared in docstring"
+          },
+          {
+            "binder": "def mS (S_0 = {0}, S_j = S~_j cup S_{j-1})",
+            "bin": "DECLARED",
+            "citation": "l. 72 + single-machine l. 31; declared reconstruction"
+          },
+          {
+            "binder": "def dmax",
+            "bin": "SOURCE",
+            "citation": "l. 13"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 2,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 2,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [
+          "standing EDF ordering of deadlines (l. 19) not assumed (generalisation)"
+        ],
+        "deviations": [
+          "multi-machine DP and S~_j reconstructed (paper never prints them, l. 72); S~_j taken as a single union over machines k, the literal reading of the single set S~_j in l. 78-89",
+          "no sortedness of deadlines assumed (generalisation)"
+        ],
+        "convention_risks": [
+          "alternative reading: per-machine sets S~_j^(k) counted separately would give a different (multiset) count; the paper writes one set S~_j, so the union reading is adopted",
+          "alternative trimming (S_{j-1} + {0, p_j e_k}) cap [0..d_j]^m differs from the Lean form only for unsorted deadlines",
+          "m = 0: Fin 0 -> N is a singleton; harmless generalisation",
+          "ncard: index set bounded by n, finite"
+        ],
+        "nonvacuity_witness": "m = 1, n = 1, p = d = fun _ => 1, x = fun _ => 1: index set = {1}",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "PROOF_STEP record; the Lean statement is the l. 80-84 step over a declared, natural reconstruction of the unprinted multi-machine DP (Lawler-Moore assignment of job j to one machine k with coordinatewise trimming). The reconstruction is the main residual risk, recorded as a deviation.",
+        "reviewer": "subagent",
+        "statement_sha256": "26e3dd1e2482fe4371543595f7fad7c16aeb19b093e37d4f4e2c0ccb3e3cca8d"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 156.1,
+        "compiler_feedback": "'PaperAudit.C18.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "fe4dac8eb28a40ccf15ca3716905b15dfc470fa580a1cde15d9ef02c780bfd56"
+    },
+    "C19": {
+      "claim_id": "C19",
+      "version": 1,
+      "state": "PROVED",
+      "statement_file": "Claims/C19.lean",
+      "statement_sha256": "4463b60ebfab2fba89f5e22b8eccb3da024f5d664c79af8236a89c4033a4d6c1",
+      "export": "PaperAudit.C19.claim",
+      "supporting_definitions": [
+        "mTildeOf",
+        "mS",
+        "mTildeS",
+        "dmax"
+      ],
+      "statement_audit": {
+        "claim_id": "C19",
+        "verdict": "FAITHFUL_WITH_DEVIATIONS",
+        "scope": "FULL_CLAIM",
+        "back_translation": "For all m, n : N and p, d : N -> N: sum over j in {1..n} of ncard(mTildeS m p d j \\ mS m p d (j-1)) <= (dmax n d + 1)^m. Definitions as in C18.",
+        "binders": [
+          {
+            "binder": "m : N",
+            "bin": "TYPING",
+            "citation": "l. 9"
+          },
+          {
+            "binder": "n : N, p d : N -> N",
+            "bin": "TYPING",
+            "citation": "l. 3, 7"
+          },
+          {
+            "binder": "def mTildeOf / mTildeS / mS",
+            "bin": "DECLARED",
+            "citation": "reconstruction from l. 72-74; declared in docstring"
+          },
+          {
+            "binder": "def dmax",
+            "bin": "SOURCE",
+            "citation": "l. 13"
+          }
+        ],
+        "bin_counts": {
+          "SOURCE": 1,
+          "STANDING": 0,
+          "TYPING": 2,
+          "DECLARED": 1,
+          "EXCESS": 0
+        },
+        "added_hypotheses": [],
+        "dropped_hypotheses": [
+          "standing EDF ordering of deadlines (l. 19) not assumed (generalisation)"
+        ],
+        "deviations": [
+          "multi-machine DP and S~_j reconstructed (not printed, l. 72); union-over-machines reading of S~_j",
+          "no sortedness of deadlines assumed (generalisation)"
+        ],
+        "convention_risks": [
+          "ncard junk 0 on infinite sets: mS j finite by induction",
+          "exponent m and base d_max + 1 match l. 78; direction <= matches",
+          "m = 0 gives bound 1: harmless",
+          "per-machine-multiset reading of S~_j would make the count larger; not the literal reading"
+        ],
+        "nonvacuity_witness": "m = 1, n = 1, p = d = fun _ => 1: LHS = 1 <= 2",
+        "underspecified_source": false,
+        "first_mismatch": null,
+        "suggested_fix": null,
+        "rationale": "Lean states Lemma 4.1 with the paper's constant and exponent and no extra premises, over a declared natural reconstruction of the unprinted multi-machine DP; deviations are the reconstruction and an order-free generalisation.",
+        "reviewer": "subagent",
+        "statement_sha256": "4463b60ebfab2fba89f5e22b8eccb3da024f5d664c79af8236a89c4033a4d6c1"
+      },
+      "lean": {
+        "lean_status": "PASSED",
+        "axioms": {
+          "proved": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "problems": [],
+        "extras": {},
+        "elapsed_s": 154.9,
+        "compiler_feedback": "C19.lean:96:37: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲\nC19.lean:106:40: warning: `Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead\n\nHint: Replace the deprecated name:\n  Set.mem_s̲diff\n'PaperAudit.C19.proved' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      },
+      "proof_sha256": "05a2a6be325b8405ab271f18dce8f8e163759f449a0ac427f3f032f4ca26a178"
+    }
+  }
+}

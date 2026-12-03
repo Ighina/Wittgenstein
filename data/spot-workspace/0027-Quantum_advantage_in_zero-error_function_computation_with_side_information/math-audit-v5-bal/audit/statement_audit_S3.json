@@ -1,0 +1,173 @@
+{"audits": [
+{
+ "claim_id": "C18",
+ "verdict": "FAITHFUL",
+ "scope": "FULL_CLAIM",
+ "back_translation": "For all types V, W with Fintype instances and simple graphs G on V, H on W: orthRank(strongProd G H) <= orthRank G * orthRank H in N. strongProd G H is the graph on V x W in which distinct a, b are adjacent iff (a.1 = b.1 or G.Adj a.1 b.1) and (a.2 = b.2 or H.Adj a.2 b.2). orthRank G is the infimum of the d >= 1 for which some phi : V -> EuclideanSpace C (Fin d) has all ||phi v|| = 1 and <phi u, phi v> = 0 whenever u != v and u, v are non-adjacent.",
+ "binders": [
+  {"binder": "V W : Type, [Fintype V] [Fintype W]", "bin": "STANDING", "citation": "l. 142 'Let G, H be finite simple graphs'"},
+  {"binder": "G : SimpleGraph V, H : SimpleGraph W", "bin": "SOURCE", "citation": "l. 142, 146"},
+  {"binder": "strongProd := fromRel ((a.1 = b.1 or G.Adj) and (a.2 = b.2 or H.Adj))", "bin": "SOURCE", "citation": "Definition 3, l. 68-74"},
+  {"binder": "orthRank := sInf {d | 1 <= d and exists unit-norm phi : V -> C^d with non-adjacent distinct vertices orthogonal}", "bin": "SOURCE", "citation": "Definition 4, l. 138 (m >= 1, unit vectors, non-adjacent => orthogonal; footnote 3 l. 140 fixes this convention)"},
+  {"binder": "u != v in the orthogonality condition", "bin": "TYPING", "citation": "l. 138: 'non-adjacent vertices' means distinct pairs (a unit vector is not orthogonal to itself); stated in the def docstring"}
+ ],
+ "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": [
+  "sInf of empty set = 0 junk: excluded, since for finite V the standard basis of C^max(1,|V|) is a witness, so the set is nonempty",
+  "empty V or W: orthRank = 1 for every finite graph, so 1 <= 1 * xi(H) holds; no encoding artefact",
+  "inner C is conjugate-linear in the first slot; orthogonality is symmetric, harmless"
+ ],
+ "nonvacuity_witness": "V = W = Fin 2 with any graphs; only finiteness is assumed",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "Second inequality of Proposition 7, using the paper's Definition 3 strong product and Definition 4 orthogonal rank (non-adjacent => orthogonal, m >= 1) over finite graphs, as l. 142/146 state.",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C19",
+ "verdict": "UNFAITHFUL",
+ "scope": "DIFFERENT_CLAIM",
+ "back_translation": "For every type V with a Fintype instance (including the empty type) and every simple graph G on V: (orthRank G : N-infinity) <= G.chromaticNumber. orthRank G is the infimum of d >= 1 such that some phi : V -> C^d has unit vectors with <phi u, phi v> = 0 for all distinct non-adjacent u, v. chromaticNumber is Mathlib's infimum over n with G.Colorable n, in N-infinity.",
+ "binders": [
+  {"binder": "V : Type, [Fintype V] (V = empty allowed)", "bin": "STANDING", "citation": "l. 142 finite simple graphs; see first_mismatch for V empty"},
+  {"binder": "G : SimpleGraph V", "bin": "SOURCE", "citation": "l. 142, 148"},
+  {"binder": "G.chromaticNumber (Mathlib, N-infinity)", "bin": "SOURCE", "citation": "l. 59 chi(G)"},
+  {"binder": "orthRank (as in C18)", "bin": "SOURCE", "citation": "Definition 4, l. 138, footnote 3 l. 140"},
+  {"binder": "u != v in the orthogonality condition", "bin": "TYPING", "citation": "l. 138"}
+ ],
+ "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": [
+  "EMPTY VERTEX TYPE: orthRank has a d >= 1 floor, so orthRank(G on empty V) = 1, while Mathlib's chromaticNumber of a graph on an empty type is 0 (Colorable 0 holds). The instance 1 <= 0 is false for encoding reasons alone",
+  "N-infinity cast: chromaticNumber is finite for Fintype V, so there is no top-value issue otherwise"
+ ],
+ "nonvacuity_witness": "V = Fin 1, G = bottom",
+ "underspecified_source": false,
+ "first_mismatch": "The Lean quantifier admits V empty (Fintype Empty). There the encoding gives orthRank = 1 (the d >= 1 floor of Definition 4) but Mathlib chromaticNumber = 0. So `claim` can be refuted by an encoding artefact that has nothing to do with the paper's mathematics: the null graph is outside what the paper means by a graph with a chromatic number, and refuting `claim` this way would not show that Proposition 8 is wrong. Otherwise the statement is the paper's literal Proposition 8 under the paper's own convention (l. 138, footnote 3).",
+ "suggested_fix": "def claim : Prop := forall (V : Type) [Fintype V] [Nonempty V] (G : SimpleGraph V), (orthRank G : ENat) <= G.chromaticNumber",
+ "rationale": "The objects and the paper's orthogonality convention are correct, but the empty vertex type makes the Lean statement false for encoding reasons. Adding [Nonempty V] forces any refutation to use a genuine graph.",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C30",
+ "verdict": "FAITHFUL",
+ "scope": "FULL_CLAIM",
+ "back_translation": "The Mathlib cycle graph on Fin 5 (i ~ j iff i - j = 1 or j - i = 1 mod 5) equals the graph on Fin 5 in which distinct g, h are adjacent iff (g - h).val >= 4 or (h - g).val >= 4, with subtraction mod 5.",
+ "binders": [
+  {"binder": "C5 := SimpleGraph.cycleGraph 5 on Fin 5", "bin": "TYPING", "citation": "l. 38, 276 (pentagon with vertices labelled by Z_5)"},
+  {"binder": "Z_5 = Fin 5 (addition mod 5); 'x >= 4' read on x.val in {0..4}", "bin": "STANDING", "citation": "Definition 8, l. 234"},
+  {"binder": "cay S := fromRel (g - h in S), i.e. g != h and (g - h in S or h - g in S)", "bin": "SOURCE", "citation": "Definition 6, l. 272, 299 (gh^-1 in S or hg^-1 in S; 'ah^-1' is a typo)"},
+  {"binder": "S = {x : Fin 5 | 4 <= x.val}", "bin": "SOURCE", "citation": "l. 276"},
+  {"binder": "'=' as equality in SimpleGraph (Fin 5)", "bin": "SOURCE", "citation": "l. 276 (common vertex set Z_5)"}
+ ],
+ "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": ["Fin 5 subtraction is modular, matching Z_5; '>= 4' on .val reads x as its representative in {0..4}, per Definition 8"],
+ "nonvacuity_witness": "closed proposition, no hypotheses",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "Literal equality of labelled graphs C5 = Cay(Z5, {x >= 4}), with the paper's Cayley adjacency and its reading of Z5.",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C31",
+ "verdict": "FAITHFUL",
+ "scope": "FULL_CLAIM",
+ "back_translation": "On Fin 5 x Fin 5: the graph in which distinct a, b are adjacent iff C5.Adj a.1 b.1 or C5.Adj a.2 b.2 equals the graph in which distinct g, h are adjacent iff g - h or h - g (componentwise mod 5) lies in T = {x | x.1.val >= 4 or x.2.val >= 4}.",
+ "binders": [
+  {"binder": "C5 := cycleGraph 5", "bin": "TYPING", "citation": "l. 38, 276"},
+  {"binder": "Z_5^{x2} = Fin 5 x Fin 5 with componentwise group law; .val reading", "bin": "STANDING", "citation": "Definition 8, l. 234"},
+  {"binder": "orProd := fromRel (G.Adj a.1 b.1 or H.Adj a.2 b.2)", "bin": "SOURCE", "citation": "l. 78-84 (the three cases reduce to 'distinct and adjacent in some coordinate' because simple graphs are loopless)"},
+  {"binder": "cay S := fromRel (g - h in S)", "bin": "SOURCE", "citation": "Definition 6, l. 272, 299"},
+  {"binder": "T = {x | 4 <= x.1.val or 4 <= x.2.val}", "bin": "SOURCE", "citation": "l. 276"}
+ ],
+ "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": ["x_1, x_2 map to the projections .1, .2, consistently"],
+ "nonvacuity_witness": "closed proposition, no hypotheses",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "Exact rendering of C5 v C5 = Cay(Z5^2, T), using the paper's OR product and Cayley graph definitions.",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C32",
+ "verdict": "FAITHFUL",
+ "scope": "SUB_STEP",
+ "back_translation": "Every edge of orProd C5 C5 on Fin 5 x Fin 5 is an edge of the graph in which distinct g, h are adjacent iff (g - h).1.val + (g - h).2.val >= 4 or (h - g).1.val + (h - g).2.val >= 4. The sum is in N; subtraction is componentwise mod 5.",
+ "binders": [
+  {"binder": "C5 := cycleGraph 5", "bin": "TYPING", "citation": "l. 38"},
+  {"binder": "Z_5^{x2} = Fin 5 x Fin 5; .val reading", "bin": "STANDING", "citation": "Definition 8, l. 234"},
+  {"binder": "orProd", "bin": "SOURCE", "citation": "l. 78-84"},
+  {"binder": "cay S", "bin": "SOURCE", "citation": "Definition 6, l. 272, 299"},
+  {"binder": "S = {x | 4 <= x.1.val + x.2.val} (sum in N)", "bin": "SOURCE", "citation": "(5) l. 262-264, l. 270, l. 274 with l=5, n=2, d=4"},
+  {"binder": "E(A) subset E(B) on a common vertex set rendered as A <= B", "bin": "TYPING", "citation": "l. 59, 274"}
+ ],
+ "bin_counts": {"SOURCE": 3, "STANDING": 1, "TYPING": 2, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": ["the sum adds .val in N, not in Fin 5: this matches l. 270 'the sum ... is taken in N'"],
+ "nonvacuity_witness": "closed proposition, no hypotheses",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "The claim record is a PROOF_STEP whose statement line is exactly this inclusion. Lean states E(C5 v C5) subset E(H_5^2(4)), with H defined by (5).",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C33",
+ "verdict": "FAITHFUL",
+ "scope": "SUB_STEP",
+ "back_translation": "Every edge of H = cay {x | x.1.val + x.2.val >= 4} on Fin 5 x Fin 5 (distinct g, h adjacent iff g - h or h - g lies in S) is an edge of orProd C5 C5. That is, H <= C5 v C5 as simple graphs on the same vertex type.",
+ "binders": [
+  {"binder": "C5 := cycleGraph 5", "bin": "TYPING", "citation": "l. 38"},
+  {"binder": "Z_5^{x2} = Fin 5 x Fin 5; .val reading", "bin": "STANDING", "citation": "Definition 8, l. 234"},
+  {"binder": "orProd", "bin": "SOURCE", "citation": "l. 78-84"},
+  {"binder": "cay S", "bin": "SOURCE", "citation": "Definition 6, l. 272, 299"},
+  {"binder": "S = {x | 4 <= x.1.val + x.2.val} (sum in N)", "bin": "SOURCE", "citation": "(5) l. 262-270, l. 274"},
+  {"binder": "subseteq (spanning subgraph on the same vertex set) rendered as <=", "bin": "SOURCE", "citation": "l. 59; (6) l. 254-256"}
+ ],
+ "bin_counts": {"SOURCE": 4, "STANDING": 1, "TYPING": 1, "DECLARED": 0, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [], "deviations": [],
+ "convention_risks": ["direction: Lean has H_5^2(4) <= C5 v C5, exactly as (6) is written; as in the paper, this is the reverse of C32"],
+ "nonvacuity_witness": "closed proposition, no hypotheses",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "Equation (6) is rendered literally, with the paper's direction, its spanning-subgraph meaning and its definition of H.",
+ "reviewer": "subagent"
+},
+{
+ "claim_id": "C34",
+ "verdict": "FAITHFUL_WITH_DEVIATIONS",
+ "scope": "SUB_STEP",
+ "back_translation": "For every natural m >= 1, there is a graph isomorphism from orPow C5 m to the complement of strongPow C5 m, and there is a graph isomorphism from the complement of strongPow C5 m to strongPow C5 m. Both graphs live on Fin m -> Fin 5. In strongPow, distinct x, x' are adjacent iff for every i, x i = x' i or C5.Adj (x i) (x' i). In orPow, distinct x, x' are adjacent iff C5.Adj (x i) (x' i) for some i.",
+ "binders": [
+  {"binder": "m : N, 1 <= m", "bin": "SOURCE", "citation": "l. 302 (m instances; m >= 1 as in Prop. 5, l. 108)"},
+  {"binder": "C5 := cycleGraph 5", "bin": "TYPING", "citation": "l. 38"},
+  {"binder": "strongPow on Fin m -> V: forall i, x i = x' i or Adj", "bin": "DECLARED", "citation": "l. 76; docstring: m-fold product on functions, not an iterated binary product (canonically isomorphic)"},
+  {"binder": "orPow on Fin m -> V: exists i, Adj (x i) (x' i)", "bin": "DECLARED", "citation": "l. 86; same declaration"},
+  {"binder": "complement", "bin": "SOURCE", "citation": "l. 59, 302"},
+  {"binder": "'=' read as Nonempty (_ ≃g _)", "bin": "DECLARED", "citation": "l. 302, 228 (the step rests on C5 being self-complementary, which holds only up to isomorphism; downstream at l. 305 only xi, an isomorphism invariant, is used)"}
+ ],
+ "bin_counts": {"SOURCE": 2, "STANDING": 0, "TYPING": 1, "DECLARED": 3, "EXCESS": 0},
+ "added_hypotheses": [], "dropped_hypotheses": [],
+ "deviations": [
+  "'=' read as graph isomorphism. Literal labelled equality already fails at m = 1 (C5 != complement of C5 as labelled graphs), and the paper's own justification (C5 is self-complementary) works at the isomorphism level",
+  "m-fold products written on Fin m -> V rather than as iterated binary products"
+ ],
+ "convention_risks": [
+  "m = 0 is excluded by 1 <= m",
+  "the clause 'in particular C5^{v2} = C5^{x2}' follows by composing the two isomorphisms at m = 2"
+ ],
+ "nonvacuity_witness": "m = 1",
+ "underspecified_source": false,
+ "first_mismatch": null,
+ "suggested_fix": null,
+ "rationale": "Both links of the chain at l. 302 are encoded as isomorphisms for all m >= 1. The questionable second link (C5^{x m} self-complementary) is kept as stated, not weakened.",
+ "reviewer": "subagent"
+}
+]}
