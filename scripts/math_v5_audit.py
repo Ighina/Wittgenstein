@@ -539,14 +539,15 @@ def static_statement_problems(cid: str, text: str) -> List[str]:
     return problems
 
 
-def compile_statements(ctx: Ctx, texts: Dict[str, str], timeout: int) -> Dict[str, Tuple[int, str]]:
+def compile_statements(ctx: Ctx, texts: Dict[str, str], timeout: int,
+                       scratch: Optional[Path] = None, raw: Optional[List[str]] = None) -> Dict[str, Tuple[int, str]]:
     """Elaborate several statement files in ONE Lean process.
 
     Loading Mathlib dominates a statement compile (minutes, against a second or
     two for the statement itself), so N statements cost one import instead of N.
     Each file's body sits in its own `section`, which scopes its `open`,
     `variable` and `set_option` lines; messages are attributed by line range."""
-    if len(texts) == 1:
+    if len(texts) == 1 and scratch is None:
         cid = next(iter(texts))
         return {cid: run_lean(claim_paths(ctx, cid)[0], timeout=timeout)}
     imports: List[str] = []
@@ -566,12 +567,14 @@ def compile_statements(ctx: Ctx, texts: Dict[str, str], timeout: int) -> Dict[st
         spans.append((start, len(body), cid))
         body.append("end")
     head = len(imports) + 1
-    tmp = ctx.work / "Claims" / f"_batch_{os.getpid()}.lean"
+    tmp = (scratch or ctx.work / "Claims") / f"_batch_{os.getpid()}.lean"
     write(tmp, "\n".join(imports) + "\n\n" + "\n".join(body) + "\n")
     try:
         code, out = run_lean(tmp, timeout=timeout)
     finally:
         tmp.unlink(missing_ok=True)
+    if raw is not None:
+        raw.append(out)
     per: Dict[str, List[str]] = {cid: [] for cid in texts}
     stray: List[str] = []
     cur: Optional[str] = None
@@ -876,6 +879,110 @@ def cmd_fork(a: argparse.Namespace) -> None:
                       "resume_at": "Step 4 (prove or refute)" if a.stage == "statements" else "Step 3 (statements)"}, indent=2))
 
 
+# --------------------------------------------------------------------------- replay
+def cmd_replay(a: argparse.Namespace) -> None:
+    """Recompile, after the session, every proof the manifest records as PASSED or
+    REFUTED, from the copies the report archived under <audit_dir>/lean/ (the
+    retained evidence), and compare. Changes nothing but audit/replay.json.
+
+    For each claim: the statement file must still hash to the frozen sha256, the
+    proof file must start with those bytes and use no forbidden construct, it must
+    compile with no error, and the named theorem must depend only on the standard
+    axioms. All proofs compile in one Lean process; if that process fails in a
+    way no single file can be blamed for, each is compiled on its own."""
+    ctx = Ctx(Path(a.audit_dir))
+    m = ctx.manifest()
+    arch = ctx.dir / "lean"
+    targets = {cid: e for cid, e in sorted(m["claims"].items())
+               if (e.get("lean") or {}).get("lean_status") in ("PASSED", "REFUTED")}
+    claims: Dict[str, Dict[str, Any]] = {}
+    texts: Dict[str, str] = {}
+    have_by: Dict[str, Dict[str, bool]] = {}
+    for cid, e in targets.items():
+        rec = {"recorded": e["lean"]["lean_status"], "replayed": None, "problems": [], "axioms": None}
+        claims[cid] = rec
+        stmt = next((p for p in (arch / "Claims" / f"{cid}.lean", ctx.work / "Claims" / f"{cid}.lean") if p.is_file()), None)
+        proof = next((p for p in (arch / "Proofs" / f"{cid}.lean", ctx.work / "Proofs" / f"{cid}.lean") if p.is_file()), None)
+        if stmt is None or proof is None:
+            rec["problems"].append("retained statement or proof file missing")
+            continue
+        frozen = stmt.read_bytes()
+        if sha(frozen) != e.get("statement_sha256"):
+            rec["problems"].append("statement file does not match the frozen sha256")
+            continue
+        if e.get("proof_sha256") and sha(proof.read_bytes()) != e["proof_sha256"]:
+            rec["problems"].append("proof file differs from the one verify recorded")
+            continue
+        text = read(proof).replace("\r\n", "\n")
+        prefix = frozen.decode("utf-8").replace("\r\n", "\n").rstrip("\n") + "\n\n" + SEPARATOR.format(cid=cid) + "\n"
+        if not text.startswith(prefix):
+            rec["problems"].append("proof file does not start with the frozen statement")
+            continue
+        free = code_mask(text[len(prefix):])
+        bad = sorted(set(PROOF_FORBIDDEN.findall(free)))
+        if bad:
+            rec["problems"].append(f"forbidden constructs: {bad}")
+            continue
+        have = {k: bool(re.search(rf"^\s*(?:private\s+)?(?:theorem|lemma)\s+{k}\b", free, re.M)) for k in ("proved", "refuted")}
+        main = "proved" if have["proved"] and not have["refuted"] else "refuted" if have["refuted"] and not have["proved"] else None
+        if main is None:
+            rec["problems"].append("not exactly one of `proved` / `refuted`")
+            continue
+        ns = f"PaperAudit.{cid}"
+        neg = "" if main == "proved" else "¬ "
+        texts[cid] = (text.rstrip("\n") + "\n\n-- ==== replay probe ====\n"
+                      f"example : {neg}{ns}.claim := {ns}.{main}\n#print axioms {ns}.{main}\n")
+        have_by[cid] = have
+    scratch = LEAN_PROJECT / LEAN_PROJECT.name / "Audit" / f"_replay_{os.getpid()}"
+    scratch.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    lean_available = True
+    try:
+        raw: List[str] = []
+        outs = compile_statements(ctx, texts, a.timeout, scratch=scratch, raw=raw) if texts else {}
+        # compile_statements gives every claim the same message when it cannot blame
+        # one file (an error outside every claim's lines, a timeout): then compile each alone.
+        values = list(outs.values())
+        if len(values) > 1 and values[0][0] not in (0, 125, 127) and all(v == values[0] for v in values):
+            raw = []
+            outs = {c: compile_statements(ctx, {c: t}, a.timeout, scratch=scratch, raw=raw)[c] for c, t in texts.items()}
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    for cid, (code, out) in outs.items():
+        rec = claims[cid]
+        if code in (125, 127):
+            lean_available = False
+            rec["problems"].append(out.strip().splitlines()[0] if out.strip() else "Lean unavailable")
+            continue
+        main = "proved" if have_by[cid]["proved"] else "refuted"
+        # Errors are attributed by position. The axiom line names its declaration,
+        # which belongs to this claim alone, so it is looked up in the whole output.
+        whole = out + "\n" + "\n".join(raw)
+        mm = re.search(rf"'PaperAudit\.{re.escape(cid)}\.{main}' depends on axioms: \[([^\]]*)\]", whole, re.S)
+        axioms = [x.strip() for x in mm.group(1).replace("\n", " ").split(",") if x.strip()] if mm else (
+            [] if re.search(rf"'PaperAudit\.{re.escape(cid)}\.{main}' does not depend on any axioms", whole) else None)
+        rec["axioms"] = axioms
+        errs = lean_errors(out)
+        if code == 124:
+            rec["problems"].append("timeout")
+        elif errs:
+            rec["problems"].append(f"{len(errs)} compile error(s): {errs[0][:200]}")
+        elif axioms is None:
+            rec["problems"].append("axiom report missing")
+        elif set(axioms) - STANDARD_AXIOMS:
+            rec["problems"].append(f"non-standard axioms: {sorted(set(axioms) - STANDARD_AXIOMS)}")
+        else:
+            rec["replayed"] = "PASSED" if main == "proved" else "REFUTED"
+    checked = sum(1 for r in claims.values() if r["replayed"] and r["replayed"] == r["recorded"])
+    result = {"required": len(claims), "checked": checked, "complete": checked == len(claims) and lean_available,
+              "lean_available": lean_available, "elapsed_s": round(time.time() - t0, 1),
+              "lean_project": str(LEAN_PROJECT), "claims": claims,
+              "note": "Replay checks the named declarations against the frozen statements. It does not "
+                      "establish that a statement is faithful to the paper; the statement audit records that."}
+    dump_json(ctx.dir / "audit" / "replay.json", result)
+    print(json.dumps({k: v for k, v in result.items() if k != "claims"}, indent=2))
+
+
 # --------------------------------------------------------------------------- report
 def cmd_report(a: argparse.Namespace) -> None:
     ctx = Ctx(Path(a.audit_dir))
@@ -1092,6 +1199,9 @@ def main() -> None:
     s = sub.add_parser("fork", help="new tagged run reusing another run's inventory or frozen statements")
     s.add_argument("--audit-dir", required=True); s.add_argument("--tag", required=True)
     s.add_argument("--stage", choices=("inventory", "statements"), default="statements"); s.set_defaults(fn=cmd_fork)
+    s = sub.add_parser("replay", help="recompile the archived proofs of every PASSED/REFUTED claim; writes audit/replay.json")
+    s.add_argument("--audit-dir", required=True); s.add_argument("--timeout", type=int, default=3600)
+    s.set_defaults(fn=cmd_replay)
     s = sub.add_parser("report"); s.add_argument("--audit-dir", required=True)
     s.add_argument("--min-confidence", type=float, default=0.7, help="findings[] promotion threshold (v1: 0.7)")
     s.set_defaults(fn=cmd_report)

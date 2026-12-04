@@ -32,7 +32,9 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
+import threading
 import sys
 import time
 from pathlib import Path
@@ -146,7 +148,8 @@ wrong in the pipeline itself."""
 
 # --------------------------------------------------------------------------- usage
 def find_transcripts(session_id: str) -> List[Path]:
-    root = Path.home() / ".claude" / "projects"
+    # A managed run (Feedback-Sources) gives the session a private CLAUDE_CONFIG_DIR.
+    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     out: List[Path] = []
     for main in root.glob(f"*/{session_id}.jsonl"):
         out.append(main)
@@ -261,6 +264,20 @@ def outcome(report_path: Path) -> Optional[Dict[str, Any]]:
             "by_audit_status": st, "totals": r.get("totals"), "report_problems": r.get("report_problems")}
 
 
+def kill_session(proc: "subprocess.Popen[bytes]") -> None:
+    """Stop the session and everything it started (it leads its own process group on POSIX)."""
+    if os.name == "nt":
+        if proc.poll() is None:
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+        return
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        time.sleep(1.0)
+
+
 # --------------------------------------------------------------------------- main
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -277,6 +294,9 @@ def main() -> None:
     ap.add_argument("--permission-mode", default=None,
                     help="default: acceptEdits with runner/runner-settings.json's allowlist in a pack, else auto")
     ap.add_argument("--max-budget-usd", type=float, default=None)
+    ap.add_argument("--isolated", action="store_true",
+                    help="start Claude with --setting-sources '' --strict-mcp-config: no user or project "
+                         "settings, no CLAUDE.md, no MCP server but the ones passed here")
     ap.add_argument("--timeout-min", type=int, default=480)
     ap.add_argument("--force", action="store_true", help="run even if the report already exists")
     ap.add_argument("--dry-run", action="store_true")
@@ -353,6 +373,8 @@ def main() -> None:
     perm = a.permission_mode or ("acceptEdits" if settings.exists() else "auto")
     cmd = [claude, "-p", "--model", profile["orchestrator"], "--permission-mode", perm,
            "--output-format", "stream-json", "--verbose", "--agents", str(agents_cli)]
+    if a.isolated:
+        cmd += ["--setting-sources", "", "--strict-mcp-config"]
     if PACK_MODE:
         cmd += ["--plugin-dir", str(PLUGIN_DIR)]
     if settings.exists():
@@ -382,10 +404,20 @@ def main() -> None:
     session_id = None
     with stream.open("ab") as log:
         proc = subprocess.Popen(cmd, cwd=str(audit.workspace_root()), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT)
+                                stderr=subprocess.STDOUT, start_new_session=(os.name != "nt"))
         assert proc.stdin and proc.stdout
         proc.stdin.write(prompt.encode("utf-8"))
         proc.stdin.close()
+        timed_out = threading.Event()
+
+        def stop_session() -> None:
+            # A watchdog, not a check between events: a silent session must stop too.
+            timed_out.set()
+            kill_session(proc)
+
+        watchdog = threading.Timer(a.timeout_min * 60, stop_session)
+        watchdog.daemon = True
+        watchdog.start()
         try:
             for raw in proc.stdout:
                 log.write(raw)
@@ -400,12 +432,12 @@ def main() -> None:
                 elif (ev.get("type") == "system" and ev.get("subtype") == "task_started"
                       and ev.get("task_type") == "local_agent"):
                     print(f"  [{int(time.time() - t0):>5}s] agent {ev.get('subagent_type')}: {ev.get('description')}", flush=True)
-                if time.time() - t0 > a.timeout_min * 60:
-                    proc.kill()
-                    print("TIMEOUT: killed the session", flush=True)
-                    break
         finally:
             code = proc.wait()
+            watchdog.cancel()
+            kill_session(proc)   # MCP servers and Lean processes the session left behind
+            if timed_out.is_set():
+                print(f"TIMEOUT: stopped the session after {a.timeout_min} min", flush=True)
 
     usage: Dict[str, Any] = collect_usage(session_id, result_event) if session_id else {}
     usage.update({"paper": str(paper), "tag": tag, "profile": pname, "models": profile,
